@@ -1,0 +1,48 @@
+name: Feature request
+description: Something you would like PNG Tuber Studio to do.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Say what you want to do, not only how it should look. One
+        idea for each request, please.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: The number at the bottom of the studio window.
+      placeholder: "1.10.1"
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like the app to do?
+      placeholder: I would like the avatar to fade out when I stop talking.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why do you need it?
+      description: What are you doing now, and what is hard about it?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app?
+      options:
+        - Microphone and levels
+        - Pictures, models and poses
+        - Spout2 and OBS
+        - Second, third or fourth voice
+        - Keys
+        - Backup and setup file
+        - A new part
+    validations:
+      required: true
+  - type: input
+    id: extra
+    attributes:
+      label: Anything else?

@@ -1,0 +1,59 @@
+# PNG Tuber Studio
+
+A PNGTuber app for Windows. Your pictures move with your voice. OBS takes
+the avatar with Spout2, so the avatar window can sit behind your game.
+
+Made by Grymmest Gaming. Free to use and share. Do not sell it. Do not
+change it. You do not have to say who made it.
+
+## Download
+
+Go to **Releases** and download `PNGTuberStudio-Setup-1.10.1.exe`. Run it.
+No administrator password is needed.
+
+## The first five minutes
+
+1. Open the app. The sample model **Dire Sheep** shows on the stage.
+2. Open **Pictures for ...** and click the Rest box. Pick your own picture.
+3. Click **Enable microphone** and speak. The mouth follows your voice.
+4. In OBS, install the free Spout2 plugin, then add a **Spout2 Capture**
+   source and pick `PNGTuber avatar 1`. Set its alpha to
+   *Converted Premultiplied Alpha (legacy)*.
+5. Open **Backup** and press **Save a backup now**.
+
+The full guide is `READ-ME-FIRST.txt`, inside the app and in this
+repository. The button **How to use the app** in the studio opens it.
+
+## Sample model
+
+Dire Sheep wears a red **SAMPLE ONLY** stamp. It is a demo. Do not stream
+it. The stamp goes away when you put your own picture into it.
+
+## Feedback
+
+Please use **Issues** at the top of this page:
+
+- **Bug report** - something does not work.
+- **Feature request** - something you would like to have.
+
+The app writes a log file. In the studio, open **Test and reset** and press
+**Open log folder**. Add `app.log` to your report. It says what the app did.
+Your pictures are not in it.
+
+## Build from source
+
+You need Node.js 22 on Windows.
+
+```
+npm install
+npm run build:win
+npm run build:installer
+```
+
+The Spout2 sender needs the Spout2 SDK in `vendor/Spout2` and
+`npm run build:spout`. The SDK is not in this repository; get it from
+https://github.com/leadedge/Spout2
+
+## Licence
+
+`LICENSE-APP.txt` in this repository.

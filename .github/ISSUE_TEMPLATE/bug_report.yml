@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in PNG Tuber Studio does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Write in short, clear sentences. One problem
+        for each report, please.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: The number at the bottom of the studio window, next to "Made by Grymmest Gaming".
+      placeholder: "1.10.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How did you start the app?
+      options:
+        - The Setup file (installed)
+        - The folder (PNGTuberStudio.exe)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected instead.
+      placeholder: I clicked ... and the window stayed black.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open the app
+        2. Click ...
+        3. The problem shows
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Microphone and levels
+        - Pictures, models and poses
+        - Spout2 and OBS
+        - Second, third or fourth voice
+        - Keys
+        - Backup and setup file
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: obs
+    attributes:
+      label: OBS version (if the problem is in OBS)
+      placeholder: "33.0.3"
+  - type: checkboxes
+    id: log
+    attributes:
+      label: Log file
+      options:
+        - label: I can add app.log. In the studio, Test and reset, Open log folder.
+  - type: input
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Your Windows version, your microphone, or a picture that shows the problem.
