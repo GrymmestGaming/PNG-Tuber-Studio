@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('desktop', {
   log: (text) => ipcRenderer.send('log', String(text)),
   openLogs: () => ipcRenderer.send('open-logs'),
   openReadme: () => ipcRenderer.send('readme-open'),
+  openUpdates: () => ipcRenderer.send('update-open'),
+  updateAsk: () => ipcRenderer.send('update-ask'),
+  onUpdateStatus: (callback) => ipcRenderer.on('update-status', (_event, info) => callback(info)),
   onReadmeMissing: (callback) => ipcRenderer.on('readme-missing', () => callback()),
   setHotkeys: (keys) => ipcRenderer.send('hotkeys', keys),
   // One avatar window for each extra voice: 2, 3 and 4 are the three cables.

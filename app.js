@@ -2457,6 +2457,20 @@ function writeCardOpen(map) {
   } catch { /* no storage */ }
 }
 
+// The shell asks GitHub once at start and every six hours after that.
+function showUpdateStatus(info) {
+  const line = $('updateState');
+  const btn = $('updateBtn');
+  if (!line || !btn || !info || !info.current) return;
+  if (info.available && info.latest) {
+    line.textContent = 'Version ' + info.latest + ' is ready. You have ' + info.current + '.';
+    btn.classList.remove('is-hidden');
+  } else {
+    line.textContent = 'You have the newest version (' + info.current + ').';
+    btn.classList.add('is-hidden');
+  }
+}
+
 function setCardOpen(card, open) {
   card.classList.toggle('collapsed', !open);
   const arrow = card.querySelector('.cardArrow');
@@ -2684,6 +2698,17 @@ function wireControls() {
         window.desktop.openLink('https://github.com/Off-World-Live/obs-spout2-plugin/releases/tag/1.15.0');
       }
     });
+  }
+
+  if ($('updateBtn')) {
+    $('updateBtn').addEventListener('click', () => {
+      if (window.desktop && window.desktop.openUpdates) window.desktop.openUpdates();
+      else toast('The new version is on the Releases page of the GitHub project.');
+    });
+  }
+  if (window.desktop && window.desktop.onUpdateStatus) {
+    window.desktop.onUpdateStatus(showUpdateStatus);
+    if (window.desktop.updateAsk) window.desktop.updateAsk();
   }
 
   if ($('reportBtn')) {

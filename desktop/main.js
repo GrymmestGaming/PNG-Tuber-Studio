@@ -541,6 +541,59 @@ ipcMain.on('open-backups', () => {
   shell.openPath(dir);
 });
 
+/* ---------- update check ---------- */
+
+// GitHub holds the newest version number. The check needs a public repo; while
+// the repo is private, GitHub answers 404 and the app says nothing.
+const RELEASES_API = 'https://api.github.com/repos/GrymmestGaming/PNG-Tuber-Studio/releases/latest';
+const RELEASES_PAGE = 'https://github.com/GrymmestGaming/PNG-Tuber-Studio/releases/latest';
+const UPDATE_EVERY = 6 * 60 * 60 * 1000;
+let updateInfo = { available: false, latest: '', current: app.getVersion() };
+
+function versionParts(text) {
+  return String(text || '').replace(/^v/i, '').split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+}
+
+function isNewerVersion(latest, current) {
+  const a = versionParts(latest);
+  const b = versionParts(current);
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    const one = a[i] || 0;
+    const two = b[i] || 0;
+    if (one !== two) return one > two;
+  }
+  return false;
+}
+
+async function checkForUpdate() {
+  try {
+    const res = await fetch(RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PNG-Tuber-Studio' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      log('Update check: GitHub answered ' + res.status + '. The check needs a public repo.');
+      return;
+    }
+    const data = await res.json();
+    const latest = String((data && data.tag_name) || '').replace(/^v/i, '');
+    if (!latest) return;
+    updateInfo = {
+      available: isNewerVersion(latest, app.getVersion()),
+      latest,
+      current: app.getVersion(),
+    };
+    log('Update check: newest ' + latest + ', this app ' + app.getVersion()
+      + (updateInfo.available ? ', a newer version is ready.' : ', up to date.'));
+    sendToStudio('update-status', updateInfo);
+  } catch (err) {
+    log('Update check skipped: ' + (err && err.message ? err.message : err));
+  }
+}
+
+ipcMain.on('update-ask', () => sendToStudio('update-status', updateInfo));
+ipcMain.on('update-open', () => shell.openExternal(RELEASES_PAGE));
+
 /* ---------- spout2 output ---------- */
 
 // OBS takes each avatar with a Spout2 source, so no window is captured. One
@@ -798,6 +851,8 @@ if (gotLock) app.whenReady().then(async () => {
   createStudio();
   createAvatarWindow(1);
   createTray();
+  setTimeout(checkForUpdate, 8000);
+  setInterval(checkForUpdate, UPDATE_EVERY);
   // The page sends the saved keys a moment later. These work from the start.
   setHotkeys({ mic: 'Alt+M', mic2: 'Alt+N', avatar: 'Alt+H', avatar2: 'Alt+J' });
 });

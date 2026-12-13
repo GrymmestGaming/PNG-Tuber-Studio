@@ -24,6 +24,13 @@ Open **[Releases](../../releases)** and download the newest
 The full guide is `READ-ME-FIRST.txt`, inside the app and in this
 repository. The button **How to use the app** in the studio opens it.
 
+## Updates
+
+The app asks GitHub for the newest version at start and every six hours.
+When a newer one is ready, the **Test and reset** card shows **Get the new
+version**, which opens the Releases page. The check works while this
+repository is public.
+
 ## Sample model
 
 Dire Sheep wears a red **SAMPLE ONLY** stamp. It is a demo. Do not stream
