@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PNG Tuber Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brandMark" src="icon.png" alt="">
+      <div class="brandText">
+        <span class="brandName">PNG Tuber Studio</span>
+        <span class="brandSub">Personified Narrator Generator</span>
+      </div>
+    </div>
+    <div class="status" id="status">
+      <span class="statusDot"></span>
+      <span id="statusText">Mic off</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stagePanel">
+      <div class="stage" id="stage">
+        <div class="stageGlow"></div>
+        <div class="character" id="character" data-mouth="closed" data-eyes="open">
+          <div class="art" id="art"></div>
+        </div>
+        <img class="sampleStamp is-hidden" id="sampleStamp" src="sample-stamp.png" alt="Sample only">
+      </div>
+
+      <div class="stageFoot">
+        <div class="levels">
+          <div class="levelRow single">
+            <span class="levelName" id="levelReadout">Rest</span>
+            <div class="meter" id="meter"><div class="fill" id="levelFill"></div><div id="levelMarks"></div><div class="gateMark off" id="gateMark"></div></div>
+            <span class="levelValue" id="levelValue">0%</span>
+          </div>
+        </div>
+
+        <div class="micRow">
+          <button id="micBtn" class="btn primary">Enable microphone</button>
+          <select id="deviceSelect" class="select" title="Microphone input">
+            <option value="">System default</option>
+          </select>
+        </div>
+        <p class="hint" id="micHint">The browser asks for the mic. Each level is a band of volume.</p>
+        <div class="row">
+          <button class="btn tiny ghost" id="helpBtn" title="Open the guide">How to use the app</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card" id="card-mic">
+        <h2>Mic levels</h2>
+        <div class="levelList" id="levelList"></div>
+        <label class="field">
+          <span class="fieldLabel">Mic gain <b id="micGainVal">1.00x</b></span>
+          <input id="micGain" type="range" min="0.3" max="4" step="0.05" value="1">
+        </label>
+        <p class="hint">Each level is a band, not one point. <b>From</b> and <b>To</b> set the start and the end of the band in percent. A level opens only while the volume is inside its band. Leave a small gap between two bands: in the gap the mouth closes, so a short loud word does not jump up a level.</p>
+        <p class="hint">Mic gain lifts the whole mic signal. Raise it if the meter stays low when you talk, and lower it if the meter stays near the top.</p>
+        <label class="checkRow">
+          <input type="checkbox" id="gateOn">
+          <span>Noise gate: keep the mouth closed on quiet sound</span>
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Gate level <b id="gateLevelVal">6%</b></span>
+          <input id="gateLevel" type="range" min="0" max="30" step="1" value="6">
+        </label>
+        <p class="hint">A fan, a keyboard or a hum keeps the mouth at Rest below the gate level. Raise the level until that noise stops moving the mouth. A voice still opens it. Each voice has its own gate: set the ones for voices 2, 3 and 4 in their own cards. The thin line on the volume meter shows where the gate sits: set the slider until the line stays just above the quiet noise.</p>
+        <p class="hint is-hidden" id="levelWarn"></p>
+        <div class="row">
+          <button class="btn tiny" id="calibrate">Calibrate levels</button>
+        </div>
+        <p class="hint">Click Calibrate, speak normally, then shout. The app sets a band for each level. Move the sliders after that if you want a tighter fit.</p>
+        <label class="checkRow">
+          <input type="checkbox" id="micKey" checked>
+          <span>Mic key opens or closes the mic</span>
+        </label>
+        <p class="hint">The key works while a game has focus. A closed mic shows the Rest picture. Change the key in the Hotkeys card.</p>
+      </section>
+
+      <section class="card" id="card-models">
+        <div class="cardHead">
+          <h2>Models</h2>
+          <button class="btn tiny" id="addModel">Add model</button>
+          <button class="btn tiny ghost danger" id="removeModel">Remove model</button>
+        </div>
+        <p class="hint"><b>Dire Sheep is a demo model only.</b> Do not use it on a
+          stream or in a video you publish. Replace it with your own pictures.</p>
+        <div class="modelGrid" id="modelList"></div>
+        <p class="hint">Click a model to use it. Each model has its own pictures. A number on a card is its key slot. <b>R</b> means a reserve: you can keep up to 24 models, and 8 of them hold the keys.</p>
+      </section>
+
+      <section class="card" id="card-pictures">
+        <div class="cardHead">
+          <h2>Pictures for <span id="frameModelName">Mochi</span></h2>
+        </div>
+        <label class="field">
+          <span class="fieldLabel">Model name</span>
+          <input class="textInput" id="modelName" type="text" maxlength="20" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Brightness <b id="modelBrightVal">100%</b></span>
+          <input id="modelBright" type="range" min="50" max="150" step="1" value="100">
+        </label>
+        <p class="hint">Brightness belongs to this model. 100 % keeps the pictures as they are. Lower it when this model looks too bright, raise it when it looks dull.</p>
+        <label class="field">
+          <span class="fieldLabel">Key slot <b id="modelSlotInfo">key 1</b></span>
+          <select class="select" id="modelSlot"></select>
+        </label>
+        <p class="hint">8 models can hold a key slot, one each. Every other model is a reserve: it stays in the list, but no key picks it. Choose a slot that another model holds and the two swap places.</p>
+        <div class="fieldLabel">Poses <b id="poseCount">1</b></div>
+        <div class="poseRow" id="poseList"></div>
+        <p class="hint">Click the x on a pose to remove it. The app asks first.</p>
+        <div class="row tight">
+          <button class="btn tiny" id="addPose">Add pose</button>
+          <button class="btn tiny ghost danger" id="deletePose">Delete pose</button>
+        </div>
+        <label class="field">
+          <span class="fieldLabel">Pose name</span>
+          <input class="textInput" id="poseName" type="text" maxlength="20" spellcheck="false">
+        </label>
+        <div class="slotGrid" id="framesGrid"></div>
+        <p class="hint">PNG, WebP or GIF with a clear background. The Rest picture is required. Click a box, or drop a picture on it. Drop several pictures on the empty space to fill the boxes in order. Hold <b>+</b> on the number pad, then press <b>1</b> to <b>8</b> to change pose. Hold <b>−</b> on the number pad, then press <b>1</b> to <b>8</b> to change model.</p>
+        <div class="row">
+          <button class="btn tiny ghost" id="clearFrames">Use drawing instead</button>
+          <button class="btn tiny ghost danger" id="deleteModel">Delete model</button>
+        </div>
+      </section>
+
+      <section class="card" id="card-animation">
+        <h2>Animation</h2>
+        <label class="field">
+          <span class="fieldLabel">Bounce <b id="bounceVal">16</b></span>
+          <input id="bounce" type="range" min="0" max="40" step="1" value="16">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Top level shake <b id="shakeVal">5</b></span>
+          <input id="shake" type="range" min="0" max="16" step="1" value="5">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Blink speed <b id="blinkVal">1.0x</b></span>
+          <input id="blink" type="range" min="0.2" max="3" step="0.1" value="1">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Mic response <b id="smoothingVal">1.0x</b></span>
+          <input id="smoothing" type="range" min="0.4" max="3" step="0.1" value="1">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Darken when quiet <b id="dimVal">0%</b></span>
+          <input id="dim" type="range" min="0" max="100" step="1" value="0">
+        </label>
+        <p class="hint">At 0 % the picture keeps its own light. Raise it and the avatar sits darker while it does not talk, and comes back to full light as the mouth moves up the levels. The change fades, so it does not jump.</p>
+        <p class="hint">Blink speed changes how often the eyes blink. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
+      </section>
+
+      <section class="card" id="card-background">
+        <h2>Background</h2>
+        <div class="segmented" id="bgModes">
+          <button type="button" data-bg="transparent">Transparent</button>
+          <button type="button" data-bg="color">Plain colour</button>
+          <button type="button" data-bg="image">Picture</button>
+        </div>
+        <label class="field" id="bgColorField">
+          <span class="fieldLabel">Colour</span>
+          <input type="color" id="bgColor" value="#1a142c">
+        </label>
+        <div class="slot" id="bgImageSlot" hidden>
+          <div class="slotPreview"><span>No picture</span></div>
+          <div>
+            <div class="slotTitle">Background picture</div>
+            <div class="slotSub">PNG, WebP or JPEG</div>
+          </div>
+          <input type="file" accept="image/*" hidden>
+          <button type="button" class="slotRemove" id="bgRemove" title="Remove picture">×</button>
+        </div>
+        <p class="hint">Transparent shows only your character. A plain colour or your own picture fills the frame.</p>
+        <p class="hint">For OBS, use <b>Window Capture</b> and pick the avatar window. The clear background is kept. Keep that window open: OBS captures it even when your game covers it. Do not minimise it. If a black box shows, use <b>Plain colour</b> with a colour your character does not use, for example green, and add a <b>Chroma Key</b> filter to the source.</p>
+      </section>
+
+      <section class="card" id="card-spout">
+        <h2>Spout2 output</h2>
+        <label class="checkRow">
+          <input type="checkbox" id="spoutOn">
+          <span>Send the avatars to OBS with Spout2</span>
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Frames a second <b id="spoutFpsVal">25 a second</b></span>
+          <input id="spoutFps" type="range" min="5" max="30" step="1" value="25">
+        </label>
+        <p class="hint">Each avatar that is on gets its own sender. A lower frame rate uses less work; 25 is smooth and 15 is enough for most voices.</p>
+        <label class="field">
+          <span class="fieldLabel">Name for avatar 1</span>
+          <input class="textInput" id="spoutName1" maxlength="60" placeholder="PNGTuber avatar 1">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Name for avatar 2</span>
+          <input class="textInput" id="spoutName2" maxlength="60" placeholder="PNGTuber avatar 2">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Name for avatar 3</span>
+          <input class="textInput" id="spoutName3" maxlength="60" placeholder="PNGTuber avatar 3">
+        </label>
+        <label class="field">
+          <span class="fieldLabel">Name for avatar 4</span>
+          <input class="textInput" id="spoutName4" maxlength="60" placeholder="PNGTuber avatar 4">
+        </label>
+        <p class="hint">An empty box keeps the plain name. Use the same name in the Spout2 source in OBS.</p>
+        <p class="hint">OBS needs the free Spout2 plugin for this. Add a <b>Spout2 Capture</b> source for each avatar and pick its name. The clear background stays clean, and the avatar windows can sit behind your game. The plugin needs OBS 33 or newer and its normal Direct3D 11 renderer. In the Spout2 source, set the alpha to <b>Converted Premultiplied Alpha (legacy)</b> and the background stays clear.</p>
+        <p class="hint">An avatar moves only while the mic is open in this studio. One mic, one owner.</p>
+        <p class="hint">No plugin yet? <a href="#" id="spoutPluginLink">Get the free Spout2 plugin for OBS</a>. It needs OBS 33 or newer.</p>
+        <p class="hint" id="spoutState">Spout2 output is off.</p>
+      </section>
+
+      <div id="voiceCards"></div>
+
+      <section class="card" id="card-avatar">
+        <h2>Avatar window</h2>
+        <label class="checkRow">
+          <input type="checkbox" id="avatarOnTop" checked>
+          <span>Keep the avatar above other windows</span>
+        </label>
+        <p class="hint">Turn this off to let a fullscreen game cover the avatar. OBS still captures it. The avatar window must stay open and must not be minimised.</p>
+        <p class="hint">Press <b>Alt+H</b> to hide or show the avatar window. The animation stops while the avatar is hidden, and starts again when it shows.</p>
+        <div class="row">
+          <button class="btn tiny ghost" id="showAvatar">Show avatar window</button>
+        </div>
+      </section>
+
+      <section class="card" id="card-setup">
+        <h2>Setup file</h2>
+        <div class="row">
+          <button class="btn tiny ghost" id="exportSetup">Export setup</button>
+          <button class="btn tiny ghost" id="importSetup">Import setup</button>
+        </div>
+        <p class="hint">A setup file holds your levels, pictures and keys. Use it to move your setup to another PC. The Backup card keeps copies on this PC.</p>
+      </section>
+
+      <section class="card" id="card-test">
+        <h2>Test and reset</h2>
+        <div class="row" id="testRow"></div>
+        <div class="row">
+          <button class="btn tiny ghost" id="openLogs">Open log folder</button>
+          <button class="btn tiny ghost danger" id="resetAll">Reset all</button>
+        </div>
+        <p class="hint">If something goes wrong, this button opens the folder that holds the log file. The log says what the app did. Send that file with your question.</p>
+        <p class="hint">Test works without a mic. It shows the mouth and eye animation.</p>
+      </section>
+
+      <section class="card" id="card-backup">
+        <h2>Backup</h2>
+        <p class="hint">A backup holds your whole setup and every picture in one file on this PC. Your models live nowhere else, so a backup is the only way back after a Windows reinstall or a reset.</p>
+        <div class="row">
+          <button class="btn tiny" id="backupNow">Save a backup now</button>
+          <button class="btn tiny ghost" id="restoreNewest" disabled>Restore the newest</button>
+          <button class="btn tiny ghost" id="openBackups">Open backup folder</button>
+        </div>
+        <p class="hint" id="backupState">No backup yet.</p>
+        <div class="row" id="backupList"></div>
+        <p class="hint">The app saves one backup by itself each day and keeps the last eight. Press a line to put that backup back.</p>
+      </section>
+
+      <section class="card" id="card-hotkeys">
+        <h2>Hotkeys</h2>
+        <div class="keyGrid" id="keyGrid"></div>
+        <p class="hint">Click a box, then press the key you want. Backspace clears a box. A letter or a number needs Ctrl, Alt or Shift, so normal typing still works. F1 to F24 and the number pad work alone.</p>
+        <p class="hint">The keys work while a game has focus. If Windows or another app holds a key, the line under the box says so. A fullscreen game can also keep a key for itself: test a key in the studio first.</p>
+        <div class="row">
+          <button class="btn tiny ghost" id="keyReset">Reset keys</button>
+        </div>
+      </section>
+
+
+      <div class="maker">
+        <img id="makerLogo" src="maker-logo.png" alt="Grymmest Gaming" title="Grymmest Gaming">
+        <span>Made by Grymmest Gaming<span class="version" id="version"></span></span>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<button type="button" class="ovMic" id="overlayMic">Click to start mic</button>
+<button type="button" class="ovMic ovSetup" id="overlaySetup">Load setup file</button>
+<input type="file" id="setupFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

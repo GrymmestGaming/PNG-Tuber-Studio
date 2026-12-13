@@ -1,0 +1,12 @@
+PNG Tuber Studio
+Made by Grymmest Gaming.
+
+This app is free. Anyone may use it and pass it on to other people.
+
+You may not sell it.
+You may not change it, and you may not publish a changed copy.
+You do not have to say who made it.
+
+The app is built on Electron and Chromium. Their licence files are
+LICENSE and LICENSES.chromium.html in this folder. Keep those two files
+with the app when you pass it on.

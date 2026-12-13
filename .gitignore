@@ -1,0 +1,38 @@
+# Build output and installed packages: made on each PC, never uploaded
+node_modules/
+release/
+installer/
+build/
+dist/
+
+# Spout2 SDK for a rebuild, fetched separately (about 16 MB)
+vendor/
+
+# Your own art, working pictures and saved setups
+*.veado
+pngtuber-setup.json
+JJ*.png
+idleDS.png
+talkDS.png
+blinkDS.png
+blink_talkDS.png
+dire_sheep_*.webp
+skull_*.webp
+crazy_Christmas_.gif
+png-logo.png
+
+# A stray empty repo made by GitHub Desktop on 13 Dec
+PNGTuberStudio/
+
+# Work notes for this PC
+HANDOVER.md
+CATCH-UP.md
+PNGTuber Studio backup/
+
+# Tool and chat files
+.cloud-attachments/
+.freebuff/
+*.log
+*.blockmap
+*.nsis.7z
+__uninstaller.exe

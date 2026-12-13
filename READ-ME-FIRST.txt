@@ -1,0 +1,413 @@
+PNG Tuber Studio - setup guide
+=============================
+
+Made by Grymmest Gaming. Free to use and share. Do not sell it.
+Do not change it. You do not have to say who made it.
+
+
+QUICK SETUP
+-----------
+1. Install PNGTuberStudio-Setup-1.10.1.exe. If you got a folder, open
+   the folder and double-click PNGTuberStudio.exe.
+2. In the studio, open "Pictures for ...". Click the Rest box and pick
+   a picture. Rest is required. Do the same for Talk.
+3. Click Enable microphone and speak. The mouth moves with your voice.
+4. In OBS, add a Spout2 Capture source and pick "PNGTuber avatar 1"
+   (install the free Spout2 plugin first, part 8). Without the plugin,
+   use Window Capture on "PNGTuber avatar".
+5. Open the Backup card and press "Save a backup now".
+
+That is the whole start. Read on for more pictures and poses, voices 2
+to 4, keys, and the tray icon.
+
+DISCLAIMER: Dire Sheep is a demo model that ships with the app, to show
+you how it works. Do not use Dire Sheep on a stream or in a video you
+publish. Put your own pictures in its boxes first. While it still has the
+sample art, a red SAMPLE ONLY stamp sits across it. The stamp goes when
+you add a picture of your own.
+
+
+1. START THE APP
+----------------
+If you have PNGTuberStudio-Setup-1.10.1.exe:
+1. Double-click it. Windows may say "Windows protected your PC".
+   Click More info, then Run anyway. The app has no paid signature.
+2. No administrator password is needed. The app installs for you.
+3. Start the app in any of these three ways:
+   - Double-click the PNG Tuber Studio icon on the Desktop. The Setup
+     puts it there.
+   - Click Start, type PNG Tuber, then click PNG Tuber Studio.
+   - Click Start, open the list of apps, and find PNG Tuber Studio.
+4. To remove it: Windows Settings, Apps, Installed apps, PNGTuber
+   Studio, Uninstall. Your pictures and setup stay on the PC.
+
+If you have the folder:
+1. Unzip the whole folder. Keep every file together.
+2. Open the folder. PNGTuberStudio.exe is the file with the app icon.
+   Double-click it.
+3. Windows may say "Windows protected your PC". Click More info, then
+   Run anyway. The app has no paid signature, so Windows warns.
+4. Make a shortcut so you find it again: right-click
+   PNGTuberStudio.exe, choose Show more options, then Send to, then
+   Desktop (create shortcut). An icon appears on the Desktop.
+
+Then:
+1. Two windows open: PNG Tuber Studio (the settings) and a small avatar
+   window in the corner of your screen.
+2. The app always runs as one copy. If you start it again, its windows
+   come back.
+
+The app starts with the sample model Dire Sheep. It is for a demo only.
+Do not use it on a stream. Replace it with your own pictures.
+
+
+2. HOW THE PANEL WORKS
+----------------------
+The cards on the right hold every setting. The order is the order you
+need them: mic levels, models, pictures, animation, background, Spout2,
+the other voices, the avatar window, the setup file, the test tools, the
+backup, and the keys.
+
+Each card has a small arrow at the right of its title. Click the arrow
+to fold the card, and click it again to open it. The app remembers what
+you folded. Mic levels and Models start open.
+
+The app saves every change by itself.
+
+
+3. ADD YOUR PICTURES
+--------------------
+1. In the studio, find the card "Models". Click a model to use it.
+2. Open the card "Pictures for ..." below it. It holds the pictures of
+   the model you picked.
+3. Click the Rest box and pick a picture. Rest is required.
+4. Click Rest blink and pick a picture. This one is optional.
+5. Do the same for each level you want: Whisper, Talk, Loud, Yell,
+   Scream. Each level has a picture and an optional blink picture.
+   Add the blink picture of a level so the eyes also close while that
+   level is on. Without it the eyes stay open in that level.
+6. Untick a level to switch it off. An off level needs no pictures.
+
+You can also drag a picture from a folder and drop it on a box. Drop
+several pictures on the empty space to fill the empty boxes in order.
+
+Pictures: PNG, WebP or GIF with a clear background. Animated GIF and
+animated WebP keep their movement. A still picture may be up to 20 MB,
+an animation up to 8 MB. The app keeps still pictures up to 1400
+pixels on the long side.
+
+Poses
+-----
+A pose is a set of pictures for one model: for example sitting, waving
+or a different outfit.
+
+1. In the Pictures card, press "Add pose". A row of poses appears.
+2. Click a pose to work on it. Give it a name.
+3. Fill its boxes with pictures, as above. Rest is required in each
+   pose.
+4. To remove a pose, click the x on its chip. The app asks first. One
+   pose always stays.
+
+You can have up to 12 poses in each model.
+
+Models and key slots
+--------------------
+You can have up to 24 models.
+
+8 models hold a key slot, 1 to 8. The number on the model card is the
+slot. Every other model is a reserve: it stays in the list and keeps its
+pictures, but no key picks it. In the Pictures card, use the Key slot
+list to give a model a slot. Choose a slot that another model holds and
+the two swap places. Choose Reserve to take a model out of its slot.
+
+To remove a model you added, press "Remove model" in the Models card.
+The app asks first. The three starter models stay.
+
+
+4. THE MICROPHONE
+-----------------
+1. Click Enable microphone in the studio.
+2. Speak. The mouth picture changes with your voice.
+3. Each level is a band, not one point. From and To set where the band
+   starts and ends, in percent. A level opens only while the volume is
+   inside its band. Leave a small gap between two bands: in the gap
+   the mouth closes. This stops a short loud word from jumping up a
+   level. The sliders move in steps of half a percent.
+4. Mic gain lifts the whole mic signal. Raise it if the meter stays
+   low when you talk. Lower it if the meter sits near the top.
+5. If the bands do not fit your voice, click Calibrate levels.
+   Speak normally for 3 seconds, at the volume you use most, then
+   shout for 3 seconds. The app sets a band for each level. You can
+   still move the sliders after.
+6. Press Alt+M to close the mic, and Alt+M again to open it. A closed
+   mic shows the Rest picture. This works while a game has focus. You
+   can turn the key off in the Mic levels card, and set another key in
+   the Hotkeys card.
+7. If the mic does not start, open Windows Settings, Privacy and
+   security, Microphone, and turn on "Let desktop apps access your
+   microphone". Then start the app again.
+
+The Test buttons work without a mic.
+
+If the mic stops on its own, the app opens it again. After a few
+restarts in five minutes the app stops trying, closes the mic and says
+why. Check the mic, then click Enable microphone again.
+
+A quiet room, a fan or a keyboard
+---------------------------------
+Open the Mic levels card and tick "Noise gate". Raise the Gate level
+until the mouth stays at Rest while only the room makes noise. A voice
+still opens the mouth.
+
+Each voice has its own gate. Voice 1 uses the one in the Mic levels
+card. Voices 2, 3 and 4 have their own switch and level in their own
+cards, so one person's fan cannot close another person's mouth.
+
+The volume meter has a thin line at the gate level. Set the slider until
+the line sits just above the quiet noise, below where your voice moves
+the meter.
+
+
+5. BRIGHTNESS AND DARKENING
+---------------------------
+Two sliders change the light of the avatar.
+
+1. Darken when quiet, in the Animation card. 0 % keeps the picture as it
+   is. At 50 % the avatar is half dark at Rest and full light while it
+   talks. This is the look of a quiet character in shadow.
+2. Brightness, in the Pictures card. It belongs to the model you picked.
+   100 % keeps the pictures as they are. Use it when one model looks too
+   dark or too bright on stream.
+
+The app multiplies the two numbers, so a bright model still darkens
+while it is quiet. The change fades with the voice, so it does not
+jump. Both are saved with your setup, and every avatar window uses
+them.
+
+The Animation card also holds bounce, shake, blink speed and mic
+response. Bounce lifts the avatar on a loud word. Shake moves it on the
+top level. Blink speed sets how often the eyes close. Mic response
+makes the mouth follow the voice more slowly or more quickly.
+
+
+6. VOICES 2, 3 AND 4
+--------------------
+Up to four people can talk at once. Voice 1 is your own mic. Voices 2,
+3 and 4 are three virtual cables: one cable for each other person.
+
+A virtual cable is a small program that adds a fake input to your PC.
+The other program sends one person's sound into that cable, and this
+app listens to the cable. Windows gives all app sound as one mix, so
+one cable can carry one person only.
+
+Open the card Voice 2, Voice 3 or Voice 4 and tick its switch.
+
+1. Pick the input for that voice in the list. Pick a cable, not your
+   own mic.
+2. Pick the model for that avatar.
+3. Click the Calibrate voice button in that card. Let that person speak
+   normally, then shout.
+4. A new avatar window opens, titled "PNGTuber avatar 2", "PNGTuber
+   avatar 3" or "PNGTuber avatar 4". In OBS, add that window as another
+   Window Capture source, or send it with Spout2 (part 8).
+
+Each voice card also has a small volume meter. The line under it says
+"Listening to voice 3" when that avatar answers. It turns red when the
+avatar stops answering, or when that input has made no sound at all.
+So a dead cable shows itself while you set up.
+
+Each voice keeps its own input, gain, bands and model. The on/off
+switches and the pictures are shared between all voices.
+
+Press Alt+J to hide or show avatar 2. The tray icon has the same switch.
+Avatar 3 and avatar 4 start with no key for show or hide; set one in the
+Hotkeys card if you want it.
+
+Press Alt+N to close or open mic 2 alone. The mic key Alt+M closes or
+opens mic 1 alone. Mic 3 and mic 4 start with no key. The studio shows
+"Mic 2 is closed." when a key works, and the tray menu shows the same
+switch. The Test buttons in a voice card show each level picture on that
+avatar, so you can check it without speaking.
+
+Pose keys for avatar 2 are under "Poses 2", for avatar 3 under
+"Poses 3" and for avatar 4 under "Poses 4". They all start with no key.
+Pose 1 to 8 under "Poses" still change avatar 1.
+
+
+7. KEYS
+-------
+Open the Hotkeys card. The keys sit in short groups: App, Poses, Poses
+2, Poses 3, Poses 4 and Models. Click a group name to fold or open it.
+App starts open.
+
+Each action has its own box. Click a box, then press the key you want.
+Backspace clears a box. Escape leaves the box alone.
+
+Start keys:
+- Alt+M opens or closes the mic.
+- Alt+H hides or shows the avatar window.
+- Alt+J hides or shows the second avatar window, when voice 2 is on.
+- Alt+N closes or opens mic 2. Alt+M closes or opens mic 1.
+- Mic 3, mic 4, avatar 3 and avatar 4 start with no key.
+- Pose 1 to 8 and Model 1 to 8 start with no key. Set your own. A
+  Model key picks the model in that key slot, not the nth card.
+- A Pose key works as a switch: one press shows the pose, and the same
+  key again puts it away and brings the pose before it back. A Windows
+  key cannot tell the app when you let go, so a press-and-hold pose is
+  not possible in a game. This switch is the closest to it.
+
+A letter or a number needs Ctrl, Alt or Shift, so normal typing still
+works. F1 to F24 and the number pad work alone.
+
+The keys save with your setup. They work while a game has the focus.
+If Windows or another app holds a key, the line under the box says so,
+the Hotkeys card opens that group by itself, and the group shows a red
+"1 blocked" mark. Pick another key there. A fullscreen game can also
+keep a key for itself: test a key in the studio first. Reset keys puts
+back the start keys.
+
+You can also press + then 1 to 8 to pick a pose, and - then 1 to 8 to
+pick a model, while the studio has the focus.
+
+
+8. OBS
+------
+Spout2 is the better way: OBS takes the picture from the graphics card,
+so it does not capture a window and the avatar can sit behind a game.
+Use Window Capture only if you do not want the plugin.
+
+Spout2 for OBS
+1. Install the free Spout2 plugin for OBS. It needs OBS 33 or newer.
+   Close OBS, run the plugin setup, then open OBS again.
+   Link: https://github.com/Off-World-Live/obs-spout2-plugin/releases
+2. Open the Spout2 output card in PNG Tuber Studio and tick the switch.
+3. In OBS, add a source: Spout2 Capture. Pick "PNGTuber avatar 1". Set
+   the alpha of that source to "Converted Premultiplied Alpha
+   (legacy)", so the clear background stays clear.
+4. For each other voice that is on, add one more Spout2 Capture source
+   and pick its name.
+
+Each avatar that is on gets its own sender. In the Spout2 output card
+you can change the four names, and set frames a second from 5 to 30.
+25 a second is smooth. 15 is enough for most voices and uses less work.
+
+A sender shows only while its avatar window is open. Keep every avatar
+window open and do not minimise it. The avatar moves only while the mic
+is open in the studio.
+
+Window Capture for OBS
+1. Open your game first.
+2. In OBS, click + under Sources and choose Window Capture.
+3. Set Window to [PNGTuberStudio.exe]: PNGTuber avatar.
+4. Set Capture Method to Windows 10 (1903 and up). Keep Client Area on.
+5. Hold Alt and drag the red frame to cut off empty space.
+6. Put the avatar above the game in the Sources list.
+
+Do not use Game Capture for the avatar. OBS blocks Chromium windows.
+
+If a black box stays around the character:
+1. In the studio, open Background and choose Plain colour.
+2. Pick a bright colour your character does not use, for example green.
+3. Right-click the avatar source, choose Filters, click +, choose
+   Chroma Key, then click Close.
+
+With Spout2, the clear background is kept. To check the window capture
+path, add a Colour Source under the avatar: you should see that colour
+around the character.
+
+
+9. SAVE, BACKUP AND SETUP FILES
+-------------------------------
+- The app saves by itself.
+- Click Export setup to save a file with your pictures inside. Use it
+  to move your setup to another PC.
+- Click Import setup to load that file.
+- Reset all removes your pictures and brings back the sample sheep.
+
+Backup
+------
+Your models and pictures live in this PC's app storage and nowhere
+else. A Windows reinstall or a reset removes them.
+
+1. Open the Backup card. Press "Save a backup now".
+2. The app also saves one backup by itself each day and keeps the last
+   eight.
+3. To put one back, press a line in the card, or "Restore the newest".
+4. "Open backup folder" shows the files. Copy them to another drive or
+   a cloud folder if you want a second copy.
+
+A backup is the same file as Export setup, so Import setup can load one
+too.
+
+
+10. THE AVATAR WINDOW
+---------------------
+- It must stay open. OBS captures that window, and Spout2 reads it.
+- Do not minimise it. Move it to a corner or a second screen.
+- The app remembers where you put it and how big you made it.
+- Press the avatar key to hide the avatar window, and the same key
+  again to show it. Alt+H does this at first. The animation stops while
+  the avatar is hidden and starts again when it shows. The mic and the
+  keys still work.
+- Closing the Studio window hides it in the tray. The avatar stays on.
+- The card "Avatar window" has a switch: Keep the avatar above other
+  windows. Turn it off to let a fullscreen game cover the avatar. OBS
+  still captures it, and Spout2 still sends it. "Show avatar window"
+  brings it back.
+
+The card "Background" sets what is behind the character: clear, a plain
+colour, or your own picture. Use clear for OBS.
+
+
+11. THE TRAY ICON
+-----------------
+A small icon sits near the clock, at the bottom right of the screen.
+If you only see a small arrow there, click the arrow: the icon is in
+that list.
+1. Click the icon once to open the Studio.
+2. Right-click it for a short menu: Open Studio, Show or hide the
+   avatar, open or close the mic, Quit PNG Tuber Studio.
+3. Closing the Studio window does not stop the app. It hides in the
+   tray and your avatar stays on the screen. Click the tray icon to
+   open the Studio again.
+4. To close the app fully, right-click the tray icon and choose
+   Quit PNG Tuber Studio.
+5. The app does not start with Windows on its own. Open it from the
+   Desktop icon or the Start Menu.
+
+
+12. TROUBLESHOOTING
+-------------------
+The avatar does not move.
+  Open the studio. If it moves there, the OBS source is the problem.
+  If it does not move there, the mic is the problem.
+
+The avatar vanished from OBS.
+  The avatar window was closed or minimised. Start the app again.
+
+OBS shows a black box around the character.
+  With Spout2, set the alpha to "Converted Premultiplied Alpha
+  (legacy)". With Window Capture, use the Plain colour and Chroma Key
+  steps in part 8.
+
+The pictures look soft.
+  Use bigger pictures. Still pictures are kept up to 1400 pixels.
+
+The app will not start.
+  Keep the whole folder together. Do not move the .exe out of it.
+
+You need to tell me about a problem.
+  In the studio, click Open log folder. Send the file app.log with
+  your question. It says what the app did. Your pictures are not in it.
+
+
+13. LICENCE
+-----------
+Free to use and share. Do not sell it. Do not change it.
+You do not have to say who made it.
+
+The sample models in the app, Dire Sheep first of all, are for a demo only.
+They are not for a stream, a video or anything you publish.
+
+See LICENSE-APP.txt. Keep LICENSE and LICENSES.chromium.html too:
+they cover Electron and Chromium, which the app is built on.
