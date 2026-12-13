@@ -27,9 +27,10 @@ repository. The button **How to use the app** in the studio opens it.
 ## Updates
 
 The app asks GitHub for the newest version at start and every six hours.
-When a newer one is ready, the **Test and reset** card shows **Get the new
-version**, which opens the Releases page. The check works while this
-repository is public.
+When a newer one is ready, the **Test and reset** card opens by itself, a
+message says so, and the card head wears a red **update** mark. The **Get
+the new version** button opens the Releases page. The check works while
+this repository is public.
 
 ## Sample model
 

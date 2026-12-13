@@ -2476,16 +2476,39 @@ function writeCardOpen(map) {
 }
 
 // The shell asks GitHub once at start and every six hours after that.
+// The Test and reset card starts folded, so a new version opens it, says so in a
+// message and leaves a red mark on the card head. The message shows once for
+// each start, not at every check.
+let updateToastShown = false;
+
 function showUpdateStatus(info) {
   const line = $('updateState');
   const btn = $('updateBtn');
   if (!line || !btn || !info || !info.current) return;
+  const card = document.getElementById('card-test');
+  const head = card ? card.querySelector('.cardHead') || card.querySelector('h2') : null;
   if (info.available && info.latest) {
     line.textContent = 'Version ' + info.latest + ' is ready. You have ' + info.current + '.';
     btn.classList.remove('is-hidden');
+    if (card && card.classList.contains('collapsed')) setCardOpen(card, true);
+    if (head && !head.querySelector('.cardBad')) {
+      const badge = document.createElement('span');
+      badge.className = 'cardBad';
+      badge.textContent = 'update';
+      badge.title = 'A new version is ready';
+      const arrow = head.querySelector('.cardArrow');
+      if (arrow) head.insertBefore(badge, arrow);
+      else head.appendChild(badge);
+    }
+    if (!updateToastShown) {
+      updateToastShown = true;
+      toast('Version ' + info.latest + ' is ready. Look in Test and reset.');
+    }
   } else {
     line.textContent = 'You have the newest version (' + info.current + ').';
     btn.classList.add('is-hidden');
+    const badge = head && head.querySelector('.cardBad');
+    if (badge) badge.remove();
   }
 }
 

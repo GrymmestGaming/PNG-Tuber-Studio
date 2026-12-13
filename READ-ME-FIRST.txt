@@ -383,10 +383,11 @@ that list.
 11a. UPDATES
 ------------
 The app asks GitHub for the newest version when it starts. If a newer
-version is ready, the Test and reset card says so and shows the button
-"Get the new version". Press it: the Releases page opens in your
-browser. Download the newest Setup file and run it. Your pictures and
-setup stay as they are.
+version is ready, the Test and reset card opens by itself, a message
+says so, and a red "update" mark sits on the card head. The card shows
+the button "Get the new version". Press it: the Releases page opens in
+your browser. Download the newest Setup file and run it. Your pictures
+and setup stay as they are.
 
 
 12. TROUBLESHOOTING

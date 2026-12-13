@@ -793,6 +793,19 @@ body.overlay .character {
 .card.collapsed > .cardHead { margin-bottom: 0; }
 .card.collapsed > .cardHead h2 { margin-bottom: 0; }
 
+/* A red mark in a card head, for news the user must not miss. It shows while
+   the card is folded, because the head always stays. */
+.card h2 .cardBad {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #4a1f2a;
+  color: #ff9b9b;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  white-space: nowrap;
+}
+
 /* Hotkeys: one foldable group for each set of keys. */
 .keyGrid { display: grid; gap: 6px; }
 
