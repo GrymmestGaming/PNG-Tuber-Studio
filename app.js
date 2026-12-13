@@ -1025,6 +1025,8 @@ async function calibrateVoice(voice) {
 // The maker logo plays MYEH once a calendar day. The day is a local date, so it
 // comes back at midnight, not 24 hours after the last click.
 const EGG_KEY = 'pngtuber-myeh-day';
+// The only two addresses the app may open: the Spout2 plugin and our issues page.
+const ISSUES_LINK = 'https://github.com/GrymmestGaming/PNG-Tuber-Studio/issues/new/choose';
 const EGG_FILES = ['myeh.mp3', 'myeh.wav', 'myeh.ogg', 'myeh.m4a'];
 
 function todayStamp() {
@@ -2681,6 +2683,13 @@ function wireControls() {
       if (window.desktop && typeof window.desktop.openLink === 'function') {
         window.desktop.openLink('https://github.com/Off-World-Live/obs-spout2-plugin/releases/tag/1.15.0');
       }
+    });
+  }
+
+  if ($('reportBtn')) {
+    $('reportBtn').addEventListener('click', () => {
+      if (window.desktop && window.desktop.openLink) window.desktop.openLink(ISSUES_LINK);
+      else toast('Write to us at ' + ISSUES_LINK);
     });
   }
 

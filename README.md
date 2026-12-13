@@ -8,8 +8,8 @@ change it. You do not have to say who made it.
 
 ## Download
 
-Go to **Releases** and download `PNGTuberStudio-Setup-1.10.1.exe`. Run it.
-No administrator password is needed.
+Open **[Releases](../../releases)** and download the newest
+`PNGTuberStudio-Setup-....exe`. Run it. No administrator password is needed.
 
 ## The first five minutes
 
@@ -31,7 +31,8 @@ it. The stamp goes away when you put your own picture into it.
 
 ## Feedback
 
-Please use **Issues** at the top of this page:
+In the studio, open **Test and reset** and press **Report a problem**. Your
+browser opens this page. Or use **Issues** at the top of this page:
 
 - **Bug report** - something does not work.
 - **Feature request** - something you would like to have.

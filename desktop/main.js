@@ -506,9 +506,11 @@ ipcMain.handle('backup-read', (_event, name) => {
 // The app offers one link: the free Spout2 plugin. A page cannot send any
 // address it likes to this process.
 const PLUGIN_LINK = 'https://github.com/Off-World-Live/obs-spout2-plugin/releases/tag/1.15.0';
+const ISSUES_LINK = 'https://github.com/GrymmestGaming/PNG-Tuber-Studio/issues/new/choose';
+const ALLOWED_LINKS = [PLUGIN_LINK, ISSUES_LINK];
 
 ipcMain.on('open-link', (_event, url) => {
-  if (String(url) !== PLUGIN_LINK) {
+  if (!ALLOWED_LINKS.includes(String(url))) {
     log('Link refused: ' + String(url).slice(0, 120));
     return;
   }

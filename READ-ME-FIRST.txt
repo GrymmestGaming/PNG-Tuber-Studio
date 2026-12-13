@@ -7,7 +7,7 @@ Do not change it. You do not have to say who made it.
 
 QUICK SETUP
 -----------
-1. Install PNGTuberStudio-Setup-1.10.1.exe. If you got a folder, open
+1. Install PNGTuberStudio-Setup-1.11.0.exe. If you got a folder, open
    the folder and double-click PNGTuberStudio.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -29,7 +29,7 @@ you add a picture of your own.
 
 1. START THE APP
 ----------------
-If you have PNGTuberStudio-Setup-1.10.1.exe:
+If you have PNGTuberStudio-Setup-1.11.0.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -397,8 +397,10 @@ The app will not start.
   Keep the whole folder together. Do not move the .exe out of it.
 
 You need to tell me about a problem.
-  In the studio, click Open log folder. Send the file app.log with
-  your question. It says what the app did. Your pictures are not in it.
+  In the studio, open Test and reset and click Report a problem. The
+  page opens in your browser: pick Bug report or Feature request.
+  Click Open log folder and add the file app.log to your report. It says
+  what the app did. Your pictures are not in it.
 
 
 13. LICENCE
