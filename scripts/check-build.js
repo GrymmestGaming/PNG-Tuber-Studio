@@ -6,7 +6,7 @@ const path = require('path');
 const MODE = process.argv[2] === 'installer' ? 'installer' : 'folder';
 const UNPACKED = path.join('installer', 'win-unpacked');
 const APP = path.join(UNPACKED, 'resources', 'app');
-const FOLDER = path.join('release', 'PNGTuberStudio-win32-x64');
+const FOLDER = path.join('release', 'PNGTuberAnimator-win32-x64');
 
 // Every file the page and the main process need.
 const NEEDED = [

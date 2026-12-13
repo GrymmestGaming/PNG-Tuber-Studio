@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PNG Tuber Studio</title>
+<title>PNG Tuber Animator</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="brand">
       <img class="brandMark" src="icon.png" alt="">
       <div class="brandText">
-        <span class="brandName">PNG Tuber Studio</span>
+        <span class="brandName">PNG Tuber Animator</span>
         <span class="brandSub">Personified Narrator Generator</span>
       </div>
     </div>
@@ -69,8 +69,8 @@
           <span>Noise gate: keep the mouth closed on quiet sound</span>
         </label>
         <label class="field">
-          <span class="fieldLabel">Gate level <b id="gateLevelVal">6%</b></span>
-          <input id="gateLevel" type="range" min="0" max="30" step="1" value="6">
+                      <span class="fieldLabel">Gate level <b id="gateLevelVal">15%</b></span>
+            <input id="gateLevel" type="range" min="0" max="30" step="1" value="15">
         </label>
         <p class="hint">A fan, a keyboard or a hum keeps the mouth at Rest below the gate level. Raise the level until that noise stops moving the mouth. A voice still opens it. Each voice has its own gate: set the ones for voices 2, 3 and 4 in their own cards. The thin line on the volume meter shows where the gate sits: set the slider until the line stays just above the quiet noise.</p>
         <p class="hint is-hidden" id="levelWarn"></p>
@@ -251,10 +251,11 @@
         </div>
         <div class="row">
           <button class="btn tiny ghost" id="reportBtn">Report a problem</button>
+          <button class="btn tiny ghost" id="saveLog">Save log file</button>
           <button class="btn tiny ghost" id="openLogs">Open log folder</button>
           <button class="btn tiny ghost danger" id="resetAll">Reset all</button>
         </div>
-        <p class="hint">If something goes wrong, this button opens the folder that holds the log file. The log says what the app did. Send that file with your question.</p>
+        <p class="hint">If something goes wrong, press Save log file. The app puts one text file on your Desktop. Drag that file into your report on GitHub. The log says what the app did, and it does not hold your pictures. Open log folder shows the same file on this PC.</p>
         <p class="hint">Test works without a mic. It shows the mouth and eye animation.</p>
       </section>
 

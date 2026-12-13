@@ -1,4 +1,4 @@
-# PNG Tuber Studio
+# PNG Tuber Animator
 
 A PNGTuber app for Windows. Your pictures move with your voice. OBS takes
 the avatar with Spout2, so the avatar window can sit behind your game.
@@ -9,7 +9,7 @@ change it. You do not have to say who made it.
 ## Download
 
 Open **[Releases](../../releases)** and download the newest
-`PNGTuberStudio-Setup-....exe`. Run it. No administrator password is needed.
+`PNGTuberAnimator-Setup-....exe`. Run it. No administrator password is needed.
 
 ## The first five minutes
 
@@ -45,8 +45,8 @@ browser opens this page. Or use **Issues** at the top of this page:
 - **Feature request** - something you would like to have.
 
 The app writes a log file. In the studio, open **Test and reset** and press
-**Open log folder**. Add `app.log` to your report. It says what the app did.
-Your pictures are not in it.
+**Save log file**. The app puts a text file on your Desktop. Drag it into
+your report. It says what the app did. Your pictures are not in it.
 
 ## Build from source
 

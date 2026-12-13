@@ -106,7 +106,7 @@ function createStudio() {
     minWidth: 900,
     minHeight: 640,
     backgroundColor: '#0e0a1a',
-    title: 'PNG Tuber Studio',
+    title: 'PNG Tuber Animator',
     icon: path.join(ROOT, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -199,7 +199,7 @@ function createAvatarWindow(n) {
   // Put the window in the list at once, so a second ask in the same moment finds
   // it and does not open a second window for the same voice.
   avatarWins.set(n, win);
-  // The page title is "PNG Tuber Studio" too. Keep this title, so OBS can pick
+  // The page title is "PNG Tuber Animator" too. Keep this title, so OBS can pick
   // the avatar window by name.
   win.on('page-title-updated', (event) => event.preventDefault());
   if (onTopPref) win.setAlwaysOnTop(true, 'screen-saver');
@@ -378,14 +378,14 @@ function buildTrayMenu() {
     });
   });
   items.push({ type: 'separator' });
-  items.push({ label: 'Quit PNG Tuber Studio', click: () => app.quit() });
+  items.push({ label: 'Quit PNG Tuber Animator', click: () => app.quit() });
   tray.setContextMenu(Menu.buildFromTemplate(items));
 }
 
 function createTray() {
   const image = nativeImage.createFromPath(path.join(ROOT, 'icon.ico'));
   tray = new Tray(image.isEmpty() ? path.join(ROOT, 'icon.png') : image);
-  tray.setToolTip('PNG Tuber Studio');
+  tray.setToolTip('PNG Tuber Animator');
   tray.on('click', showStudio);
   tray.on('double-click', showStudio);
   buildTrayMenu();
@@ -424,6 +424,37 @@ ipcMain.on('open-logs', () => {
   const dir = path.dirname(logFile());
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
+});
+
+// One click puts the log where a person can find it: the Desktop, as one text
+// file. A tester drags that file into the GitHub report. The newest log and the
+// one old log go in together, with the version and the Windows build on top.
+ipcMain.handle('save-log', () => {
+  const now = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  const stamp = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate())
+    + '-' + two(now.getHours()) + two(now.getMinutes());
+  const name = 'PNGTuberAnimator-log-' + stamp + '.txt';
+  const nl = os.EOL;
+  const head = 'PNG Tuber Animator ' + app.getVersion() + ' log. Windows ' + os.release()
+    + '. Saved ' + now.toISOString().slice(0, 19).replace('T', ' ') + '.' + nl + nl;
+  const parts = ['app.log', 'app-old.log'].map((file) => {
+    try {
+      return '===== ' + file + ' =====' + nl + fs.readFileSync(path.join(path.dirname(logFile()), file), 'utf8') + nl;
+    } catch {
+      return '';
+    }
+  });
+  try {
+    const file = path.join(app.getPath('desktop'), name);
+    fs.writeFileSync(file, head + parts.join(''));
+    log('Log saved to ' + file + '.');
+    return { ok: true, file };
+  } catch (err) {
+    const message = err && err.message ? err.message : String(err);
+    log('Log was not saved: ' + message + '.');
+    return { ok: false, error: message };
+  }
 });
 
 /* ---------- backups ---------- */
@@ -835,7 +866,7 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
 if (gotLock) app.whenReady().then(async () => {
-  log('PNG Tuber Studio ' + app.getVersion() + ' started. Windows ' + os.release() + '.');
+  log('PNG Tuber Animator ' + app.getVersion() + ' started. Windows ' + os.release() + '.');
   // The app does not start with Windows. Remove a setting that an older
   // version may have left in Windows.
   try {

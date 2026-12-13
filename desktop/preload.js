@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('desktop', {
   version: ipcRenderer.sendSync('app-version'),
   log: (text) => ipcRenderer.send('log', String(text)),
   openLogs: () => ipcRenderer.send('open-logs'),
+  saveLog: () => ipcRenderer.invoke('save-log'),
   openReadme: () => ipcRenderer.send('readme-open'),
   openUpdates: () => ipcRenderer.send('update-open'),
   updateAsk: () => ipcRenderer.send('update-ask'),

@@ -16,15 +16,18 @@ const voiceNo = (() => {
   const n = Number(PAGE_PARAMS.get('voice'));
   return ALL_VOICES.includes(n) ? n : 1;
 })();
-// Each level is a range of volume, not one point: Talk from 20 % to 45 %.
+// Each level is a range of volume, not one point: Talk from 20 % to 70 %.
 // A level opens only while the volume is inside its range, so a short loud
-// word does not jump to a higher level.
+// word does not jump to a higher level. The app starts with two bands: Talk and
+// Loud (the shout). Whisper, Yell and Scream start off, because most models have
+// no pictures for them. Turn them on in the Mic levels card when they are
+// needed.
 const LEVELS = [
-  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: true },
-  { id: 'talk', name: 'Talk', from: 0.2, to: 0.45, enabled: true },
-  { id: 'loud', name: 'Loud', from: 0.45, to: 0.68, enabled: true },
-  { id: 'yell', name: 'Yell', from: 0.68, to: 0.86, enabled: true },
-  { id: 'scream', name: 'Scream', from: 0.86, to: 1, enabled: true },
+  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: false },
+  { id: 'talk', name: 'Talk', from: 0.2, to: 0.7, enabled: true },
+  { id: 'loud', name: 'Loud', from: 0.7, to: 1, enabled: true },
+  { id: 'yell', name: 'Yell', from: 0.86, to: 0.94, enabled: false },
+  { id: 'scream', name: 'Scream', from: 0.94, to: 1, enabled: false },
 ];
 
 // One key per action, saved with the setup. A pose and a model each get a direct
@@ -83,7 +86,7 @@ const num = (v, fallback) => (typeof v === 'number' && Number.isFinite(v) ? v : 
 function defaultState() {
   return {
     activeModel: 'm1',
-    mic: { gain: 1, key: true, gate: { on: false, level: 0.06 } },
+    mic: { gain: 1, key: true, gate: { on: true, level: 0.15 } },
     // Voices 2, 3 and 4: each has its own device, gain and bands, and its own
     // model.
     voices: normaliseVoices(null),
@@ -126,8 +129,10 @@ function normaliseVoice(saved) {
     // Each voice has its own gate, so one person's fan cannot close another
     // person's mouth.
     gate: {
-      on: !!savedGate.on,
-      level: clamp(num(savedGate.level, 0.06), 0, 0.3),
+      // A saved switch stays as the user left it. A voice with no saved gate
+      // starts with the gate on at 15 %, like voice 1.
+      on: savedGate.on === undefined ? true : !!savedGate.on,
+      level: clamp(num(savedGate.level, 0.15), 0, 0.3),
     },
     bands,
   };
@@ -144,7 +149,7 @@ function normaliseVoices(saved, oldGate) {
     voices[n] = normaliseVoice(src);
     // An older setup had one gate for every voice. It stays on for each voice.
     if (oldGate && oldGate.on && !(src && src.gate)) {
-      voices[n].gate = { on: true, level: clamp(num(oldGate.level, 0.06), 0, 0.3) };
+      voices[n].gate = { on: true, level: clamp(num(oldGate.level, 0.15), 0, 0.3) };
     }
   });
   return voices;
@@ -565,8 +570,8 @@ function voiceModel() {
 
 // The gate of one voice. Voice 1 keeps it in state.mic; each cable has its own.
 function voiceGate(voice) {
-  if (voice > 1 && state.voices[voice]) return state.voices[voice].gate || { on: false, level: 0.06 };
-  return (state.mic && state.mic.gate) || { on: false, level: 0.06 };
+  if (voice > 1 && state.voices[voice]) return state.voices[voice].gate || { on: true, level: 0.15 };
+  return (state.mic && state.mic.gate) || { on: true, level: 0.15 };
 }
 
 // Write band edges back to the list they came from: voice 1 or an extra voice.
@@ -633,10 +638,15 @@ let micMuted = false;
 // level here. So the avatar stays still until the studio mic is open, and the
 // two windows never fight over the same input.
 let remoteLevel = -1;
+// When the last level arrived. A studio that stops sending must not leave the
+// mouth open, so an old level becomes a rest.
+let remoteLevelAt = 0;
+const REMOTE_LEVEL_MAX_AGE = 1500;
 function receiveRemoteLevel(voice, level, status) {
   if (Number(voice) !== voiceNo) return;
   // Only a live studio opens the mouth; hidden or muted sends a rest.
   remoteLevel = status === 'live' ? clamp(num(level, 0), 0, 1) : 0;
+  remoteLevelAt = performance.now();
 }
 
 async function startMic(deviceId) {
@@ -1092,8 +1102,13 @@ function stopLoop() {
 }
 
 function rawLevel() {
-  // Voice 1 draws the level the studio sends, not a mic of its own.
-  if (remoteLevel >= 0) return remoteLevel;
+  // Voice 1 draws the level the studio sends, not a mic of its own. A studio
+  // that went away stops the level, so the mouth closes instead of holding the
+  // last word.
+  if (remoteLevel >= 0) {
+    if (performance.now() - remoteLevelAt > REMOTE_LEVEL_MAX_AGE) return 0;
+    return remoteLevel;
+  }
   if (micMuted || !micOn || !audio.analyser) return 0;
   audio.analyser.getFloatTimeDomainData(audio.buf);
   let sum = 0;
@@ -1237,8 +1252,11 @@ function drawFrame(now) {
   }
 
   // An extra avatar sends its level to the studio, so the studio shows a meter
-  // and a warning line without opening that input a second time.
-  if (now - lastReport > 100 && window.desktop && typeof window.desktop.reportLevel === 'function') {
+  // and a warning line without opening that input a second time. The studio
+  // window sends voice 1 from a timer instead, because its drawing stops while
+  // it is minimised. Avatar 1 does not send: its level comes from the studio,
+  // and a report of its own would only come back to it.
+  if (overlayMode && voiceNo > 1 && now - lastReport > 100 && window.desktop && typeof window.desktop.reportLevel === 'function') {
     lastReport = now;
     window.desktop.reportLevel(voiceNo, clamp(levelEnv, 0, 1), paused ? 'hidden' : micMuted ? 'muted' : 'live');
   }
@@ -2234,10 +2252,10 @@ function syncControls() {
   $('avatarOnTop').checked = !(state.window && state.window.onTop === false);
   $('micKey').checked = !(state.mic && state.mic.key === false);
   $('micGain').value = state.mic.gain;
-  const gate = (state.mic && state.mic.gate) || { on: false, level: 0.06 };
+  const gate = (state.mic && state.mic.gate) || { on: true, level: 0.15 };
   $('gateOn').checked = !!gate.on;
-  $('gateLevel').value = Math.round(num(gate.level, 0.06) * 100);
-  $('gateLevelVal').textContent = Math.round(num(gate.level, 0.06) * 100) + '%';
+  $('gateLevel').value = Math.round(num(gate.level, 0.15) * 100);
+  $('gateLevelVal').textContent = Math.round(num(gate.level, 0.15) * 100) + '%';
   renderGateMark();
   const spout = state.spout || {};
   if ($('spoutOn')) $('spoutOn').checked = !!spout.on;
@@ -2299,8 +2317,8 @@ function voiceCardHtml(voice) {
             <span>Noise gate for voice ${voice}</span>
           </label>
           <label class="field">
-            <span class="fieldLabel">Gate level ${voice} <b id="voice${voice}GateVal">6%</b></span>
-            <input id="voice${voice}Gate" type="range" min="0" max="30" step="1" value="6">
+            <span class="fieldLabel">Gate level ${voice} <b id="voice${voice}GateVal">15%</b></span>
+            <input id="voice${voice}Gate" type="range" min="0" max="30" step="1" value="15">
           </label>
           <p class="hint">Below this level the mouth of voice ${voice} stays closed, so a fan or a keyboard does not move it. This gate works for this voice only.</p>
           <p class="hint" id="voice${voice}State">Mic ${voice} is open.</p>
@@ -2341,8 +2359,8 @@ function syncVoices() {
     setDevicePick($('deviceSelect' + voice), v.device || '');
     const gate = voiceGate(voice);
     if ($('voice' + voice + 'GateOn')) $('voice' + voice + 'GateOn').checked = !!gate.on;
-    if ($('voice' + voice + 'Gate')) $('voice' + voice + 'Gate').value = Math.round(num(gate.level, 0.06) * 100);
-    if ($('voice' + voice + 'GateVal')) $('voice' + voice + 'GateVal').textContent = Math.round(num(gate.level, 0.06) * 100) + '%';
+    if ($('voice' + voice + 'Gate')) $('voice' + voice + 'Gate').value = Math.round(num(gate.level, 0.15) * 100);
+    if ($('voice' + voice + 'GateVal')) $('voice' + voice + 'GateVal').textContent = Math.round(num(gate.level, 0.15) * 100) + '%';
   });
 }
 
@@ -2385,7 +2403,7 @@ function wireVoiceCard(voice) {
     toast('Avatar ' + voice + ': ' + (model ? model.name : 'no model') + '.');
   });
 
-  bindSlider('voice' + voice + 'Gate', () => Math.round(num(voiceGate(voice).level, 0.06) * 100), (v) => {
+  bindSlider('voice' + voice + 'Gate', () => Math.round(num(voiceGate(voice).level, 0.15) * 100), (v) => {
     state.voices[voice] = { ...(state.voices[voice] || {}), gate: { ...voiceGate(voice), level: v / 100 } };
     renderVoiceMarks(voice);
   }, (v) => Math.round(v) + '%');
@@ -2509,7 +2527,7 @@ function setupCardToggles() {
 
 function wireControls() {
   bindSlider('micGain', () => state.mic.gain, (v) => { state.mic.gain = v; }, (v) => v.toFixed(2) + 'x');
-  bindSlider('gateLevel', () => num(state.mic.gate && state.mic.gate.level, 0.06) * 100, (v) => {
+  bindSlider('gateLevel', () => num(state.mic.gate && state.mic.gate.level, 0.15) * 100, (v) => {
     state.mic.gate = { ...(state.mic.gate || { on: false }), level: v / 100 };
     renderGateMark();
   }, (v) => Math.round(v) + '%');
@@ -2674,7 +2692,7 @@ function wireControls() {
   $('calibrate').addEventListener('click', calibrateLevels);
 
   $('gateOn').addEventListener('change', (e) => {
-    state.mic.gate = { ...(state.mic.gate || { level: 0.06 }), on: e.target.checked };
+    state.mic.gate = { ...(state.mic.gate || { level: 0.15 }), on: e.target.checked };
     renderGateMark();
     renderLevelWarn();
     queueSave();
@@ -2826,6 +2844,27 @@ function wireControls() {
     if (window.desktop && typeof window.desktop.openLogs === 'function') window.desktop.openLogs();
     else toast('This button works in the desktop app.', true);
   });
+
+  // One click saves the log on the Desktop, so a tester can drag it into a report.
+  if ($('saveLog')) {
+    $('saveLog').addEventListener('click', async () => {
+      if (!window.desktop || typeof window.desktop.saveLog !== 'function') {
+        toast('The app saves the log file. Use the desktop app for this button.', true);
+        return;
+      }
+      try {
+        const res = await window.desktop.saveLog();
+        if (res && res.ok) {
+          const name = String(res.file).split(/[\\/]/).pop();
+          toast('Log saved on your Desktop as ' + name + '. Drag it into your report.');
+        } else {
+          toast('The log was not saved. ' + (res && res.error ? res.error : ''), true);
+        }
+      } catch (err) {
+        toast('The log was not saved.', true);
+      }
+    });
+  }
 
   $('backupNow').addEventListener('click', () => saveBackup(false));
 
@@ -3109,5 +3148,20 @@ if (!overlayMode) {
 // The extra voices and a browser overlay open their own input. Avatar 1 in
 // the desktop app waits for the studio, which owns the mic.
 if (overlayMode && (voiceNo > 1 || !window.desktop)) startMic();
+
+// Windows stops the drawing loop of a hidden or minimised page. The studio window
+// would then hold its last level, and avatar 1 would keep the last word in its
+// mouth while the mic is quiet. This timer reads the mic and sends the level on
+// its own, so the mouth follows the voice while the studio is away. The gate and
+// the smoothing of the avatar still work: the avatar applies both.
+if (!overlayMode && window.desktop && typeof window.desktop.reportLevel === 'function') {
+  setInterval(() => {
+    let raw = clamp(rawLevel(), 0, 1);
+    const gate = voiceGate(1);
+    if (gate.on && raw < num(gate.level, 0)) raw = 0;
+    window.desktop.reportLevel(1, raw, micMuted ? 'muted' : 'live');
+  }, 40);
+}
+
 lastTs = performance.now();
 startLoop();

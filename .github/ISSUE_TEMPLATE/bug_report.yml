@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in PNG Tuber Studio does not work.
+description: Something in PNG Tuber Animator does not work.
 title: "[Bug] "
 labels: ["bug"]
 body:
@@ -22,7 +22,7 @@ body:
       label: How did you start the app?
       options:
         - The Setup file (installed)
-        - The folder (PNGTuberStudio.exe)
+        - The folder (PNGTuberAnimator.exe)
         - Not sure
     validations:
       required: true
@@ -66,7 +66,7 @@ body:
     attributes:
       label: Log file
       options:
-        - label: I can add app.log. In the studio, Test and reset, Open log folder.
+        - label: I can add the log file. In the studio, Test and reset, Save log file. The file goes on my Desktop.
   - type: input
     id: extra
     attributes:

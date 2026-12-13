@@ -1,4 +1,4 @@
-PNG Tuber Studio - setup guide
+PNG Tuber Animator - setup guide
 =============================
 
 Made by Grymmest Gaming. Free to use and share. Do not sell it.
@@ -7,8 +7,8 @@ Do not change it. You do not have to say who made it.
 
 QUICK SETUP
 -----------
-1. Install PNGTuberStudio-Setup-1.12.0.exe. If you got a folder, open
-   the folder and double-click PNGTuberStudio.exe.
+1. Install PNGTuberAnimator-Setup-1.13.0.exe. If you got a folder, open
+   the folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
 3. Click Enable microphone and speak. The mouth moves with your voice.
@@ -29,30 +29,30 @@ you add a picture of your own.
 
 1. START THE APP
 ----------------
-If you have PNGTuberStudio-Setup-1.12.0.exe:
+If you have PNGTuberAnimator-Setup-1.13.0.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
 3. Start the app in any of these three ways:
-   - Double-click the PNG Tuber Studio icon on the Desktop. The Setup
+   - Double-click the PNG Tuber Animator icon on the Desktop. The Setup
      puts it there.
-   - Click Start, type PNG Tuber, then click PNG Tuber Studio.
-   - Click Start, open the list of apps, and find PNG Tuber Studio.
+   - Click Start, type PNG Tuber, then click PNG Tuber Animator.
+   - Click Start, open the list of apps, and find PNG Tuber Animator.
 4. To remove it: Windows Settings, Apps, Installed apps, PNGTuber
    Studio, Uninstall. Your pictures and setup stay on the PC.
 
 If you have the folder:
 1. Unzip the whole folder. Keep every file together.
-2. Open the folder. PNGTuberStudio.exe is the file with the app icon.
+2. Open the folder. PNGTuberAnimator.exe is the file with the app icon.
    Double-click it.
 3. Windows may say "Windows protected your PC". Click More info, then
    Run anyway. The app has no paid signature, so Windows warns.
 4. Make a shortcut so you find it again: right-click
-   PNGTuberStudio.exe, choose Show more options, then Send to, then
+   PNGTuberAnimator.exe, choose Show more options, then Send to, then
    Desktop (create shortcut). An icon appears on the Desktop.
 
 Then:
-1. Two windows open: PNG Tuber Studio (the settings) and a small avatar
+1. Two windows open: PNG Tuber Animator (the settings) and a small avatar
    window in the corner of your screen.
 2. The app always runs as one copy. If you start it again, its windows
    come back.
@@ -128,22 +128,25 @@ The app asks first. The three starter models stay.
 -----------------
 1. Click Enable microphone in the studio.
 2. Speak. The mouth picture changes with your voice.
-3. Each level is a band, not one point. From and To set where the band
+3. The app starts with two bands: Talk from 20 % to 70 %, and Loud
+   from 70 % to 100 %. Loud is the shout. Whisper, Yell and Scream
+   start off. Turn one on when a model has a picture for it.
+4. Each level is a band, not one point. From and To set where the band
    starts and ends, in percent. A level opens only while the volume is
    inside its band. Leave a small gap between two bands: in the gap
    the mouth closes. This stops a short loud word from jumping up a
    level. The sliders move in steps of half a percent.
-4. Mic gain lifts the whole mic signal. Raise it if the meter stays
+5. Mic gain lifts the whole mic signal. Raise it if the meter stays
    low when you talk. Lower it if the meter sits near the top.
-5. If the bands do not fit your voice, click Calibrate levels.
+6. If the bands do not fit your voice, click Calibrate levels.
    Speak normally for 3 seconds, at the volume you use most, then
    shout for 3 seconds. The app sets a band for each level. You can
    still move the sliders after.
-6. Press Alt+M to close the mic, and Alt+M again to open it. A closed
+7. Press Alt+M to close the mic, and Alt+M again to open it. A closed
    mic shows the Rest picture. This works while a game has focus. You
    can turn the key off in the Mic levels card, and set another key in
    the Hotkeys card.
-7. If the mic does not start, open Windows Settings, Privacy and
+8. If the mic does not start, open Windows Settings, Privacy and
    security, Microphone, and turn on "Let desktop apps access your
    microphone". Then start the app again.
 
@@ -155,9 +158,10 @@ why. Check the mic, then click Enable microphone again.
 
 A quiet room, a fan or a keyboard
 ---------------------------------
-Open the Mic levels card and tick "Noise gate". Raise the Gate level
-until the mouth stays at Rest while only the room makes noise. A voice
-still opens the mouth.
+The noise gate is on at 15 % when the app starts. It keeps the mouth at
+Rest while only the room makes noise. A voice still opens the mouth.
+Raise the Gate level in the Mic levels card if a fan or a keyboard is
+still heard, and lower it if your own quiet words are lost.
 
 Each voice has its own gate. Voice 1 uses the one in the Mic levels
 card. Voices 2, 3 and 4 have their own switch and level in their own
@@ -280,7 +284,7 @@ Spout2 for OBS
 1. Install the free Spout2 plugin for OBS. It needs OBS 33 or newer.
    Close OBS, run the plugin setup, then open OBS again.
    Link: https://github.com/Off-World-Live/obs-spout2-plugin/releases
-2. Open the Spout2 output card in PNG Tuber Studio and tick the switch.
+2. Open the Spout2 output card in PNG Tuber Animator and tick the switch.
 3. In OBS, add a source: Spout2 Capture. Pick "PNGTuber avatar 1". Set
    the alpha of that source to "Converted Premultiplied Alpha
    (legacy)", so the clear background stays clear.
@@ -298,7 +302,7 @@ is open in the studio.
 Window Capture for OBS
 1. Open your game first.
 2. In OBS, click + under Sources and choose Window Capture.
-3. Set Window to [PNGTuberStudio.exe]: PNGTuber avatar.
+3. Set Window to [PNGTuberAnimator.exe]: PNGTuber avatar.
 4. Set Capture Method to Windows 10 (1903 and up). Keep Client Area on.
 5. Hold Alt and drag the red frame to cut off empty space.
 6. Put the avatar above the game in the Sources list.
@@ -366,12 +370,12 @@ If you only see a small arrow there, click the arrow: the icon is in
 that list.
 1. Click the icon once to open the Studio.
 2. Right-click it for a short menu: Open Studio, Show or hide the
-   avatar, open or close the mic, Quit PNG Tuber Studio.
+   avatar, open or close the mic, Quit PNG Tuber Animator.
 3. Closing the Studio window does not stop the app. It hides in the
    tray and your avatar stays on the screen. Click the tray icon to
    open the Studio again.
 4. To close the app fully, right-click the tray icon and choose
-   Quit PNG Tuber Studio.
+   Quit PNG Tuber Animator.
 5. The app does not start with Windows on its own. Open it from the
    Desktop icon or the Start Menu.
 
@@ -408,8 +412,9 @@ The app will not start.
 You need to tell me about a problem.
   In the studio, open Test and reset and click Report a problem. The
   page opens in your browser: pick Bug report or Feature request.
-  Click Open log folder and add the file app.log to your report. It says
-  what the app did. Your pictures are not in it.
+  Then click Save log file. The app puts a text file on your Desktop.
+  Drag that file into your report. It says what the app did. Your
+  pictures are not in it.
 
 
 13. LICENCE
