@@ -37,3 +37,6 @@ PNGTuber Studio backup/
 *.blockmap
 *.nsis.7z
 __uninstaller.exe
+
+# The folder the two helpers talk in: private, never uploaded
+LINK-TALK/
