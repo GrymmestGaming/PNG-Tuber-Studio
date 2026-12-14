@@ -1,5 +1,11 @@
 import { createLink } from './link.js';
 import { clamp, num, esc, makeId } from './util.js';
+import { ISSUES_LINK, playEasterEgg } from './egg.js';
+import { applyBackground, renderBackgroundUI, setBackground } from './background.js';
+import { applySpout, applyVoices, applyWindowPrefs, currentDevice, paintVoiceMeter, paintVoiceWatch, receiveVoiceLevel, renderTestButtons, renderVoiceMarks, voiceLive } from './meters.js';
+import { activePose, commitBands, enabledLevels, firstIdle, isPictureModel, pickLevel, talkLevel, topLevel, voiceAnim, voiceBands, voiceGain, voiceGate, voiceLevels, voiceModel } from './voices.js';
+import { exportSetup, hasArt, importSetup } from './setupfile.js';
+import { renderBackups, restoreBackup, saveBackup } from './backups.js';
 import {
   ALL_VOICES, EXTRA_VOICES, KEY_ACTIONS, LEVELS, MAX_MODELS, MAX_PEOPLE, MODEL_SLOTS,
   PIC_SIZES, STARTER_MODELS, assignSlots, buildLevels, builtinById, clampLevels,
@@ -12,7 +18,7 @@ import {
   readAsDataURL,
 } from './pictures.js';
 
-const $ = (id) => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 
 const STORE_KEY = 'pngtuber-studio-v1';
 const PAGE_PARAMS = new URLSearchParams(location.search);
@@ -44,7 +50,7 @@ function linkLevel(now) {
   }
   return linkWobble;
 }
-const voiceNo = (() => {
+export const voiceNo = (() => {
   const n = Number(PAGE_PARAMS.get('voice'));
   return ALL_VOICES.includes(n) ? n : 1;
 })();
@@ -66,7 +72,7 @@ const voiceNo = (() => {
 // wrong avatar. The pose names keep their letters: A for voice 2, B for voice 3
 // and C for voice 4. Voice 1 keeps the plain names.
 // Send a line to the log file in the desktop app. In a plain browser it does nothing.
-function logToFile(text) {
+export function logToFile(text) {
   if (window.desktop && typeof window.desktop.log === 'function') window.desktop.log(text);
 }
 
@@ -129,7 +135,7 @@ function ensureShownModel(sample) {
   return sample;
 }
 
-let state = defaultState();
+export let state = defaultState();
 async function hydrateState() {
   state = await loadState();
   // An old copy of the sample pictures gets the stamped ones. One fetch, once.
@@ -141,12 +147,12 @@ async function hydrateState() {
 }
 
 let saveTimer = null;
-function queueSave() {
+export function queueSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 250);
 }
 
-async function saveNow() {
+export async function saveNow() {
   clearTimeout(saveTimer);
   try {
     const { lean, pictures } = picturesOut(state);
@@ -169,7 +175,7 @@ async function saveNow() {
 
 // A short message at the bottom of the studio. An action adds one button, for
 // example Undo after a model is removed.
-function toast(message, isError, action) {
+export function toast(message, isError, action) {
   const el = $('toast');
   el.textContent = message;
   el.classList.toggle('error', !!isError);
@@ -219,137 +225,10 @@ function setModelSlot(model, slot) {
   if (holder && holder.id !== model.id) holder.slot = old || null;
 }
 
-function activeModel() {
+export function activeModel() {
   // An extra avatar draws its own model. Voice 1 draws the pick.
   if (voiceNo > 1) return voiceModel();
   return state.models.find((m) => m.id === state.activeModel) || state.models[0];
-}
-
-/* ---------- voices ---------- */
-
-// The bands of one extra voice: the shared level names and switches, with its
-// own From and To.
-function voiceBands(voice) {
-  const bands = (state.voices[voice] && state.voices[voice].bands) || {};
-  return state.levels.map((level) => {
-    const band = bands[level.id] || {};
-    return {
-      ...level,
-      from: num(band.from, level.from),
-      to: num(band.to, level.to),
-      bounce: clamp(num(band.bounce, level.bounce), 0, 40),
-      shake: clamp(num(band.shake, level.shake), 0, 16),
-      dark: clamp(num(band.dark, level.dark), 0, 100),
-    };
-  });
-}
-
-// The animation numbers one person uses. Voice 1 keeps them in state.anim, and
-// each other person keeps their own copy.
-function voiceAnim(voice) {
-  const base = state.anim || {};
-  if (voice > 1 && state.voices[voice] && state.voices[voice].anim) {
-    return { ...base, ...state.voices[voice].anim };
-  }
-  return base;
-}
-
-// The bands this window uses. The studio and the first avatar use voice 1.
-function voiceLevels() {
-  return voiceNo > 1 && state.voices[voiceNo] ? voiceBands(voiceNo) : state.levels;
-}
-
-// A linked person sends talking or quiet, never a loudness, so the bands have
-// nothing to measure. The Talk level is the one that fits a talking flag.
-function talkLevel() {
-  const bands = voiceLevels().filter((band) => band.enabled !== false);
-  return bands.find((band) => band.id === 'talk') || bands[0] || null;
-}
-
-function voiceGain() {
-  if (voiceNo > 1 && state.voices[voiceNo]) return num(state.voices[voiceNo].gain, 1) || 1;
-  return num(state.mic && state.mic.gain, 1) || 1;
-}
-
-function voiceModel() {
-  if (voiceNo > 1 && state.voices[voiceNo]) {
-    const v = state.voices[voiceNo];
-    const id = v.personModel || v.model;
-    return state.models.find((m) => m.id === id) || state.models[0];
-  }
-  return state.models.find((m) => m.id === state.activeModel) || state.models[0];
-}
-
-// The gate of one voice. Voice 1 keeps it in state.mic; each cable has its own.
-function voiceGate(voice) {
-  if (voice > 1 && state.voices[voice]) return state.voices[voice].gate || { on: true, level: 0.15 };
-  return (state.mic && state.mic.gate) || { on: true, level: 0.15 };
-}
-
-// Write band edges back to the list they came from: voice 1 or an extra voice.
-// The studio edits every list, so the voice number decides, not the window.
-function commitBands(levels, voice) {
-  const extra = voice > 1 ? state.voices[voice] : null;
-  levels.forEach((level) => {
-    if (extra) {
-      extra.bands[level.id] = {
-        from: level.from,
-        to: level.to,
-        bounce: num(level.bounce, 16),
-        shake: num(level.shake, 0),
-        dark: num(level.dark, 0),
-      };
-    } else {
-      const saved = state.levels.find((l) => l.id === level.id);
-      if (saved) {
-        saved.from = level.from;
-        saved.to = level.to;
-        saved.bounce = num(level.bounce, saved.bounce);
-        saved.shake = num(level.shake, saved.shake);
-        saved.dark = num(level.dark, saved.dark);
-      }
-    }
-  });
-}
-
-function activePose(model) {
-  const m = model || activeModel();
-  return m.poses.find((p) => p.id === m.activePose) || m.poses[0];
-}
-
-function isPictureModel(model) {
-  const m = model || activeModel();
-  const pose = activePose(m);
-  return !!(pose.frames && pose.frames.idle && !isMissingPic(pose.frames.idle));
-}
-
-function firstIdle(model) {
-  for (const pose of model.poses) {
-    if (pose.frames && pose.frames.idle && !isMissingPic(pose.frames.idle)) return pose.frames.idle;
-  }
-  return null;
-}
-
-function topLevel() {
-  const on = enabledLevels();
-  return on.length ? on[on.length - 1] : null;
-}
-
-function enabledLevels() {
-  return voiceLevels().filter((level) => level.enabled !== false);
-}
-
-function pickLevel(env, current) {
-  // The highest level whose range holds the volume wins.
-  const levels = voiceLevels();
-  for (let i = levels.length - 1; i >= 0; i--) {
-    const level = levels[i];
-    if (level.enabled === false) continue;
-    if (env >= level.from && env <= level.to) return level;
-  }
-  // A small margin keeps a level steady at its own edges.
-  if (current && current.enabled !== false && env >= current.from - 0.02 && env <= current.to + 0.02) return current;
-  return null;
 }
 
 /* ---------- audio ---------- */
@@ -769,56 +648,13 @@ async function calibrateVoice(voice) {
   }
 }
 
-/* ---------- easter egg ---------- */
-
-// CaliJJ is a sneaky egg hunter. No BEES for you!!
-
-// The maker logo plays MYEH once a calendar day. The day is a local date, so it
-// comes back at midnight, not 24 hours after the last click.
-const EGG_KEY = 'pngtuber-myeh-day';
-// The only two addresses the app may open: the Spout2 plugin and our issues page.
-const ISSUES_LINK = 'https://github.com/GrymmestGaming/PNG-Tuber-Studio/issues/new/choose';
-const EGG_FILES = ['myeh.mp3', 'myeh.wav', 'myeh.ogg', 'myeh.m4a'];
-
-function todayStamp() {
-  const d = new Date();
-  const two = (n) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
-}
-
-function playEasterEgg() {
-  const today = todayStamp();
-  let last = '';
-  try {
-    last = localStorage.getItem(EGG_KEY) || '';
-  } catch { /* no storage */ }
-  if (last === today) return;
-  const audio = new Audio();
-  let index = 0;
-  const tryNext = () => {
-    if (index >= EGG_FILES.length) {
-      logToFile('Easter egg: no myeh.mp3, myeh.wav, myeh.ogg or myeh.m4a next to the app.');
-      return;
-    }
-    audio.src = EGG_FILES[index];
-    index += 1;
-    audio.play().then(() => {
-      try {
-        localStorage.setItem(EGG_KEY, today);
-      } catch { /* no storage */ }
-      logToFile('Easter egg: MYEH played on ' + today + '.');
-    }).catch(tryNext);
-  };
-  tryNext();
-}
-
 /* ---------- levels and loop ---------- */
 
 let levelEnv = 0;
 // The dark number fades from one level to the next, so the light does not jump.
 let darkEnv = 0;
 let currentLevel = null;
-let testLevel = 0;
+export let testLevel = 0;
 let testTimer = null;
 let mouthState = 'closed';
 let eyesClosed = false;
@@ -1039,7 +875,7 @@ function drawFrame(now) {
 
 /* ---------- rendering ---------- */
 
-let shownModelId = null;
+export let shownModelId = null;
 
 // Pixel art keeps every pixel sharp when the avatar window is another size. The
 // switch belongs to the model, so one avatar can be pixel art and another not.
@@ -1426,7 +1262,7 @@ function setVoiceAnim(voice, patch) {
 }
 
 // The name the streamer gave a person, or a plain fallback.
-function personName(voice) {
+export function personName(voice) {
   const name = String((state.voices[voice] && state.voices[voice].name) || '').trim();
   return name || 'voice ' + voice;
 }
@@ -1783,7 +1619,7 @@ function renderLevelsInto(listId, levels, voice) {
   });
 }
 
-function playTest(level) {
+export function playTest(level) {
   testLevel = clamp((level.from + level.to) / 2, 0.05, 1);
   clearTimeout(testTimer);
   testTimer = setTimeout(() => { testLevel = 0; }, 900);
@@ -1813,153 +1649,6 @@ function renderTestRow(voice) {
 function playTestId(levelId) {
   const level = voiceLevels().find((l) => l.id === levelId);
   if (level) playTest(level);
-}
-
-/* ---------- live meters of the extra voices ---------- */
-
-// The studio cannot hold a second stream on the same cable, so each avatar
-// window sends its level here. The lines below draw that level and say what is
-// wrong when nothing arrives.
-const voiceLive = {};
-
-// The band a level sits in, so the meter reads the same name as the bands.
-function bandNameAt(voice, level) {
-  const hit = voiceBands(voice).find((band) => band.enabled !== false
-    && level >= band.from && level <= band.to);
-  return hit ? hit.name : 'Rest';
-}
-
-function paintVoiceMeter(voice) {
-  const live = voiceLive[voice];
-  const level = live ? clamp(num(live.level, 0), 0, 1) : 0;
-  const fill = $('voice' + voice + 'Fill');
-  if (fill) fill.style.width = (level * 100).toFixed(1) + '%';
-  const value = $('voice' + voice + 'MeterValue');
-  if (value) value.textContent = Math.round(level * 100) + '%';
-  const name = $('voice' + voice + 'MeterName');
-  if (name) name.textContent = bandNameAt(voice, level);
-}
-
-// Bands and the gate line under the meter of one card.
-function renderVoiceMarks(voice) {
-  const marks = $('voice' + voice + 'Marks');
-  if (!marks) return;
-  marks.innerHTML = '';
-  voiceBands(voice).filter((level) => level.enabled !== false).forEach((level) => {
-    const band = document.createElement('div');
-    band.className = 'band';
-    band.style.left = (level.from * 100) + '%';
-    band.style.width = Math.max(1.5, (level.to - level.from) * 100) + '%';
-    band.title = level.name + ': ' + Math.round(level.from * 100) + '% to ' + Math.round(level.to * 100) + '%';
-    marks.appendChild(band);
-  });
-  const gate = $('voice' + voice + 'GateMark');
-  if (gate) {
-    const g = voiceGate(voice);
-    gate.classList.toggle('off', !g.on);
-    gate.style.left = (clamp(num(g.level, 0), 0, 1) * 100).toFixed(1) + '%';
-  }
-}
-
-function paintVoiceWatch(voice) {
-  const line = $('voice' + voice + 'Watch');
-  if (!line) return;
-  const on = !!(state.voices[voice] && state.voices[voice].on);
-  const live = voiceLive[voice];
-  // The name the streamer gave the person, so the line reads "Listening to Alan".
-  const label = personName(voice);
-  let text = '';
-  let warn = false;
-  if (!on) {
-    text = label.charAt(0).toUpperCase() + label.slice(1) + ' is off.';
-  } else if (!live || !live.at) {
-    text = 'Waiting for avatar ' + voice + ' to open…';
-    warn = Date.now() - (live && live.first ? live.first : Date.now()) > 6000;
-  } else if (live.status === 'hidden') {
-    text = 'Avatar ' + voice + ' is hidden. Its meter is paused.';
-  } else if (live.status === 'muted') {
-    text = 'Mic ' + voice + ' is closed.';
-  } else if (Date.now() - live.at > 2500) {
-    text = 'Avatar ' + voice + ' is not answering. Switch ' + label + ' off and on.';
-    warn = true;
-  } else if (live.max < 0.02 && Date.now() - (live.first || live.at) > 15000) {
-    text = 'No sound from ' + label + ' yet. Check that input in Windows.';
-    warn = true;
-  } else {
-    text = 'Listening to ' + label + '.';
-  }
-  if (line.textContent !== text) line.textContent = text;
-  line.classList.toggle('bad', warn);
-}
-
-function receiveVoiceLevel(voice, level, status) {
-  if (!EXTRA_VOICES.includes(voice)) return;
-  const live = voiceLive[voice] || (voiceLive[voice] = { level: 0, status: '', at: 0, max: 0, first: Date.now() });
-  const next = clamp(num(level, 0), 0, 1);
-  live.level = next;
-  live.status = String(status || 'live');
-  live.at = Date.now();
-  if (next > live.max) live.max = next;
-  paintVoiceMeter(voice);
-  paintVoiceWatch(voice);
-}
-
-function renderTestButtons() {
-  const row = $('testRow');
-  row.innerHTML = '';
-  enabledLevels().forEach((level) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn tiny';
-    btn.textContent = 'Test ' + level.name;
-    btn.title = 'Show the ' + level.name + ' picture without a mic';
-    btn.addEventListener('click', () => playTest(level));
-    row.appendChild(btn);
-  });
-}
-
-// The input this window listens to. An extra avatar uses the device picked for it.
-function currentDevice() {
-  if (voiceNo > 1) return (state.voices[voiceNo] && state.voices[voiceNo].device) || '';
-  const select = $('deviceSelect');
-  return select ? select.value : '';
-}
-
-// Tell the main process which avatar windows are wanted.
-const lastVoiceOn = {};
-function applyVoices() {
-  if (!(window.desktop && typeof window.desktop.setVoice === 'function')) return;
-  EXTRA_VOICES.forEach((voice) => {
-    const on = !!(state.voices[voice] && state.voices[voice].on);
-    if (on === lastVoiceOn[voice]) return;
-    lastVoiceOn[voice] = on;
-    window.desktop.setVoice(voice, on);
-  });
-}
-
-// Tell the shell how many senders to run, their names and the frame rate.
-// A copy of the app without the addon simply ignores this.
-let lastSpout = '';
-function applySpout() {
-  const spout = state.spout || {};
-  const config = { on: !!spout.on, fps: spout.fps || 25, names: spout.names || {} };
-  const text = JSON.stringify(config);
-  if (text === lastSpout) return;
-  lastSpout = text;
-  if (window.desktop && typeof window.desktop.setSpout === 'function') {
-    window.desktop.setSpout(config);
-  }
-}
-
-// Keep the avatar window above other windows, or let a game cover it.
-let lastOnTop = null;
-function applyWindowPrefs() {
-  const onTop = !(state.window && state.window.onTop === false);
-  if (onTop === lastOnTop) return;
-  lastOnTop = onTop;
-  if (window.desktop && typeof window.desktop.setAvatarOnTop === 'function') {
-    window.desktop.setAvatarOnTop(onTop);
-  }
 }
 
 /* ---------- hotkeys ---------- */
@@ -2186,7 +1875,7 @@ function showHotkeyStatus(list) {
     : blocked + ' keys are blocked. Pick other keys in the Hotkeys card.', true);
 }
 
-function renderAll() {
+export function renderAll() {
   applyBackground();
   renderArt(true);
   // The stage picture is new, so its pixel setting and the window title are set
@@ -2205,89 +1894,6 @@ function renderAll() {
   applySpout();
   renderHotkeys();
   applyHotkeys();
-}
-
-/* ---------- background ---------- */
-
-function applyBackground() {
-  const bg = state.background || {};
-  const stage = $('stage');
-  stage.classList.remove('bgTransparent', 'bgColor', 'bgImage');
-  stage.style.backgroundColor = '';
-  stage.style.backgroundImage = '';
-  if (bg.mode === 'color' && bg.color) {
-    stage.classList.add('bgColor');
-    stage.style.backgroundColor = bg.color;
-  } else if (bg.mode === 'image' && bg.image) {
-    stage.classList.add('bgImage');
-    stage.style.backgroundImage = `url("${bg.image}")`;
-  } else {
-    stage.classList.add('bgTransparent');
-  }
-}
-
-function renderBackgroundUI() {
-  const bg = state.background;
-  document.querySelectorAll('#bgModes button').forEach((b) => {
-    b.classList.toggle('active', b.dataset.bg === bg.mode);
-  });
-  $('bgColorField').hidden = bg.mode === 'transparent';
-  $('bgImageSlot').hidden = bg.mode !== 'image';
-  $('bgColor').value = bg.color || '#1a142c';
-  const preview = $('bgImageSlot').querySelector('.slotPreview');
-  preview.innerHTML = isMissingPic(bg.image)
-    ? '<span class="slotMissing">Picture missing</span>'
-    : bg.image ? `<img src="${bg.image}" alt="">` : '<span>No picture</span>';
-  $('bgRemove').style.display = bg.image ? 'grid' : 'none';
-}
-
-function setBackground(patch) {
-  state.background = { ...state.background, ...patch };
-  applyBackground();
-  renderBackgroundUI();
-  queueSave();
-}
-
-/* ---------- setup file ---------- */
-
-function hasArt() {
-  if (state.background && state.background.image) return true;
-  return state.models.some((m) => m.poses.some((p) => Object.keys(p.frames || {}).length > 0));
-}
-
-function exportSetup() {
-  const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'pngtuber-setup.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  const mb = blob.size / (1024 * 1024);
-  toast(mb > 25
-    ? 'Setup exported: ' + mb.toFixed(1) + ' MB. Keep that file where there is room.'
-    : 'Setup exported, pictures included.');
-}
-
-async function importSetup(file) {
-  if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    const saved = parsed && parsed.state ? parsed.state : parsed; // older files wrap the state
-    if (!saved || typeof saved !== 'object' || !Array.isArray(saved.models)) throw new Error('Wrong file');
-    state = normaliseState(saved);
-    shownModelId = null;
-    testLevel = 0;
-    renderAll();
-    const count = state.models.length;
-    if (await saveNow()) toast('Setup loaded with ' + count + (count === 1 ? ' model.' : ' models.'));
-  } catch (err) {
-    console.error(err);
-    logToFile('Setup file did not load: ' + (err && err.message ? err.message : err));
-    toast('That file is not a PNGTuber setup.', true);
-  }
 }
 
 /* ---------- controls ---------- */
@@ -3271,113 +2877,6 @@ function wireControls() {
     renderAll();
     await saveNow();
   });
-}
-
-/* ---------- backups ---------- */
-
-// A backup is the same file as Export setup: the whole setup, pictures inside.
-// It is the only way back after a Windows reinstall, so the app also writes one
-// by itself on the first start of each day.
-function backupSize(bytes) {
-  const mb = num(bytes, 0) / (1024 * 1024);
-  return mb >= 1 ? mb.toFixed(1) + ' MB' : Math.max(1, Math.round(num(bytes, 0) / 1024)) + ' KB';
-}
-
-function backupWhen(time) {
-  const date = new Date(num(time, Date.now()));
-  const two = (n) => String(n).padStart(2, '0');
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' '
-    + two(date.getHours()) + ':' + two(date.getMinutes());
-}
-
-async function renderBackups() {
-  const list = $('backupList');
-  if (!list) return;
-  if (!(window.desktop && typeof window.desktop.backupList === 'function')) {
-    $('backupState').textContent = 'Backups work in the desktop app.';
-    return;
-  }
-  let files = [];
-  try {
-    files = await window.desktop.backupList();
-  } catch {
-    files = [];
-  }
-  list.innerHTML = '';
-  if (!files.length) {
-    $('backupState').textContent = 'No backup yet. Press Save a backup now.';
-    $('restoreNewest').disabled = true;
-    return;
-  }
-  $('restoreNewest').disabled = false;
-  $('backupState').textContent = 'Last backup: ' + backupWhen(files[0].time) + ' (' + backupSize(files[0].size) + ').';
-  files.forEach((file) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn tiny ghost';
-    btn.textContent = 'Restore ' + backupWhen(file.time) + ' · ' + backupSize(file.size);
-    btn.title = 'Put this backup back';
-    btn.addEventListener('click', () => restoreBackup(file));
-    list.appendChild(btn);
-  });
-}
-
-async function saveBackup(auto) {
-  if (!(window.desktop && typeof window.desktop.backupSave === 'function')) {
-    if (!auto) toast('Backups work in the desktop app.', true);
-    return;
-  }
-  let result = null;
-  try {
-    const json = JSON.stringify(state);
-    result = auto ? await window.desktop.backupAuto(json) : await window.desktop.backupSave(json);
-  } catch (err) {
-    if (!auto) toast('The backup did not save.', true);
-    return;
-  }
-  if (auto) {
-    if (result && result.ok && result.saved) logToFile('Automatic backup saved: ' + result.name + '.');
-    await renderBackups();
-    return;
-  }
-  if (!result || !result.ok) {
-    toast('The backup did not save. ' + ((result && result.error) || ''), true);
-    return;
-  }
-  logToFile('Backup saved by hand: ' + result.name + '.');
-  toast('Backup saved: ' + backupSize(result.size) + '.');
-  await renderBackups();
-}
-
-async function restoreBackup(file) {
-  if (!file) return;
-  const when = backupWhen(file.time);
-  if (!confirm('Put the backup from ' + when + ' back? Your current setup is replaced.')) return;
-  let data = null;
-  try {
-    data = await window.desktop.backupRead(file.name);
-  } catch {
-    data = null;
-  }
-  if (!data || !data.ok) {
-    toast('That backup did not open.', true);
-    return;
-  }
-  try {
-    const saved = JSON.parse(data.text);
-    const body = saved && saved.state ? saved.state : saved;
-    if (!body || typeof body !== 'object' || !Array.isArray(body.models)) throw new Error('Wrong file');
-    state = normaliseState(body);
-    shownModelId = null;
-    testLevel = 0;
-    renderAll();
-    await saveNow();
-    logToFile('Backup restored: ' + file.name + '.');
-    toast('The backup from ' + when + ' is back.');
-  } catch (err) {
-    console.error(err);
-    toast('That backup is not a PNGTuber setup.', true);
-  }
 }
 
 /* ---------- start ---------- */

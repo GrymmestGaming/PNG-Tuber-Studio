@@ -1,6 +1,6 @@
 {
   "name": "pngtuber-studio",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "private": true,
   "description": "PNGTuber avatar that reacts to your microphone.",
   "author": "Grymmest Gaming",
@@ -21,12 +21,7 @@
     },
     "files": [
       "index.html",
-      "app.js",
-      "models.js",
-      "link.js",
-      "util.js",
-      "settings.js",
-      "pictures.js",
+      "*.js",
       "styles.css",
       "desktop/**/*",
       "native/spout/spout_sender.node",
