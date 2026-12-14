@@ -1,4 +1,4 @@
-// Three built-in models, drawn as SVG. Eye and mouth parts are separate
+// Two built-in models, drawn as SVG. Eye and mouth parts are separate
 // groups, so the app can swap them like PNG frames.
 
 function faceParts({ eye = '#3b2233', dark = '#7a2b3c', inner = '#ff8fa3', line = '#b4544f', blush = '#ff9ea8', brow = '#8a5a3a' }) {
@@ -47,20 +47,6 @@ function faceParts({ eye = '#3b2233', dark = '#7a2b3c', inner = '#ff8fa3', line 
   </g>`;
 }
 
-const mochi = `
-<svg class="face" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs>
-    <linearGradient id="m1hair" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffc078"/><stop offset="1" stop-color="#ee8a3c"/>
-    </linearGradient>
-  </defs>
-  <ellipse cx="256" cy="500" rx="184" ry="126" fill="#3b2a4f"/>
-  <circle cx="256" cy="252" r="172" fill="#ffe3c7"/>
-  <path d="M84 252 Q76 86 256 74 Q436 86 428 252 Q410 178 356 160 Q322 208 280 168 Q256 202 232 168 Q190 208 156 160 Q102 178 84 252 Z" fill="url(#m1hair)"/>
-  <path d="M256 76 Q268 26 318 12 Q292 46 302 84 Z" fill="#ffc078"/>
-  ${faceParts({ eye: '#3b2233', dark: '#7a2b3c', inner: '#ff8fa3', line: '#b4544f', brow: '#a9692f' })}
-</svg>`;
-
 const mint = `
 <svg class="face" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
@@ -104,11 +90,9 @@ const nova = `
   <path d="M256 336 l8 20 l20 8 l-20 8 l-8 20 l-8 -20 l-20 -8 l20 -8 z" fill="#fff" opacity=".9" class="novaStar"/>
 </svg>`;
 
-// m4 draws the same cat as m1. The starter setup puts Dire Sheep in the m1 slot,
-// so this id gives the Mochi drawing a card of its own.
+// Mochi (m1 and m4) was removed in 1.16.9. The starter setup puts Dire Sheep
+// pictures in the m1 slot, so nothing needs a drawing there now.
 export const BUILTIN_MODELS = [
-  { id: 'm1', name: 'Mochi', svg: mochi },
   { id: 'm2', name: 'Mint', svg: mint },
   { id: 'm3', name: 'Nova', svg: nova },
-  { id: 'm4', name: 'Mochi', svg: mochi },
 ];

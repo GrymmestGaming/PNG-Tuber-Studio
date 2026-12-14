@@ -43,8 +43,8 @@ owner. A red **SAMPLE ONLY** mark is painted into those pictures, so it
 travels with them. Do not stream it.
 
 The mark lives in the picture, not in a layer over it. When you put your own
-pictures into a model, they show as they are, with nothing on top. Mochi,
-Mint and Nova are the app's own drawings and carry no mark.
+pictures into a model, they show as they are, with nothing on top. Mint,
+Nova, Astrid and Leon are the app's own art and carry no mark.
 
 ## Feedback
 

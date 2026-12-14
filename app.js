@@ -119,7 +119,7 @@ const num = (v, fallback) => (typeof v === 'number' && Number.isFinite(v) ? v : 
 
 function defaultState() {
   return {
-    activeModel: 'm1',
+    activeModel: 'm2',
     mic: { gain: 1, key: true, gate: { on: true, level: 0.15 } },
     // Voices 2, 3 and 4: each has its own device, gain and bands, and its own
     // model.
@@ -132,9 +132,7 @@ function defaultState() {
     window: { onTop: true },
     spout: { on: false, fps: 25, names: {} },
     background: { mode: 'transparent', color: '#1a142c', image: null },
-    // m4 is the spare Mochi card. It joins a setup only when m1 shows pictures;
-    // a plain start already draws Mochi in the m1 slot.
-    models: BUILTIN_MODELS.filter((m) => m.id !== 'm4').map((m, index) => ({
+    models: BUILTIN_MODELS.map((m, index) => ({
       id: m.id,
       name: m.name,
       slot: index < MODEL_SLOTS ? index + 1 : null,
@@ -277,28 +275,14 @@ function normaliseState(saved) {
   merged.models = merged.models.filter((model) => model && typeof model === 'object');
   if (merged.models.length === 0) merged.models = base.models;
   merged.models.forEach(normaliseModel);
-  // The starter setup puts Dire Sheep in the m1 slot, so the app's own Mochi
-  // drawing had no card of its own. It comes back once, as a fourth model, when
-  // m1 shows pictures. The flag keeps a Mochi that the user deletes deleted.
-  if (merged.mochiSeen !== true) {
-    const first = merged.models.find((model) => model.id === 'm1');
-    const showsPictures = !!first && (first.poses || []).some((pose) => pose.frames && pose.frames.idle);
-    if (showsPictures && merged.models.length < MAX_MODELS
-      && !merged.models.some((model) => model.id === 'm4')) {
-      const used = new Set(merged.models.map((model) => modelSlotOf(model)));
-      let slot = 0;
-      for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
-      merged.models.push({
-        id: 'm4',
-        name: 'Mochi',
-        slot: slot || null,
-        brightness: 1,
-        activePose: 'pose-default',
-        poses: [{ id: 'pose-default', name: 'Default', frames: {} }],
-      });
-    }
-    merged.mochiSeen = true;
-  }
+  // Mochi is gone from the app in 1.16.9. A setup saved by an older build still
+  // holds the spare Mochi card (m4). It goes. If the user put own pictures in
+  // it, the card stays as an ordinary picture model.
+  merged.models = merged.models.filter((model) => {
+    if (model.id !== 'm4') return true;
+    return (model.poses || []).some((pose) => pose.frames && Object.keys(pose.frames).length > 0);
+  });
+  if (merged.models.length === 0) merged.models = base.models;
   // The Leon pictures came with the app in 1.16.2, first called "Lizard".
   // A setup saved before that gets the model once. A Leon the user removes
   // stays removed, because the flag travels inside the saved setup.

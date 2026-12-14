@@ -26,11 +26,9 @@ to its owner, so do not use it on a stream or in a video you publish. The
 red SAMPLE ONLY mark is painted into those pictures, so it stays on them.
 Put your own pictures in the boxes and the mark is gone with the sample.
 No mark sits on your own art: nothing is drawn over your pictures. The
-characters that come with the app carry no mark: Mochi, Mint, Nova, Astrid
-and Leon. Mochi comes twice: once in the sample, and once as a plain
-character named Mochi in the Models card. All of them can be used. Astrid
-and Leon are made of pictures, so you can change their pictures or remove
-them.
+characters that come with the app carry no mark: Mint, Nova, Astrid and
+Leon. All of them can be used. Astrid and Leon are made of pictures, so
+you can change their pictures or remove them.
 
 
 1. START THE APP
@@ -64,10 +62,10 @@ Then:
    come back.
 
 The app starts with the sample model Dire Sheep. It is for a demo only.
-Do not use it on a stream. Replace it with your own pictures. Mochi,
-Mint, Nova, Astrid and Leon belong to the app, and you may use them. The
-Models card lists six characters: Dire Sheep, Mint, Nova, Mochi, Astrid
-and Leon. Astrid is a space engineer in a white suit. Leon is a
+Do not use it on a stream. Replace it with your own pictures. Mint, Nova,
+Astrid and Leon belong to the app, and you may use them. The Models card
+lists five characters: Dire Sheep, Mint, Nova, Astrid and Leon. Astrid is
+a space engineer in a white suit. Leon is a
 cybernetic lizard with a metal head and a blue eye. Astrid has six
 faces: rest, rest blink, talk, talk blink, a big laugh and a small
 laugh. Leon has the same faces without the small laugh, and its laugh
@@ -274,9 +272,8 @@ list to give a model a slot. Choose a slot that another model holds and
 the two swap places. Choose Reserve to take a model out of its slot.
 
 To remove a model you added, press "Remove model" in the Models card.
-The app asks first. Four characters stay for good: Dire Sheep, Mint,
-Nova and Mochi. Astrid and Leon count as your models, so you can remove
-them.
+The app asks first. Three characters stay for good: Dire Sheep, Mint and
+Nova. Astrid and Leon count as your models, so you can remove them.
 
 
 4. THE MICROPHONE
@@ -487,7 +484,7 @@ Window Capture for OBS
 1. Open your game first.
 2. In OBS, click + under Sources and choose Window Capture.
 3. Set Window to [PNGTuberAnimator.exe]: PNGTuber avatar. The line ends
-   with the name of the model, for example PNGTuber avatar - Mochi.
+   with the name of the model, for example PNGTuber avatar - Mint.
 4. Set Capture Method to Windows 10 (1903 and up). Keep Client Area on.
 5. Hold Alt and drag the red frame to cut off empty space.
 6. Put the avatar above the game in the Sources list.
@@ -535,7 +532,7 @@ too.
 - Do not minimise it. Move it to a corner or a second screen.
 - The app remembers where you put it and how big you made it.
 - The title of the window names the model in it, for example "PNGTuber
-  avatar - Mochi". Four avatar windows are easy to tell apart in OBS.
+  avatar - Mint". Four avatar windows are easy to tell apart in OBS.
 - If you rename a model while OBS captures that window, look at the
   source in OBS. If the picture stops, pick the avatar window again.
 - Press the avatar key to hide the avatar window, and the same key
