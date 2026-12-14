@@ -98,7 +98,7 @@ function defaultState() {
     voices: normaliseVoices(null),
     keys: defaultKeys(),
     levels: LEVELS.map((level) => ({ ...level })),
-    anim: { bounce: 16, shake: 5, blink: 1, smoothing: 1, dim: 0 },
+    anim: { blink: 1, smoothing: 1, dim: 0 },
     window: { onTop: true },
     spout: { on: false, fps: 25, names: {} },
     background: { mode: 'transparent', color: '#1a142c', image: null },
@@ -592,10 +592,6 @@ function modelHasArt(model) {
   return !!builtinById(model.id) || isPictureModel(model);
 }
 
-function modelSlot(model) {
-  return modelSlotOf(model);
-}
-
 // The slot number of a model, without reading the live state. The setup is
 // cleaned up before the state exists, so that path needs its own copy.
 function modelSlotOf(model) {
@@ -604,7 +600,7 @@ function modelSlotOf(model) {
 }
 
 function modelInSlot(slot) {
-  return state.models.find((model) => modelSlot(model) === slot) || null;
+  return state.models.find((model) => modelSlotOf(model) === slot) || null;
 }
 
 function freeSlot() {
@@ -616,7 +612,7 @@ function freeSlot() {
 // becomes a reserve when the other model had no slot.
 function setModelSlot(model, slot) {
   const next = Number(slot) || 0;
-  const old = modelSlot(model);
+  const old = modelSlotOf(model);
   if (next === old) return;
   const holder = next ? modelInSlot(next) : null;
   model.slot = next || null;
@@ -1452,7 +1448,7 @@ function renderModelList() {
     const thumb = pic
       ? `<img src="${pic}" alt="">`
       : builtin ? builtin.svg : '<span style="font-size:22px">?</span>';
-    const slot = modelSlot(model);
+    const slot = modelSlotOf(model);
     btn.innerHTML = `<div class="modelThumb">${thumb}</div><span>${esc(model.name)}</span>`
       + `<b class="modelSlot${slot ? '' : ' reserve'}" title="${slot ? 'Key slot ' + slot : 'Reserve: no key slot'}">${slot || 'R'}</b>`;
     btn.addEventListener('click', () => {
@@ -1469,7 +1465,7 @@ function renderModelSlot() {
   const select = $('modelSlot');
   if (!select) return;
   const model = activeModel();
-  const current = modelSlot(model);
+  const current = modelSlotOf(model);
   let html = '<option value="0">Reserve, no slot</option>';
   for (let slot = 1; slot <= MODEL_SLOTS; slot += 1) {
     const holder = modelInSlot(slot);
@@ -2699,7 +2695,7 @@ function syncVoices() {
     const select = $('voice' + voice + 'Model');
     if (select) {
       const html = state.models.map((model) => {
-        const slot = modelSlot(model);
+        const slot = modelSlotOf(model);
         return '<option value="' + esc(model.id) + '">' + esc(model.name)
           + (slot ? ' · key ' + slot : ' · reserve') + '</option>';
       }).join('');
@@ -3045,7 +3041,7 @@ function wireControls() {
     renderModelList();
     renderModelSlot();
     queueSave();
-    const slot = modelSlot(model);
+    const slot = modelSlotOf(model);
     toast(slot
       ? model.name + ' is in key slot ' + slot + '.'
       : model.name + ' is a reserve now. No key picks it.');
