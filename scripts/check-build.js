@@ -10,7 +10,7 @@ const FOLDER = path.join('release', 'PNGTuberAnimator-win32-x64');
 
 // Every file the page and the main process need.
 const NEEDED = [
-  'index.html', 'app.js', 'models.js', 'link.js', 'styles.css',
+  'index.html', 'app.js', 'models.js', 'link.js', 'util.js', 'settings.js', 'pictures.js', 'styles.css',
   'desktop/main.js', 'desktop/preload.js',
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
   'myeh.m4a', 'native/spout/spout_sender.node',
