@@ -328,6 +328,35 @@ function normaliseState(saved) {
     }
     merged.lizardSeen = true;
   }
+  // The Pilot pictures came with the app in 1.16.4. Same rule as the Lizard:
+  // an older setup gets the model once, and a Pilot the user removes stays gone.
+  if (merged.pilotSeen !== true) {
+    if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm5')) {
+      const used = new Set(merged.models.map((model) => modelSlotOf(model)));
+      let slot = 0;
+      for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
+      merged.models.push({
+        id: 'm5',
+        name: 'Pilot',
+        slot: slot || null,
+        brightness: 1,
+        activePose: 'pose-default',
+        poses: [{
+          id: 'pose-default',
+          name: 'Default',
+          frames: {
+            idle: 'starter/pilot-idle.webp',
+            blink: 'starter/pilot-blink.webp',
+            talk: 'starter/pilot-talk.webp',
+            talkBlink: 'starter/pilot-talkBlink.webp',
+            loud: 'starter/pilot-loud.webp',
+            loudBlink: 'starter/pilot-loudBlink.webp',
+          },
+        }],
+      });
+    }
+    merged.pilotSeen = true;
+  }
   assignSlots(merged.models);
   // A saved person whose avatar was deleted keeps a place, on the first avatar.
   merged.people.forEach((person) => {

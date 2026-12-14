@@ -26,10 +26,11 @@ to its owner, so do not use it on a stream or in a video you publish. The
 red SAMPLE ONLY mark is painted into those pictures, so it stays on them.
 Put your own pictures in the boxes and the mark is gone with the sample.
 No mark sits on your own art: nothing is drawn over your pictures. The
-characters that come with the app carry no mark: Mochi, Mint, Nova and
-Lizard. Mochi comes twice: once in the sample, and once as a plain
-character named Mochi in the Models card. All of them can be used.
-Lizard is made of pictures, so you can change its pictures or remove it.
+characters that come with the app carry no mark: Mochi, Mint, Nova, Pilot
+and Lizard. Mochi comes twice: once in the sample, and once as a plain
+character named Mochi in the Models card. All of them can be used. Pilot
+and Lizard are made of pictures, so you can change their pictures or
+remove them.
 
 
 1. START THE APP
@@ -64,11 +65,12 @@ Then:
 
 The app starts with the sample model Dire Sheep. It is for a demo only.
 Do not use it on a stream. Replace it with your own pictures. Mochi,
-Mint, Nova and Lizard belong to the app, and you may use them. The
-Models card lists five characters: Dire Sheep, Mint, Nova, Mochi and
-Lizard. Lizard has a rest face, a blink, a talking face, a talking blink
-and a shouting face. The shouting face has a different body pose, so its
-arms move when your voice is loud.
+Mint, Nova, Pilot and Lizard belong to the app, and you may use them.
+The Models card lists six characters: Dire Sheep, Mint, Nova, Mochi,
+Pilot and Lizard. Pilot has six faces: rest, rest blink, talk, talk
+blink, a big laugh and a small laugh. Lizard has the same faces without
+the small laugh, and its laugh face has the arms up, so its arms move
+when your voice is loud.
 
 
 2. HOW THE PANEL WORKS
@@ -272,7 +274,8 @@ the two swap places. Choose Reserve to take a model out of its slot.
 
 To remove a model you added, press "Remove model" in the Models card.
 The app asks first. Four characters stay for good: Dire Sheep, Mint,
-Nova and Mochi. Lizard counts as your model, so you can remove it.
+Nova and Mochi. Pilot and Lizard count as your models, so you can remove
+them.
 
 
 4. THE MICROPHONE

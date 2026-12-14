@@ -15,6 +15,8 @@ const NEEDED = [
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
   'starter/lizard-idle.webp', 'starter/lizard-talk.webp', 'starter/lizard-blink.webp',
   'starter/lizard-talkBlink.webp', 'starter/lizard-loud.webp',
+  'starter/pilot-idle.webp', 'starter/pilot-talk.webp', 'starter/pilot-blink.webp',
+  'starter/pilot-talkBlink.webp', 'starter/pilot-loud.webp', 'starter/pilot-loudBlink.webp',
 ];
 
 // Files that must never travel with the app.
