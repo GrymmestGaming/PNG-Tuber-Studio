@@ -1,8 +1,8 @@
 PNG Tuber Animator - setup guide
 =============================
 
-Made by Grymmest Gaming. Free to use and share. Do not sell it.
-Do not change it. You do not have to say who made it.
+Free to use and share. Do not sell it. Do not change it.
+You do not have to say who made it.
 
 
 QUICK SETUP
@@ -559,3 +559,7 @@ They are not for a stream, a video or anything you publish.
 
 See LICENSE-APP.txt. Keep LICENSE and LICENSES.chromium.html too:
 they cover Electron and Chromium, which the app is built on.
+
+
+Thank you for using PNG Tuber Animator.
+Made with a smile by Grymmest Gaming. I hope you enjoy it. Have fun!
