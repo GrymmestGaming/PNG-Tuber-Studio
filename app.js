@@ -235,7 +235,7 @@ function normaliseState(saved) {
         slot: slot || null,
         brightness: 1,
         activePose: 'pose-default',
-        poses: [{ id: makeId(), name: 'Default', frames: {} }],
+        poses: [{ id: 'pose-default', name: 'Default', frames: {} }],
       });
     }
     merged.mochiSeen = true;
@@ -1125,13 +1125,28 @@ async function calibrateVoice(voice) {
       return;
     }
     const bands = bandsFromVoice(normal, shout);
-    state.voices[voice].bands = {
+    // A calibration sets From and To only. Bounce, Shake and Dark stay as this
+    // person set them, so one press of Calibrate loses nothing.
+    const edges = {
       whisper: { from: 0.02, to: bands.talkFrom },
       talk: { from: bands.talkFrom, to: bands.talkTo },
       loud: { from: bands.talkTo, to: bands.loudTo },
       yell: { from: bands.loudTo, to: bands.loudTo + bands.gap * 0.8 },
       scream: { from: bands.loudTo + bands.gap * 0.8, to: 1 },
     };
+    const old = {};
+    voiceBands(voice).forEach((level) => { old[level.id] = level; });
+    state.voices[voice].bands = Object.fromEntries(Object.entries(edges).map(([id, edge]) => {
+      const before = old[id] || {};
+      return [id, {
+        ...before,
+        from: edge.from,
+        to: edge.to,
+        bounce: clamp(num(before.bounce, 16), 0, 40),
+        shake: clamp(num(before.shake, 0), 0, 16),
+        dark: clamp(num(before.dark, 0), 0, 100),
+      }];
+    }));
     renderLevels();
     queueSave();
     logToFile('Calibration for voice ' + voice + ': Talk ' + Math.round(bands.talkFrom * 100) + ' to ' + Math.round(bands.talkTo * 100) + ' %.');
@@ -1766,7 +1781,7 @@ async function upgradeSamplePictures() {
 function removeActiveModel() {
   const model = activeModel();
   if (builtinById(model.id)) {
-    toast('The three starter models stay. Remove a model you added.');
+    toast('The models that come with the app stay. Remove a model you added.');
     return;
   }
   if (state.models.length < 2) return;
