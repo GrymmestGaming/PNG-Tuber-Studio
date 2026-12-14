@@ -249,6 +249,36 @@ function normaliseVoices(saved, oldGate) {
   return voices;
 }
 
+// Picture models that come with the app. A setup saved before a model arrived
+// gets it once, through its seen flag; the flag also keeps a model the user
+// removes removed. oldNames and oldFiles are the names and file prefixes of
+// earlier builds, so a saved setup moves over without a broken card.
+const STARTER_MODELS = [
+  {
+    id: 'm6', name: 'Leon', seen: 'lizardSeen', filePrefix: 'starter/leon-',
+    oldNames: ['Lizard', 'Vex'], oldFiles: ['starter/lizard-', 'starter/vex-'],
+    frames: {
+      idle: 'starter/leon-idle.webp',
+      blink: 'starter/leon-blink.webp',
+      talk: 'starter/leon-talk.webp',
+      talkBlink: 'starter/leon-talkBlink.webp',
+      loud: 'starter/leon-loud.webp',
+    },
+  },
+  {
+    id: 'm5', name: 'Astrid', seen: 'pilotSeen', filePrefix: 'starter/astrid-',
+    oldNames: ['Pilot', 'Luna'], oldFiles: ['starter/pilot-', 'starter/luna-'],
+    frames: {
+      idle: 'starter/astrid-idle.webp',
+      blink: 'starter/astrid-blink.webp',
+      talk: 'starter/astrid-talk.webp',
+      talkBlink: 'starter/astrid-talkBlink.webp',
+      loud: 'starter/astrid-loud.webp',
+      loudBlink: 'starter/astrid-loudBlink.webp',
+    },
+  },
+];
+
 function normaliseState(saved) {
   const base = defaultState();
   if (!saved || typeof saved !== 'object') return base;
@@ -286,89 +316,37 @@ function normaliseState(saved) {
     return true;
   });
   if (merged.models.length === 0) merged.models = base.models;
-  // The Leon pictures came with the app in 1.16.2, first called "Lizard".
-  // A setup saved before that gets the model once. A Leon the user removes
-  // stays removed, because the flag travels inside the saved setup.
-  if (merged.lizardSeen !== true) {
-    if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm6')) {
+  // Starter picture models: an older setup gets a model it never saw once.
+  STARTER_MODELS.forEach((spec) => {
+    if (merged[spec.seen] === true) return;
+    if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === spec.id)) {
       const used = new Set(merged.models.map((model) => modelSlotOf(model)));
       let slot = 0;
       for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
       merged.models.push({
-        id: 'm6',
-        name: 'Leon',
+        id: spec.id,
+        name: spec.name,
         slot: slot || null,
         brightness: 1,
         activePose: 'pose-default',
-        poses: [{
-          id: 'pose-default',
-          name: 'Default',
-          frames: {
-            idle: 'starter/leon-idle.webp',
-            blink: 'starter/leon-blink.webp',
-            talk: 'starter/leon-talk.webp',
-            talkBlink: 'starter/leon-talkBlink.webp',
-            loud: 'starter/leon-loud.webp',
-          },
-        }],
+        poses: [{ id: 'pose-default', name: 'Default', frames: { ...spec.frames } }],
       });
     }
-    merged.lizardSeen = true;
-  }
-  // The Astrid pictures came with the app in 1.16.4, first called "Pilot".
-  // Same rule as Leon: an older setup gets the model once, and an Astrid the
-  // user removes stays gone.
-  if (merged.pilotSeen !== true) {
-    if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm5')) {
-      const used = new Set(merged.models.map((model) => modelSlotOf(model)));
-      let slot = 0;
-      for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
-      merged.models.push({
-        id: 'm5',
-        name: 'Astrid',
-        slot: slot || null,
-        brightness: 1,
-        activePose: 'pose-default',
-        poses: [{
-          id: 'pose-default',
-          name: 'Default',
-          frames: {
-            idle: 'starter/astrid-idle.webp',
-            blink: 'starter/astrid-blink.webp',
-            talk: 'starter/astrid-talk.webp',
-            talkBlink: 'starter/astrid-talkBlink.webp',
-            loud: 'starter/astrid-loud.webp',
-            loudBlink: 'starter/astrid-loudBlink.webp',
-          },
-        }],
-      });
-    }
-    merged.pilotSeen = true;
-  }
-  // The two picture models had other names in older builds. A setup saved by
-  // an older build still holds an old name, so it moves over. A name the user
-  // typed himself is left alone.
-  merged.models.forEach((model) => {
-    if (model.id === 'm5' && (model.name === 'Pilot' || model.name === 'Luna')) model.name = 'Astrid';
-    if (model.id === 'm6' && (model.name === 'Lizard' || model.name === 'Vex')) model.name = 'Leon';
+    merged[spec.seen] = true;
   });
-  // The picture files of those two models got the new names too. A setup saved
-  // by an older build still points at the old file names, so the pictures move
-  // with the names.
-  const renamedFiles = [
-    ['starter/lizard-', 'starter/leon-'],
-    ['starter/vex-', 'starter/leon-'],
-    ['starter/pilot-', 'starter/astrid-'],
-    ['starter/luna-', 'starter/astrid-'],
-  ];
+  // Older builds gave these models other names and other file names. A setup
+  // saved by an older build moves over. A name the user typed stays.
   merged.models.forEach((model) => {
+    const spec = STARTER_MODELS.find((s) => s.id === model.id);
+    if (!spec) return;
+    if (spec.oldNames.includes(model.name)) model.name = spec.name;
     (model.poses || []).forEach((pose) => {
       if (!pose.frames) return;
       Object.keys(pose.frames).forEach((key) => {
         let src = pose.frames[key];
         if (typeof src !== 'string') return;
-        renamedFiles.forEach((pair) => {
-          if (src.indexOf(pair[0]) === 0) src = pair[1] + src.slice(pair[0].length);
+        spec.oldFiles.forEach((oldPrefix) => {
+          if (src.indexOf(oldPrefix) === 0) src = spec.filePrefix + src.slice(oldPrefix.length);
         });
         pose.frames[key] = src;
       });
@@ -401,6 +379,10 @@ function normaliseState(saved) {
 // Pictures are big. They live in IndexedDB, which has room for many megabytes.
 // The small setup in localStorage keeps only a short id for each picture.
 const PIC_PREFIX = 'pic:';
+// A frame whose picture did not come back from the store keeps this mark, so
+// its box can say "Picture missing" instead of going quiet.
+const PIC_MISSING = 'pic-missing:';
+const isMissingPic = (value) => typeof value === 'string' && value.startsWith(PIC_MISSING);
 let picDbPromise = null;
 
 function picDb() {
@@ -467,11 +449,14 @@ function picId(data) {
   return hash.toString(36) + '-' + data.length.toString(36);
 }
 
-// Every picture id a saved setup still asks for.
+// Every picture id a saved setup still asks for, including a picture that did
+// not load. That keeps the store from pruning a picture that is only unread.
 function picIdsIn(lean) {
   const ids = [];
   const note = (value) => {
-    if (typeof value === 'string' && value.startsWith(PIC_PREFIX)) ids.push(value.slice(PIC_PREFIX.length));
+    if (typeof value !== 'string') return;
+    if (value.startsWith(PIC_PREFIX)) ids.push(value.slice(PIC_PREFIX.length));
+    else if (isMissingPic(value)) ids.push(value.slice(PIC_MISSING.length));
   };
   (lean.models || []).forEach((model) => (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note)));
   if (lean.background) note(lean.background.image);
@@ -511,7 +496,9 @@ async function picturesBack(lean) {
   const found = await picGet([...ids]);
   const put = (value) => {
     if (typeof value !== 'string' || !value.startsWith(PIC_PREFIX)) return value;
-    return found[value.slice(PIC_PREFIX.length)] || null;
+    const id = value.slice(PIC_PREFIX.length);
+    // Keep the frame and mark it, so the box can say the picture is missing.
+    return found[id] || (PIC_MISSING + id);
   };
   const filled = JSON.parse(JSON.stringify(lean));
   (filled.models || []).forEach((model) => (model.poses || []).forEach((pose) => {
@@ -605,13 +592,28 @@ async function saveNow() {
   }
 }
 
-function toast(message, isError) {
+// A short message at the bottom of the studio. An action adds one button, for
+// example Undo after a model is removed.
+function toast(message, isError, action) {
   const el = $('toast');
   el.textContent = message;
   el.classList.toggle('error', !!isError);
+  if (action && action.label) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toastAction';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+      clearTimeout(toast.timer);
+      el.classList.remove('show');
+      action.run();
+    });
+    el.appendChild(btn);
+  }
   el.classList.add('show');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove('show'), isError ? 6000 : 3200);
+  const wait = action ? 8000 : isError ? 6000 : 3200;
+  toast.timer = setTimeout(() => el.classList.remove('show'), wait);
 }
 
 /* ---------- model helpers ---------- */
@@ -885,12 +887,12 @@ function activePose(model) {
 function isPictureModel(model) {
   const m = model || activeModel();
   const pose = activePose(m);
-  return !!(pose.frames && pose.frames.idle);
+  return !!(pose.frames && pose.frames.idle && !isMissingPic(pose.frames.idle));
 }
 
 function firstIdle(model) {
   for (const pose of model.poses) {
-    if (pose.frames && pose.frames.idle) return pose.frames.idle;
+    if (pose.frames && pose.frames.idle && !isMissingPic(pose.frames.idle)) return pose.frames.idle;
   }
   return null;
 }
@@ -1453,8 +1455,11 @@ function setMouth(levelId, blink, force) {
   if (isPictureModel(model)) {
     const img = document.getElementById('frameImg');
     if (img) {
-      const src = pickFrame(activePose(model).frames, level, blink);
-      if (force || img.dataset.src !== src) {
+      const frames = activePose(model).frames;
+      let src = pickFrame(frames, level, blink);
+      // A picture that did not load keeps the one on screen.
+      if (isMissingPic(src)) src = frames.idle;
+      if (src && !isMissingPic(src) && (force || img.dataset.src !== src)) {
         img.src = src;
         img.dataset.src = src;
       }
@@ -1765,11 +1770,16 @@ function fillFramesGrid(grid, model, pose, afterChange) {
     const src = pose.frames[slot.key];
     const card = document.createElement('div');
     card.className = 'slot';
+    const missing = isMissingPic(src);
+    const preview = missing
+      ? '<span class="slotMissing">Picture missing</span>'
+      : src ? `<img src="${src}" alt="">` : '<span>Empty</span>';
+    const sub = missing ? 'Pick a new picture' : src ? slot.sub : slot.optional ? 'Optional' : 'PNG, WebP or GIF';
     card.innerHTML = `
-      <div class="slotPreview">${src ? `<img src="${src}" alt="">` : '<span>Empty</span>'}</div>
+      <div class="slotPreview">${preview}</div>
       <div>
         <div class="slotTitle">${slot.title}</div>
-        <div class="slotSub">${src ? slot.sub : slot.optional ? 'Optional' : 'PNG, WebP or GIF'}</div>
+        <div class="slotSub">${sub}</div>
       </div>
       <input type="file" accept="image/png,image/webp,image/gif" hidden>`;
     const input = card.querySelector('input');
@@ -2107,12 +2117,24 @@ function removeActiveModel() {
   if (state.models.length < 2) return;
   if (!confirm('Are you sure you would like to remove the model "' + model.name
     + '" and its pictures?')) return;
+  // Undo puts the same model back, with its pictures, in the same place.
+  const before = { models: state.models.slice(), activeModel: state.activeModel };
   state.models = state.models.filter((m) => m.id !== model.id);
   state.activeModel = state.models[0].id;
   refreshModel();
   syncControls();
   queueSave();
-  toast('Model removed.');
+  toast('Model removed.', false, {
+    label: 'Undo',
+    run: () => {
+      state.models = before.models;
+      state.activeModel = before.activeModel;
+      refreshModel();
+      syncControls();
+      queueSave();
+      toast(model.name + ' is back.');
+    },
+  });
 }
 
 function refreshModel() {
@@ -2777,7 +2799,9 @@ function renderBackgroundUI() {
   $('bgImageSlot').hidden = bg.mode !== 'image';
   $('bgColor').value = bg.color || '#1a142c';
   const preview = $('bgImageSlot').querySelector('.slotPreview');
-  preview.innerHTML = bg.image ? `<img src="${bg.image}" alt="">` : '<span>No picture</span>';
+  preview.innerHTML = isMissingPic(bg.image)
+    ? '<span class="slotMissing">Picture missing</span>'
+    : bg.image ? `<img src="${bg.image}" alt="">` : '<span>No picture</span>';
   $('bgRemove').style.display = bg.image ? 'grid' : 'none';
 }
 

@@ -759,7 +759,23 @@ body.overlay .character {
   z-index: 20;
 }
 
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+.toastAction {
+  margin-left: 10px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid #6b57a8;
+  background: #3a2c5c;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toastAction:hover { background: #4a3875; }
+
+.slotMissing { color: #f0b3c0; font-weight: 600; }
 
 .toast.error {
   border-color: #a4485f;

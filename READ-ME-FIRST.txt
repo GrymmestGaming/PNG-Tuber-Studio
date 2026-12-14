@@ -274,6 +274,8 @@ the two swap places. Choose Reserve to take a model out of its slot.
 To remove a model you added, press "Remove model" in the Models card.
 The app asks first. Three characters stay for good: Dire Sheep, Mint and
 Nova. Astrid and Leon count as your models, so you can remove them.
+After you remove a model, the message at the bottom of the studio has an
+Undo button. Press it to put the model back, with its pictures.
 
 
 4. THE MICROPHONE
@@ -599,6 +601,10 @@ OBS shows a black box around the character.
 
 The pictures look soft.
   Use bigger pictures. Still pictures are kept up to 1400 pixels.
+
+A picture box says "Picture missing".
+  The app could not read that picture from its own store. Click the box
+  and pick the picture again. Your other pictures stay as they are.
 
 The avatar is too dark, or too bright, when it talks.
   Open Mic levels and move Dark on the level that is on. 0 % is full
