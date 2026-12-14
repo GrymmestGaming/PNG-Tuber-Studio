@@ -726,6 +726,10 @@ function assignSlots(models) {
   });
 }
 
+// The long side a model keeps when a picture is added. A smaller size uses less
+// memory, so the avatar moves easier on a slow PC, at the cost of some softness.
+const PIC_SIZES = [1400, 1000, 700];
+
 function normaliseModel(model) {
   const oldFrames = model.frames && typeof model.frames === 'object' ? model.frames : {};
   const poses = Array.isArray(model.poses) ? model.poses : [];
@@ -743,6 +747,8 @@ function normaliseModel(model) {
   model.brightness = clamp(num(model.brightness, 1) || 1, 0.5, 1.5);
   // Pixel art keeps the edges sharp. A setup from before this switch is off.
   model.pixel = !!model.pixel;
+  // Picture size: a setup from before this choice keeps full size.
+  model.pictureSize = PIC_SIZES.includes(model.pictureSize) ? model.pictureSize : 1400;
   if (!model.poses.some((p) => p.id === model.activePose)) model.activePose = model.poses[0].id;
   if (!model.poses.some((p) => p.id === model.previousPose)) model.previousPose = null;
 }
@@ -1751,6 +1757,7 @@ function renderFrames() {
   if ($('modelBright')) $('modelBright').value = bright;
   if ($('modelBrightVal')) $('modelBrightVal').textContent = bright + '%';
   if ($('modelPixel')) $('modelPixel').checked = !!model.pixel;
+  if ($('modelPicSize')) $('modelPicSize').value = String(PIC_SIZES.includes(model.pictureSize) ? model.pictureSize : 1400);
   renderPoses(model);
 
   fillFramesGrid($('framesGrid'), model, pose, () => { refreshModel(); queueSave(); });
@@ -1766,6 +1773,8 @@ function renderFrames() {
 // away the same way everywhere. afterChange runs after every change.
 function fillFramesGrid(grid, model, pose, afterChange) {
   grid.innerHTML = '';
+  // Read the size when a picture is added, so a fresh choice counts at once.
+  const picSide = () => (PIC_SIZES.includes(model.pictureSize) ? model.pictureSize : 1400);
   frameSlots().forEach((slot) => {
     const src = pose.frames[slot.key];
     const card = document.createElement('div');
@@ -1786,7 +1795,7 @@ function fillFramesGrid(grid, model, pose, afterChange) {
     const addPicture = async (file) => {
       if (!file) return;
       try {
-        const dataUrl = await fileToDataUrl(file);
+        const dataUrl = await fileToDataUrl(file, picSide());
         pose.frames[slot.key] = dataUrl;
         afterChange();
         toast(slot.title + ' picture added.');
@@ -1844,7 +1853,7 @@ function fillFramesGrid(grid, model, pose, afterChange) {
     const targets = (empty.length ? empty : slots).slice(0, files.length);
     for (let i = 0; i < targets.length; i++) {
       try {
-        pose.frames[targets[i].key] = await fileToDataUrl(files[i]);
+        pose.frames[targets[i].key] = await fileToDataUrl(files[i], picSide());
       } catch (err) {
         console.error(err);
         toast(err.message || 'That file did not load.');
@@ -3482,6 +3491,14 @@ function wireControls() {
         : 'Pixel art is off for ' + activeModel().name + '.');
     });
   }
+  if ($('modelPicSize')) {
+    $('modelPicSize').addEventListener('change', (e) => {
+      const size = Number(e.target.value);
+      activeModel().pictureSize = PIC_SIZES.includes(size) ? size : 1400;
+      queueSave();
+      toast(activeModel().name + ': new pictures keep up to ' + activeModel().pictureSize + ' pixels.');
+    });
+  }
   bindSlider('smoothing', () => state.anim.smoothing, (v) => { state.anim.smoothing = v; }, (v) => v.toFixed(1) + 'x');
   bindSlider('dim', () => num(state.anim.dim, 0) * 100, (v) => { state.anim.dim = v / 100; }, (v) => Math.round(v) + '%');
   bindSlider('modelBright', () => (num(activeModel().brightness, 1) || 1) * 100, (v) => {
@@ -3511,7 +3528,7 @@ function wireControls() {
     while (state.models.some((m) => m.name === 'Model ' + n)) n++;
     const poseId = makeId();
     const slot = freeSlot();
-    state.models.push({ id, name: 'Model ' + n, slot: slot || null, brightness: 1, activePose: poseId, poses: [{ id: poseId, name: 'Default', frames: {} }] });
+    state.models.push({ id, name: 'Model ' + n, slot: slot || null, brightness: 1, pictureSize: 1400, activePose: poseId, poses: [{ id: poseId, name: 'Default', frames: {} }] });
     state.activeModel = id;
     refreshModel();
     syncControls();

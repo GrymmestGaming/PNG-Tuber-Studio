@@ -117,6 +117,15 @@
         </label>
         <p class="hint">Turn this on for pixel art pictures. Every pixel stays sharp when the avatar window is bigger or smaller than the picture. Leave it off for smooth drawings and painted pictures.</p>
         <label class="field">
+          <span class="fieldLabel">Picture size</span>
+          <select class="select" id="modelPicSize">
+            <option value="1400">Sharp: up to 1400 pixels</option>
+            <option value="1000">Lighter: up to 1000 pixels</option>
+            <option value="700">Small: up to 700 pixels</option>
+          </select>
+        </label>
+        <p class="hint">This sets the long side of the pictures you add to this model. A smaller size uses less memory, so the avatar moves easier on a slow PC, but it looks a little softer. Pictures that are already in the model stay as they are.</p>
+        <label class="field">
           <span class="fieldLabel">Key slot <b id="modelSlotInfo">key 1</b></span>
           <select class="select" id="modelSlot"></select>
         </label>

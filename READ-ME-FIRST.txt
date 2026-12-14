@@ -247,6 +247,19 @@ bigger than the picture. One switch keeps it sharp.
 Each model keeps its own switch. Leave it off for smooth drawings and
 painted pictures.
 
+Picture size
+------------
+A big picture uses memory. On a slow PC the avatar may move easier with a
+smaller copy.
+1. Pick the model in the Models card.
+2. Open its Pictures card and find the Picture size list.
+3. Pick Sharp (up to 1400 pixels), Lighter (up to 1000 pixels) or Small
+   (up to 700 pixels).
+The app keeps the pictures you add after that at this size on the long
+side. A smaller size looks a little softer. Pictures that are already in
+the model stay as they are. Animated GIF and animated WebP always stay as
+they are. Each model keeps its own choice.
+
 Poses
 -----
 A pose is a set of pictures for one model: for example sitting, waving
