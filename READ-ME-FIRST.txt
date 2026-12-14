@@ -98,7 +98,7 @@ Models        The list of characters, Add model and Remove model, and
 Pictures for  The pictures of the model you picked. Model name,
               Brightness, Key slot, the poses, and one box for each
               level picture plus its blink picture. Part 3.
-Animation     Blink speed, Mic response and Darken when quiet. Part 5.
+Animation     Blink speed, Mic response and Dark at rest. Part 5.
 Background    Transparent, a plain colour, or your own picture behind
               the character. Part 8.
 Spout2 output The switch that sends the avatars to OBS, frames a
@@ -108,8 +108,8 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               person sits in it: a name, the switch, their model with
               its poses and pictures, brightness, the input for their
               cable, gain, the gate, their five levels with From, To,
-              Bounce and Shake, their blink speed, mic response and
-              darkening, a meter and test buttons. Part 6.
+              Bounce, Shake and Dark, their blink speed, mic response
+              and dark at rest, a meter and test buttons. Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -170,8 +170,8 @@ Make the avatar window smaller or bigger
 
 Find a setting fast
 - Mouth problems: Mic levels, Mic gain, Calibrate levels, Gate level.
-- Too dark or too bright: Brightness in Pictures, Darken when quiet
-  in Animation.
+- Too dark or too bright: Brightness in Pictures, Dark at rest in
+  Animation, and Dark in Mic levels.
 - A key does nothing: Hotkeys, then the group of that key.
 - Something went wrong: Test and reset, Save log file, then Report a
   problem.
@@ -274,24 +274,29 @@ the line sits just above the quiet noise, below where your voice moves
 the meter.
 
 
-5. BRIGHTNESS AND DARKENING
----------------------------
-Two sliders change the light of the avatar.
+5. BRIGHTNESS AND DARKNESS
+--------------------------
+Three sliders change the light of the avatar.
 
-1. Darken when quiet, in the Animation card. 0 % keeps the picture as it
-   is. At 50 % the avatar is half dark at Rest and full light while it
-   talks. This is the look of a quiet character in shadow.
-2. Brightness, in the Pictures card. It belongs to the model you picked.
+1. Dark, in each level row of the Mic levels card. 0 % keeps the picture
+   at full light while that level is on. 100 % makes it very dark. Each
+   level has its own number, so Whisper can sit dark, Talk can be
+   brighter and Loud can be bright. This is the look of a quiet
+   character in shadow.
+2. Dark at rest, in the Animation card. It is used while no level is on.
+   0 % keeps the picture as it is at rest.
+3. Brightness, in the Pictures card. It belongs to the model you picked.
    100 % keeps the pictures as they are. Use it when one model looks too
    dark or too bright on stream.
 
-The app multiplies the two numbers, so a bright model still darkens
-while it is quiet. The change fades with the voice, so it does not
-jump. Both are saved with your setup, and every avatar window uses
-them.
+The app multiplies the numbers, so a bright model still darkens while
+it is quiet. The change fades from one level to the next, so it does not
+jump. All three are saved with your setup, and every avatar window uses
+them. Each person sets their own numbers in their card.
 
-Bounce and Shake belong to each level, in the Mic levels card. Bounce
-lifts the picture while that level is on. Shake moves and tilts it.
+Bounce, Shake and Dark belong to each level, in the Mic levels card.
+Bounce lifts the picture while that level is on. Shake moves and tilts
+it. Dark changes its light.
 So Shout can shake more than Talk, and Whisper can have no shake at
 all. A level that is off keeps its numbers for the next time you turn
 it on.
@@ -335,9 +340,9 @@ and animation, and all of it is in their one card. Only the on/off
 switch of each level is shared by the four avatars: one model has one
 set of pictures, so Talk is either on or off for everybody.
 
-A person's card also holds Blink speed, Mic response and Darken when
-quiet for that person, and Bounce and Shake for each level of that
-person. So one person can shake more than you do.
+A person's card also holds Blink speed, Mic response and Dark at rest
+for that person, and Bounce, Shake and Dark for each level of that
+person. So one person can shake more than you do, and sit darker.
 
 The box at the top of a card is the name of that person. Type Alan and
 the card title says Alan. The name does not change the window title.

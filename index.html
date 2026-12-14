@@ -137,7 +137,7 @@
 
       <section class="card" id="card-animation">
         <h2>Animation</h2>
-        <p class="hint">Bounce and shake belong to each level. Set them in the Mic levels card, so Shout can shake more than Talk.</p>
+        <p class="hint">Bounce, shake and dark belong to each level. Set them in the Mic levels card, so Shout can shake more than Talk, and Whisper can sit dark while Loud is bright.</p>
         <label class="field">
           <span class="fieldLabel">Blink speed <b id="blinkVal">1.0x</b></span>
           <input id="blink" type="range" min="0.2" max="3" step="0.1" value="1">
@@ -147,10 +147,10 @@
           <input id="smoothing" type="range" min="0.4" max="3" step="0.1" value="1">
         </label>
         <label class="field">
-          <span class="fieldLabel">Darken when quiet <b id="dimVal">0%</b></span>
+          <span class="fieldLabel">Dark at rest <b id="dimVal">0%</b></span>
           <input id="dim" type="range" min="0" max="100" step="1" value="0">
         </label>
-        <p class="hint">At 0 % the picture keeps its own light. Raise it and the avatar sits darker while it does not talk, and comes back to full light as the mouth moves up the levels. The change fades, so it does not jump.</p>
+        <p class="hint">Dark at rest sets the light while no level is on. At 0 % the picture keeps its own light. Each level has its own Dark number in the Mic levels card, so Whisper can sit dark and Loud can be bright. The change fades, so it does not jump.</p>
         <p class="hint">Blink speed changes how often the eyes blink. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
       </section>
 

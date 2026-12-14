@@ -25,12 +25,15 @@ const voiceNo = (() => {
 // Bounce and shake belong to each level, not to the whole app, so a shout can
 // shake more than a word. Bounce lifts the picture, in pixels. Shake moves and
 // tilts it, in pixels.
+// Dark belongs to each level too. It says how dark the picture sits while that
+// level is on, in percent: 0 is full light, 100 is very dark. So Whisper can sit
+// dark and Loud can be bright.
 const LEVELS = [
-  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: false, bounce: 16, shake: 0 },
-  { id: 'talk', name: 'Talk', from: 0.2, to: 0.7, enabled: true, bounce: 16, shake: 0 },
-  { id: 'loud', name: 'Loud', from: 0.7, to: 1, enabled: true, bounce: 16, shake: 5 },
-  { id: 'yell', name: 'Yell', from: 0.86, to: 0.94, enabled: false, bounce: 16, shake: 5 },
-  { id: 'scream', name: 'Scream', from: 0.94, to: 1, enabled: false, bounce: 16, shake: 5 },
+  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: false, bounce: 16, shake: 0, dark: 0 },
+  { id: 'talk', name: 'Talk', from: 0.2, to: 0.7, enabled: true, bounce: 16, shake: 0, dark: 0 },
+  { id: 'loud', name: 'Loud', from: 0.7, to: 1, enabled: true, bounce: 16, shake: 5, dark: 0 },
+  { id: 'yell', name: 'Yell', from: 0.86, to: 0.94, enabled: false, bounce: 16, shake: 5, dark: 0 },
+  { id: 'scream', name: 'Scream', from: 0.94, to: 1, enabled: false, bounce: 16, shake: 5, dark: 0 },
 ];
 
 // One key per action, saved with the setup. A pose and a model each get a direct
@@ -133,6 +136,9 @@ function normaliseVoice(saved, fallback) {
       // that pair is the starting point.
       bounce: clamp(num(band.bounce, num(sharedBand.bounce, level.bounce)), 0, 40),
       shake: clamp(num(band.shake, num(sharedBand.shake, level.shake)), 0, 16),
+      // Dark belongs to this person's level too, so each person sets their own
+      // light for Whisper, Talk, Loud and so on.
+      dark: clamp(num(band.dark, num(sharedBand.dark, level.dark)), 0, 100),
     };
   });
   const savedAnim = v.anim && typeof v.anim === 'object' ? v.anim : {};
@@ -167,7 +173,7 @@ function normaliseVoice(saved, fallback) {
 function savedLevelBands(saved) {
   const out = {};
   (Array.isArray(saved && saved.levels) ? saved.levels : []).forEach((level) => {
-    if (level && level.id) out[level.id] = { bounce: level.bounce, shake: level.shake };
+    if (level && level.id) out[level.id] = { bounce: level.bounce, shake: level.shake, dark: level.dark };
   });
   return out;
 }
@@ -500,7 +506,8 @@ function buildLevels(saved) {
     }
     const bounce = clamp(num(old.bounce, level.bounce), 0, 40);
     const shake = clamp(num(old.shake, level.shake), 0, 16);
-    return { ...level, enabled, from, to: clamp(to, 0.04, 1), bounce, shake };
+    const dark = clamp(num(old.dark, level.dark), 0, 100);
+    return { ...level, enabled, from, to: clamp(to, 0.04, 1), bounce, shake, dark };
   });
   // A setup from an older version has one bounce and one shake for every level.
   // That bounce goes to every level, and the top level keeps the shake, so the
@@ -636,6 +643,7 @@ function voiceBands(voice) {
       to: num(band.to, level.to),
       bounce: clamp(num(band.bounce, level.bounce), 0, 40),
       shake: clamp(num(band.shake, level.shake), 0, 16),
+      dark: clamp(num(band.dark, level.dark), 0, 100),
     };
   });
 }
@@ -684,6 +692,7 @@ function commitBands(levels, voice) {
         to: level.to,
         bounce: num(level.bounce, 16),
         shake: num(level.shake, 0),
+        dark: num(level.dark, 0),
       };
     } else {
       const saved = state.levels.find((l) => l.id === level.id);
@@ -692,6 +701,7 @@ function commitBands(levels, voice) {
         saved.to = level.to;
         saved.bounce = num(level.bounce, saved.bounce);
         saved.shake = num(level.shake, saved.shake);
+        saved.dark = num(level.dark, saved.dark);
       }
     }
   });
@@ -1183,6 +1193,8 @@ function playEasterEgg() {
 /* ---------- levels and loop ---------- */
 
 let levelEnv = 0;
+// The dark number fades from one level to the next, so the light does not jump.
+let darkEnv = 0;
 let currentLevel = null;
 let testLevel = 0;
 let testTimer = null;
@@ -1317,14 +1329,16 @@ function drawFrame(now) {
 
   setMouth(level ? level.id : 'closed', blink, false);
 
-  // Light: the brightness of this model, and the darkening while the voice is
-  // quiet. The two numbers make one brightness, so a model can be lifted while
-  // a quiet avatar sits dim. The text is only written when it changes.
+  // Light: the brightness of this model, and the Dark number of the level that
+  // is on. The level carries its own number, so Whisper can sit dark and Loud can
+  // be bright. At Rest the person's Dark at rest number is used. The two numbers
+  // make one brightness, so a model can be lifted while a quiet avatar sits dim.
+  // The text is only written when it changes.
   const drawnModel = activeModel();
   const modelBright = clamp(num(drawnModel.brightness, 1) || 1, 0.5, 1.5);
-  const dim = clamp(num(anim.dim, 0), 0, 1);
-  const quiet = 1 - clamp(levelEnv, 0, 1);
-  const light = clamp(modelBright * (1 - dim * quiet), 0.05, 2);
+  const darkTarget = level ? clamp(num(level.dark, 0), 0, 100) / 100 : clamp(num(anim.dim, 0), 0, 1);
+  darkEnv = envelope(darkEnv, darkTarget, dt, 0.09, 0.12);
+  const light = clamp(modelBright * (1 - darkEnv), 0.05, 2);
   // A model above 100 % must get brighter, so only a light of exactly 1 has no
   // filter at all.
   const lightText = Math.abs(light - 1) > 0.001 ? 'brightness(' + light.toFixed(3) + ')' : '';
@@ -1849,16 +1863,23 @@ function renderLevelsInto(listId, levels, voice) {
           <input type="range" class="levelShakeRange" min="0" max="16" step="1" value="${Math.round(num(level.shake, 0))}"${on ? '' : ' disabled'}>
           <b class="rangeVal shakeVal">${Math.round(num(level.shake, 0))}</b>
         </label>
+        <label class="rangeLine">
+          <span>Dark</span>
+          <input type="range" class="levelDarkRange" min="0" max="100" step="1" value="${Math.round(num(level.dark, 0))}"${on ? '' : ' disabled'}>
+          <b class="rangeVal darkVal">${Math.round(num(level.dark, 0))}%</b>
+        </label>
       </div>`;
     const toggle = row.querySelector('.levelOn');
     const fromEl = row.querySelector('.levelFromRange');
     const toEl = row.querySelector('.levelToRange');
     const bounceEl = row.querySelector('.levelBounceRange');
     const shakeEl = row.querySelector('.levelShakeRange');
+    const darkEl = row.querySelector('.levelDarkRange');
     const fromVal = row.querySelector('.fromVal');
     const toVal = row.querySelector('.toVal');
     const bounceVal = row.querySelector('.bounceVal');
     const shakeVal = row.querySelector('.shakeVal');
+    const darkVal = row.querySelector('.darkVal');
     const pct = row.querySelector('.levelPct');
 
     toggle.addEventListener('change', () => {
@@ -1919,6 +1940,18 @@ function renderLevelsInto(listId, levels, voice) {
         level.shake = v;
         if (voice !== 1) commitBands(levels, voice);
         shakeVal.textContent = String(v);
+        queueSave();
+      });
+    }
+
+    // Dark belongs to this person's level, like Bounce and Shake.
+    if (darkEl) {
+      darkEl.addEventListener('input', () => {
+        const v = clamp(parseInt(darkEl.value, 10) || 0, 0, 100);
+        if (voice === 1) shared.dark = v;
+        level.dark = v;
+        if (voice !== 1) commitBands(levels, voice);
+        darkVal.textContent = v + '%';
         queueSave();
       });
     }
@@ -2602,7 +2635,7 @@ function voiceCardHtml(voice) {
           </div>
           <p class="hint" id="voice${voice}Watch">Voice ${voice} is off.</p>
           <div class="levelList" id="levelList${voice}"></div>
-          <p class="hint">All four numbers belong to this person. From and To set where a level opens. Bounce lifts the picture and Shake moves it, so this person can shake more than you do.</p>
+          <p class="hint">All five numbers belong to this person. From and To set where a level opens. Bounce lifts the picture and Shake moves it. Dark sets how dark the picture sits while that level is on: low for bright, high for dark.</p>
           <div class="row" id="testRow${voice}"></div>
 
           <div class="cardSub">Their animation</div>
@@ -2615,10 +2648,10 @@ function voiceCardHtml(voice) {
             <input id="voice${voice}Smooth" type="range" min="0.4" max="3" step="0.1" value="1">
           </label>
           <label class="field">
-            <span class="fieldLabel">Darken when quiet <b id="voice${voice}DimVal">0%</b></span>
+            <span class="fieldLabel">Dark at rest <b id="voice${voice}DimVal">0%</b></span>
             <input id="voice${voice}Dim" type="range" min="0" max="100" step="1" value="0">
           </label>
-          <p class="hint">These three work like the same sliders in your own Animation card, but for this person only. Blink speed sets how often the eyes close, Mic response makes the mouth follow the voice more slowly or more quickly, and Darken when quiet makes the picture sit darker while this person is silent.</p>
+          <p class="hint">These three work like the same sliders in your own Animation card, but for this person only. Blink speed sets how often the eyes close. Mic response makes the mouth follow the voice more slowly or more quickly. Dark at rest makes the picture sit darker while this person is silent. Each level of this person has its own Dark number above.</p>
           <p class="hint" id="voice${voice}State">Mic ${voice} is open.</p>
           <div class="row">
             <button class="btn tiny" id="calibrate${voice}">Calibrate voice ${voice}</button>
