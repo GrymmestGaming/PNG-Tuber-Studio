@@ -111,6 +111,11 @@
           <input id="modelBright" type="range" min="50" max="150" step="1" value="100">
         </label>
         <p class="hint">Brightness belongs to this model. 100 % keeps the pictures as they are. Lower it when this model looks too bright, raise it when it looks dull.</p>
+        <label class="checkRow">
+          <input type="checkbox" id="modelPixel">
+          <span>Pixel art: keep the edges sharp</span>
+        </label>
+        <p class="hint">Turn this on for pixel art pictures. Every pixel stays sharp when the avatar window is bigger or smaller than the picture. Leave it off for smooth drawings and painted pictures.</p>
         <label class="field">
           <span class="fieldLabel">Key slot <b id="modelSlotInfo">key 1</b></span>
           <select class="select" id="modelSlot"></select>
@@ -143,6 +148,10 @@
           <input id="blink" type="range" min="0.2" max="3" step="0.1" value="1">
         </label>
         <label class="field">
+          <span class="fieldLabel">Eyes shut <b id="blinkHoldVal">125 ms</b></span>
+          <input id="blinkHold" type="range" min="60" max="400" step="5" value="125">
+        </label>
+        <label class="field">
           <span class="fieldLabel">Mic response <b id="smoothingVal">1.0x</b></span>
           <input id="smoothing" type="range" min="0.4" max="3" step="0.1" value="1">
         </label>
@@ -151,7 +160,7 @@
           <input id="dim" type="range" min="0" max="100" step="1" value="0">
         </label>
         <p class="hint">Dark at rest sets the light while no level is on. At 0 % the picture keeps its own light. Each level has its own Dark number in the Mic levels card, so Whisper can sit dark and Loud can be bright. The change fades, so it does not jump.</p>
-        <p class="hint">Blink speed changes how often the eyes blink. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
+        <p class="hint">Blink speed changes how often the eyes blink. Eyes shut changes how long they stay closed. 125 ms is a normal blink: 400 ms makes a long blink, 60 ms a fast one. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
       </section>
 
       <section class="card" id="card-background">

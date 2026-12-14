@@ -98,7 +98,7 @@ function defaultState() {
     voices: normaliseVoices(null),
     keys: defaultKeys(),
     levels: LEVELS.map((level) => ({ ...level })),
-    anim: { blink: 1, smoothing: 1, dim: 0 },
+    anim: { blink: 1, blinkHold: 125, smoothing: 1, dim: 0 },
     window: { onTop: true },
     spout: { on: false, fps: 25, names: {} },
     background: { mode: 'transparent', color: '#1a142c', image: null },
@@ -163,6 +163,9 @@ function normaliseVoice(saved, fallback) {
     // older setup had one set for everybody, so that set is the starting point.
     anim: {
       blink: clamp(num(savedAnim.blink, num(sharedAnim.blink, 1)), 0.2, 3),
+      // Eyes shut is the blink length in milliseconds. An older setup has no
+      // number for it, so a normal blink of 125 ms is the start.
+      blinkHold: clamp(num(savedAnim.blinkHold, num(sharedAnim.blinkHold, 125)), 60, 400),
       smoothing: clamp(num(savedAnim.smoothing, num(sharedAnim.smoothing, 1)), 0.4, 3),
       dim: clamp(num(savedAnim.dim, num(sharedAnim.dim, 0)), 0, 1),
     },
@@ -580,6 +583,8 @@ function normaliseModel(model) {
   if (!model.name) model.name = 'Model';
   // Brightness belongs to the model, so each avatar can keep its own light.
   model.brightness = clamp(num(model.brightness, 1) || 1, 0.5, 1.5);
+  // Pixel art keeps the edges sharp. A setup from before this switch is off.
+  model.pixel = !!model.pixel;
   if (!model.poses.some((p) => p.id === model.activePose)) model.activePose = model.poses[0].id;
   if (!model.poses.some((p) => p.id === model.previousPose)) model.previousPose = null;
 }
@@ -1332,8 +1337,10 @@ function drawFrame(now) {
   const top = topLevel();
 
   if (now >= nextBlink) {
-    // A short blink that is never the same length twice.
-    blinkUntil = now + 90 + Math.random() * 70;
+    // A short blink that is never the same length twice. Eyes shut sets how long
+    // the eyes stay closed. Blink speed sets how often they close.
+    const hold = clamp(num(anim.blinkHold, 125), 60, 400);
+    blinkUntil = now + hold * (0.8 + Math.random() * 0.4);
     nextBlink = now + (2400 + Math.random() * 3200) / clamp(num(anim.blink, 1), 0.2, 3);
   }
   const blink = now < blinkUntil;
@@ -1418,6 +1425,22 @@ function drawFrame(now) {
 
 let shownModelId = null;
 
+// Pixel art keeps every pixel sharp when the avatar window is another size. The
+// switch belongs to the model, so one avatar can be pixel art and another not.
+function applyPixelArt(model) {
+  const img = document.getElementById('frameImg');
+  if (!img) return;
+  img.style.imageRendering = model && model.pixel ? 'pixelated' : '';
+}
+
+// The title of an avatar window ends with the name of its model, so a list of
+// four windows in OBS says which is which. The shell sets the title.
+function sendAvatarName() {
+  if (!overlayMode || !window.desktop || typeof window.desktop.setAvatarName !== 'function') return;
+  const model = activeModel();
+  window.desktop.setAvatarName(model ? model.name : '');
+}
+
 function renderArt(force) {
   const model = activeModel();
   if (!force && model.id === shownModelId) return;
@@ -1432,6 +1455,8 @@ function renderArt(force) {
       ? builtin.svg
       : '<div class="emptyArt">This pose has no pictures yet.<br>Add a Rest picture below.</div>';
   }
+  applyPixelArt(model);
+  sendAvatarName();
   setMouth(mouthState, eyesClosed, true);
 }
 
@@ -1543,6 +1568,9 @@ function renderFrames() {
   const bright = Math.round((num(model.brightness, 1) || 1) * 100);
   if ($('modelBright')) $('modelBright').value = bright;
   if ($('modelBrightVal')) $('modelBrightVal').textContent = bright + '%';
+  if ($('modelPixel')) $('modelPixel').checked = !!model.pixel;
+  applyPixelArt(model);
+  sendAvatarName();
   renderPoses(model);
 
   fillFramesGrid($('framesGrid'), model, pose, () => { refreshModel(); queueSave(); });
@@ -2569,6 +2597,11 @@ function syncControls() {
     if (input) input.value = (spout.names && spout.names[voice]) || '';
   });
   $('blink').value = state.anim.blink;
+  if ($('blinkHold')) {
+    const hold = clamp(num(state.anim.blinkHold, 125), 60, 400);
+    $('blinkHold').value = hold;
+    $('blinkHoldVal').textContent = Math.round(hold) + ' ms';
+  }
   $('smoothing').value = state.anim.smoothing;
   $('dim').value = Math.round(num(state.anim.dim, 0) * 100);
   $('dimVal').textContent = Math.round(num(state.anim.dim, 0) * 100) + '%';
@@ -2655,6 +2688,10 @@ function voiceCardHtml(voice) {
             <input id="voice${voice}Blink" type="range" min="0.2" max="3" step="0.1" value="1">
           </label>
           <label class="field">
+            <span class="fieldLabel">Eyes shut <b id="voice${voice}BlinkHoldVal">125 ms</b></span>
+            <input id="voice${voice}BlinkHold" type="range" min="60" max="400" step="5" value="125">
+          </label>
+          <label class="field">
             <span class="fieldLabel">Mic response <b id="voice${voice}SmoothVal">1.0x</b></span>
             <input id="voice${voice}Smooth" type="range" min="0.4" max="3" step="0.1" value="1">
           </label>
@@ -2711,6 +2748,8 @@ function syncVoices() {
     const anim = voiceAnim(voice);
     if ($('voice' + voice + 'Blink')) $('voice' + voice + 'Blink').value = num(anim.blink, 1);
     if ($('voice' + voice + 'BlinkVal')) $('voice' + voice + 'BlinkVal').textContent = num(anim.blink, 1).toFixed(1) + 'x';
+    if ($('voice' + voice + 'BlinkHold')) $('voice' + voice + 'BlinkHold').value = clamp(num(anim.blinkHold, 125), 60, 400);
+    if ($('voice' + voice + 'BlinkHoldVal')) $('voice' + voice + 'BlinkHoldVal').textContent = Math.round(clamp(num(anim.blinkHold, 125), 60, 400)) + ' ms';
     if ($('voice' + voice + 'Smooth')) $('voice' + voice + 'Smooth').value = num(anim.smoothing, 1);
     if ($('voice' + voice + 'SmoothVal')) $('voice' + voice + 'SmoothVal').textContent = num(anim.smoothing, 1).toFixed(1) + 'x';
     if ($('voice' + voice + 'Dim')) $('voice' + voice + 'Dim').value = Math.round(num(anim.dim, 0) * 100);
@@ -2779,6 +2818,11 @@ function wireVoiceCard(voice) {
     bindSlider('voice' + voice + 'Blink', () => num(voiceAnim(voice).blink, 1), (v) => {
       setVoiceAnim(voice, { blink: v });
     }, (v) => v.toFixed(1) + 'x');
+  }
+  if ($('voice' + voice + 'BlinkHold')) {
+    bindSlider('voice' + voice + 'BlinkHold', () => clamp(num(voiceAnim(voice).blinkHold, 125), 60, 400), (v) => {
+      setVoiceAnim(voice, { blinkHold: v });
+    }, (v) => Math.round(v) + ' ms');
   }
   if ($('voice' + voice + 'Smooth')) {
     bindSlider('voice' + voice + 'Smooth', () => num(voiceAnim(voice).smoothing, 1), (v) => {
@@ -2996,6 +3040,20 @@ function wireControls() {
     renderGateMark();
   }, (v) => Math.round(v) + '%');
   bindSlider('blink', () => state.anim.blink, (v) => { state.anim.blink = v; }, (v) => v.toFixed(1) + 'x');
+  if ($('blinkHold')) {
+    bindSlider('blinkHold', () => clamp(num(state.anim.blinkHold, 125), 60, 400),
+      (v) => { state.anim.blinkHold = v; }, (v) => Math.round(v) + ' ms');
+  }
+  if ($('modelPixel')) {
+    $('modelPixel').addEventListener('change', (e) => {
+      activeModel().pixel = !!e.target.checked;
+      applyPixelArt(activeModel());
+      queueSave();
+      toast(e.target.checked
+        ? 'Pixel art is on for ' + activeModel().name + '.'
+        : 'Pixel art is off for ' + activeModel().name + '.');
+    });
+  }
   bindSlider('smoothing', () => state.anim.smoothing, (v) => { state.anim.smoothing = v; }, (v) => v.toFixed(1) + 'x');
   bindSlider('dim', () => num(state.anim.dim, 0) * 100, (v) => { state.anim.dim = v / 100; }, (v) => Math.round(v) + '%');
   bindSlider('modelBright', () => (num(activeModel().brightness, 1) || 1) * 100, (v) => {
@@ -3139,6 +3197,7 @@ function wireControls() {
     model.name = e.target.value;
     $('frameModelName').textContent = model.name;
     renderModelList();
+    sendAvatarName();
     queueSave();
   });
 
@@ -3148,6 +3207,7 @@ function wireControls() {
     $('modelName').value = model.name;
     $('frameModelName').textContent = model.name;
     renderModelList();
+    sendAvatarName();
     queueSave();
   });
 

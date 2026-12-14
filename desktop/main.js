@@ -214,6 +214,14 @@ function avatarWindow(n) {
   return win && !win.isDestroyed() ? win : null;
 }
 
+// The title of an avatar window. It starts with the plain name, so OBS and the
+// guide still find it, and ends with the name of its model.
+function avatarTitle(n, name) {
+  const base = n === 1 ? 'PNGTuber avatar' : 'PNGTuber avatar ' + n;
+  const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return clean ? base + ' - ' + clean : base;
+}
+
 // n is the voice number. Each voice keeps its own window, size and place.
 function createAvatarWindow(n) {
   const open = avatarWindow(n);
@@ -242,7 +250,7 @@ function createAvatarWindow(n) {
     hasShadow: false,
     skipTaskbar: true,
     alwaysOnTop: onTopPref,
-    title: n === 1 ? 'PNGTuber avatar' : 'PNGTuber avatar ' + n,
+    title: avatarTitle(n, ''),
     icon: path.join(ROOT, 'icon.png'),
     webPreferences: {
       contextIsolation: true,
@@ -327,6 +335,15 @@ ipcMain.on('avatar-on-top', (_event, on) => {
 });
 
 // Bring the avatars back when they are hidden behind another window.
+// The avatar page sends the name of its model, so the window title says which
+// avatar it holds and OBS shows a clear line for each one.
+ipcMain.on('avatar-name', (event, name) => {
+  avatarWins.forEach((win, n) => {
+    if (win.isDestroyed()) return;
+    if (win.webContents === event.sender) win.setTitle(avatarTitle(n, name));
+  });
+});
+
 ipcMain.on('avatar-show', () => {
   const first = avatarWindow(1);
   if (first) {
