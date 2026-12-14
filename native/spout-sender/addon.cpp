@@ -1,4 +1,4 @@
-// Spout2 senders for PNG Tuber Studio. Electron hands over a picture as BGRA
+// Spout2 senders for PNG Tuber Animator. Electron hands over a picture as BGRA
 // pixels and the Spout SDK puts it on the graphics card. OBS picks it up with a
 // Spout2 source, so the picture keeps its clear background and no window is
 // captured.
