@@ -365,6 +365,28 @@ function normaliseState(saved) {
     if (model.id === 'm5' && (model.name === 'Pilot' || model.name === 'Luna')) model.name = 'Astrid';
     if (model.id === 'm6' && (model.name === 'Lizard' || model.name === 'Vex')) model.name = 'Leon';
   });
+  // The picture files of those two models got the new names too. A setup saved
+  // by an older build still points at the old file names, so the pictures move
+  // with the names.
+  const renamedFiles = [
+    ['starter/lizard-', 'starter/leon-'],
+    ['starter/vex-', 'starter/leon-'],
+    ['starter/pilot-', 'starter/astrid-'],
+    ['starter/luna-', 'starter/astrid-'],
+  ];
+  merged.models.forEach((model) => {
+    (model.poses || []).forEach((pose) => {
+      if (!pose.frames) return;
+      Object.keys(pose.frames).forEach((key) => {
+        let src = pose.frames[key];
+        if (typeof src !== 'string') return;
+        renamedFiles.forEach((pair) => {
+          if (src.indexOf(pair[0]) === 0) src = pair[1] + src.slice(pair[0].length);
+        });
+        pose.frames[key] = src;
+      });
+    });
+  });
   assignSlots(merged.models);
   // A saved person whose avatar was deleted keeps a place, on the first avatar.
   merged.people.forEach((person) => {
