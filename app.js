@@ -570,7 +570,10 @@ function buildLevels(saved) {
     const bounce = clamp(num(old.bounce, level.bounce), 0, 40);
     const shake = clamp(num(old.shake, level.shake), 0, 16);
     const dark = clamp(num(old.dark, level.dark), 0, 100);
-    return { ...level, enabled, from, to: clamp(to, 0.04, 1), bounce, shake, dark };
+    // The name is only a label, and the user can change it: Loud may be that
+    // person's Angry. The id stays the same, so pictures and keys still work.
+    const name = String(old.name || '').trim().slice(0, 12) || level.name;
+    return { ...level, name, enabled, from, to: clamp(to, 0.04, 1), bounce, shake, dark };
   });
   // A setup from an older version has one bounce and one shake for every level.
   // That bounce goes to every level, and the top level keeps the shake, so the
@@ -2070,11 +2073,13 @@ function renderLevelsInto(listId, levels, voice) {
     const row = document.createElement('div');
     row.className = 'levelEditor' + (on ? '' : ' off');
     row.innerHTML = `
-      <label class="levelToggle" title="Use this level">
-        <input type="checkbox" class="levelOn"${on ? ' checked' : ''}>
-        <span class="levelName">${esc(level.name)}</span>
-      </label>
-      <b class="levelPct">${on ? pctText(level) : 'Off'}</b>
+      <div class="levelHead">
+        <label class="levelToggle" title="Use this level">
+          <input type="checkbox" class="levelOn"${on ? ' checked' : ''}>
+        </label>
+        <input class="levelNameInput" maxlength="12" value="${esc(level.name)}" title="Rename this level">
+        <b class="levelPct">${on ? pctText(level) : 'Off'}</b>
+      </div>
       <div class="levelSliders">
         <label class="rangeLine">
           <span>From</span>
@@ -2102,6 +2107,34 @@ function renderLevelsInto(listId, levels, voice) {
           <b class="rangeVal darkVal">${Math.round(num(level.dark, 0))}%</b>
         </label>
       </div>`;
+    // The name of a level belongs to everybody, so all four lists read it from
+    // the shared level. The list is drawn again when the box is left.
+    const nameEl = row.querySelector('.levelNameInput');
+    if (nameEl) {
+      const applyName = () => {
+        const text = nameEl.value.trim().slice(0, 12);
+        if (!text) return false;
+        shared.name = text;
+        level.name = text;
+        return true;
+      };
+      nameEl.addEventListener('input', () => {
+        if (!applyName()) return;
+        refreshLabels();
+        renderTestButtons();
+        queueSave();
+      });
+      nameEl.addEventListener('change', () => {
+        if (!applyName()) {
+          nameEl.value = shared.name || 'Level';
+          return;
+        }
+        renderLevels();
+        renderFrames();
+        queueSave();
+      });
+    }
+
     const toggle = row.querySelector('.levelOn');
     const fromEl = row.querySelector('.levelFromRange');
     const toEl = row.querySelector('.levelToRange');

@@ -411,6 +411,27 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .levelEditor .levelName { font-size: 13px; }
+
+/* The first line of a level editor: its switch, its name and its range. The
+   name is a box, so a level can be called Laugh or Angry instead of Talk. */
+.levelHead {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+
+.levelNameInput {
+  flex: 0 1 auto; min-width: 0; max-width: 160px;
+  font: inherit; font-size: 13px; font-weight: 700; color: #cfc4e8;
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+  padding: 2px 6px; cursor: text;
+}
+
+.levelNameInput:hover { border-color: var(--line); }
+
+.levelNameInput:focus {
+  outline: none; border-color: var(--accent);
+  background: rgba(255, 255, 255, .05);
+}
 .levelPct { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .levelToggle {

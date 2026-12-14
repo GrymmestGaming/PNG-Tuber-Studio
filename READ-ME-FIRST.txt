@@ -283,18 +283,22 @@ Dire Sheep, Mint, Nova and Mochi.
    inside its band. Leave a small gap between two bands: in the gap
    the mouth closes. This stops a short loud word from jumping up a
    level. The sliders move in steps of half a percent.
-5. Mic gain lifts the whole mic signal. Raise it if the meter stays
+5. A level has a name, and you can change it. Click the name in its
+   row and type the word you use, for example Laugh or Angry. The
+   name shows on the meter, on the Test button and in the picture
+   boxes. The level keeps its pictures and its key.
+6. Mic gain lifts the whole mic signal. Raise it if the meter stays
    low when you talk. Lower it if the meter sits near the top.
-6. If the bands do not fit your voice, click Calibrate levels.
+7. If the bands do not fit your voice, click Calibrate levels.
    Speak normally for 3 seconds, at the volume you use most, then
    shout for 3 seconds. The app sets From and To for each level. It
    does not touch Bounce, Shake or Dark. You can still move the
    sliders after.
-7. Press Alt+M to close the mic, and Alt+M again to open it. A closed
+8. Press Alt+M to close the mic, and Alt+M again to open it. A closed
    mic shows the Rest picture. This works while a game has focus. You
    can turn the key off in the Mic levels card, and set another key in
    the Hotkeys card.
-8. If the mic does not start, open Windows Settings, Privacy and
+9. If the mic does not start, open Windows Settings, Privacy and
    security, Microphone, and turn on "Let desktop apps access your
    microphone". Then start the app again.
 
