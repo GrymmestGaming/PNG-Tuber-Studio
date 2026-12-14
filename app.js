@@ -112,18 +112,28 @@ function defaultState() {
 
 // Each extra voice keeps its own band edges. The on/off switch of each level and
 // the pictures stay shared, so one model has one set of pictures.
-function normaliseVoice(saved) {
+function normaliseVoice(saved, fallback) {
   const v = saved && typeof saved === 'object' ? saved : {};
+  const shared = fallback && typeof fallback === 'object' ? fallback : {};
+  const sharedBands = shared.bands && typeof shared.bands === 'object' ? shared.bands : {};
+  const sharedAnim = shared.anim && typeof shared.anim === 'object' ? shared.anim : {};
   const savedBands = v.bands && typeof v.bands === 'object' ? v.bands : {};
   const savedGate = v.gate && typeof v.gate === 'object' ? v.gate : {};
   const bands = {};
   LEVELS.forEach((level) => {
     const band = savedBands[level.id] && typeof savedBands[level.id] === 'object' ? savedBands[level.id] : {};
+    const sharedBand = sharedBands[level.id] && typeof sharedBands[level.id] === 'object' ? sharedBands[level.id] : {};
     bands[level.id] = {
       from: clamp(num(band.from, level.from), 0.02, 0.98),
       to: clamp(num(band.to, level.to), 0.04, 1),
+      // Bounce and shake belong to this person's level too, so Alan can shake
+      // more than the streamer. An older setup had one pair for everybody, so
+      // that pair is the starting point.
+      bounce: clamp(num(band.bounce, num(sharedBand.bounce, level.bounce)), 0, 40),
+      shake: clamp(num(band.shake, num(sharedBand.shake, level.shake)), 0, 16),
     };
   });
+  const savedAnim = v.anim && typeof v.anim === 'object' ? v.anim : {};
   return {
     on: !!v.on,
     // The streamer can give each person a name, so a card says "Alan" instead
@@ -141,7 +151,23 @@ function normaliseVoice(saved) {
       level: clamp(num(savedGate.level, 0.15), 0, 0.3),
     },
     bands,
+    // Blink speed, mic response and darkening belong to this person too. An
+    // older setup had one set for everybody, so that set is the starting point.
+    anim: {
+      blink: clamp(num(savedAnim.blink, num(sharedAnim.blink, 1)), 0.2, 3),
+      smoothing: clamp(num(savedAnim.smoothing, num(sharedAnim.smoothing, 1)), 0.4, 3),
+      dim: clamp(num(savedAnim.dim, num(sharedAnim.dim, 0)), 0, 1),
+    },
   };
+}
+
+// The level motion a saved setup keeps in the shared levels, by level id.
+function savedLevelBands(saved) {
+  const out = {};
+  (Array.isArray(saved && saved.levels) ? saved.levels : []).forEach((level) => {
+    if (level && level.id) out[level.id] = { bounce: level.bounce, shake: level.shake };
+  });
+  return out;
 }
 
 // The extra voices by number. An older setup kept only voice 2, so that saved
@@ -152,7 +178,8 @@ function normaliseVoices(saved, oldGate) {
   const voices = {};
   EXTRA_VOICES.forEach((n) => {
     const src = (map && map[n]) || (n === 2 ? old : null);
-    voices[n] = normaliseVoice(src);
+    // The shared block is only a starting point for a person with no numbers yet.
+    voices[n] = normaliseVoice(src, { anim: saved && saved.anim, bands: savedLevelBands(saved) });
     // An older setup had one gate for every voice. It stays on for each voice.
     if (oldGate && oldGate.on && !(src && src.gate)) {
       voices[n].gate = { on: true, level: clamp(num(oldGate.level, 0.15), 0, 0.3) };
@@ -573,8 +600,24 @@ function voiceBands(voice) {
   const bands = (state.voices[voice] && state.voices[voice].bands) || {};
   return state.levels.map((level) => {
     const band = bands[level.id] || {};
-    return { ...level, from: num(band.from, level.from), to: num(band.to, level.to) };
+    return {
+      ...level,
+      from: num(band.from, level.from),
+      to: num(band.to, level.to),
+      bounce: clamp(num(band.bounce, level.bounce), 0, 40),
+      shake: clamp(num(band.shake, level.shake), 0, 16),
+    };
   });
+}
+
+// The animation numbers one person uses. Voice 1 keeps them in state.anim, and
+// each other person keeps their own copy.
+function voiceAnim(voice) {
+  const base = state.anim || {};
+  if (voice > 1 && state.voices[voice] && state.voices[voice].anim) {
+    return { ...base, ...state.voices[voice].anim };
+  }
+  return base;
 }
 
 // The bands this window uses. The studio and the first avatar use voice 1.
@@ -606,10 +649,20 @@ function commitBands(levels, voice) {
   const extra = voice > 1 ? state.voices[voice] : null;
   levels.forEach((level) => {
     if (extra) {
-      extra.bands[level.id] = { from: level.from, to: level.to };
+      extra.bands[level.id] = {
+        from: level.from,
+        to: level.to,
+        bounce: num(level.bounce, 16),
+        shake: num(level.shake, 0),
+      };
     } else {
       const saved = state.levels.find((l) => l.id === level.id);
-      if (saved) { saved.from = level.from; saved.to = level.to; }
+      if (saved) {
+        saved.from = level.from;
+        saved.to = level.to;
+        saved.bounce = num(level.bounce, saved.bounce);
+        saved.shake = num(level.shake, saved.shake);
+      }
     }
   });
 }
@@ -1216,7 +1269,9 @@ function drawFrame(now) {
   const gate = voiceGate(voiceNo);
   if (gate.on && testLevel <= 0 && raw < num(gate.level, 0)) raw = 0;
 
-  const smoothing = state.anim.smoothing;
+  // This window draws one person, so it reads that person's animation numbers.
+  const anim = voiceAnim(voiceNo);
+  const smoothing = clamp(num(anim.smoothing, 1), 0.4, 3);
   levelEnv = envelope(levelEnv, clamp(raw, 0, 1), dt, 0.03 / smoothing, 0.18 / smoothing);
 
   currentLevel = pickLevel(levelEnv, currentLevel);
@@ -1226,7 +1281,7 @@ function drawFrame(now) {
   if (now >= nextBlink) {
     // A short blink that is never the same length twice.
     blinkUntil = now + 90 + Math.random() * 70;
-    nextBlink = now + (2400 + Math.random() * 3200) / state.anim.blink;
+    nextBlink = now + (2400 + Math.random() * 3200) / clamp(num(anim.blink, 1), 0.2, 3);
   }
   const blink = now < blinkUntil;
 
@@ -1237,7 +1292,7 @@ function drawFrame(now) {
   // a quiet avatar sits dim. The text is only written when it changes.
   const drawnModel = activeModel();
   const modelBright = clamp(num(drawnModel.brightness, 1) || 1, 0.5, 1.5);
-  const dim = clamp(num(state.anim && state.anim.dim, 0), 0, 1);
+  const dim = clamp(num(anim.dim, 0), 0, 1);
   const quiet = 1 - clamp(levelEnv, 0, 1);
   const light = clamp(modelBright * (1 - dim * quiet), 0.05, 2);
   // A model above 100 % must get brighter, so only a light of exactly 1 has no
@@ -1253,7 +1308,7 @@ function drawFrame(now) {
   const lvl = level ? clamp(levelEnv, 0, 1) : 0;
   // The level that is on brings its own bounce and shake, so Shout can shake
   // more than Talk, or not shake at all.
-  const levelBounce = level ? clamp(num(level.bounce, state.anim.bounce), 0, 40) : 0;
+  const levelBounce = level ? clamp(num(level.bounce, 16), 0, 40) : 0;
   const levelShake = level ? clamp(num(level.shake, 0), 0, 16) : 0;
   const bounce = levelBounce * lvl;
   const breath = Math.sin(now / 900) * 1.6;
@@ -1539,6 +1594,12 @@ function modelForVoice(voice) {
   return state.models.find((m) => m.id === id) || state.models[0];
 }
 
+// Write one animation number for one person.
+function setVoiceAnim(voice, patch) {
+  const v = state.voices[voice] || {};
+  state.voices[voice] = { ...v, anim: { ...(v.anim || {}), ...patch } };
+}
+
 // The name the streamer gave a person, or a plain fallback.
 function personName(voice) {
   const name = String((state.voices[voice] && state.voices[voice].name) || '').trim();
@@ -1686,7 +1747,8 @@ const pctText = (level) => Math.round(level.from * 100) + '–' + Math.round(lev
 function renderLevels() {
   renderLevelsInto('levelList', state.levels, 1);
   EXTRA_VOICES.forEach((voice) => {
-    renderLevelsInto('levelList' + voice, voiceBands(voice), voice, false);
+    // A person's card shows all four numbers for that person.
+    renderLevelsInto('levelList' + voice, voiceBands(voice), voice);
     renderTestRow(voice);
     renderVoiceMarks(voice);
   });
@@ -1717,10 +1779,11 @@ function renderLevelWarn() {
   el.className = 'hint bad';
 }
 
-// One band editor for one voice. levelList holds voice 1, levelList2 to
+// One level editor for one person. levelList holds voice 1, levelList2 to
 // levelList4 the three cables. The on/off switch is shared, so it is written to
-// state.levels from every list.
-function renderLevelsInto(listId, levels, voice, withMotion = true) {
+// state.levels from every list. From, To, Bounce and Shake belong to the person
+// of that list.
+function renderLevelsInto(listId, levels, voice) {
   const list = $(listId);
   if (!list) return;
   list.innerHTML = '';
@@ -1746,7 +1809,7 @@ function renderLevelsInto(listId, levels, voice, withMotion = true) {
           <input type="range" class="levelToRange" min="4" max="100" step="0.5" value="${(level.to * 100).toFixed(1)}"${on ? '' : ' disabled'}>
           <b class="rangeVal toVal">${Math.round(level.to * 100)}</b>
         </label>
-        ${withMotion ? `<label class="rangeLine">
+        <label class="rangeLine">
           <span>Bounce</span>
           <input type="range" class="levelBounceRange" min="0" max="40" step="1" value="${Math.round(num(level.bounce, 16))}"${on ? '' : ' disabled'}>
           <b class="rangeVal bounceVal">${Math.round(num(level.bounce, 16))}</b>
@@ -1755,7 +1818,7 @@ function renderLevelsInto(listId, levels, voice, withMotion = true) {
           <span>Shake</span>
           <input type="range" class="levelShakeRange" min="0" max="16" step="1" value="${Math.round(num(level.shake, 0))}"${on ? '' : ' disabled'}>
           <b class="rangeVal shakeVal">${Math.round(num(level.shake, 0))}</b>
-        </label>` : ''}
+        </label>
       </div>`;
     const toggle = row.querySelector('.levelOn');
     const fromEl = row.querySelector('.levelFromRange');
@@ -1811,8 +1874,9 @@ function renderLevelsInto(listId, levels, voice, withMotion = true) {
     if (bounceEl) {
       bounceEl.addEventListener('input', () => {
         const v = clamp(parseInt(bounceEl.value, 10) || 0, 0, 40);
-        shared.bounce = v;
+        if (voice === 1) shared.bounce = v;
         level.bounce = v;
+        if (voice !== 1) commitBands(levels, voice);
         bounceVal.textContent = String(v);
         queueSave();
       });
@@ -1821,8 +1885,9 @@ function renderLevelsInto(listId, levels, voice, withMotion = true) {
     if (shakeEl) {
       shakeEl.addEventListener('input', () => {
         const v = clamp(parseInt(shakeEl.value, 10) || 0, 0, 16);
-        shared.shake = v;
+        if (voice === 1) shared.shake = v;
         level.shake = v;
+        if (voice !== 1) commitBands(levels, voice);
         shakeVal.textContent = String(v);
         queueSave();
       });
@@ -2507,8 +2572,23 @@ function voiceCardHtml(voice) {
           </div>
           <p class="hint" id="voice${voice}Watch">Voice ${voice} is off.</p>
           <div class="levelList" id="levelList${voice}"></div>
-          <p class="hint">From and To belong to this person. Bounce and Shake belong to the level, so every person uses them; set them in the Mic levels card.</p>
+          <p class="hint">All four numbers belong to this person. From and To set where a level opens. Bounce lifts the picture and Shake moves it, so this person can shake more than you do.</p>
           <div class="row" id="testRow${voice}"></div>
+
+          <div class="cardSub">Their animation</div>
+          <label class="field">
+            <span class="fieldLabel">Blink speed <b id="voice${voice}BlinkVal">1.0x</b></span>
+            <input id="voice${voice}Blink" type="range" min="0.2" max="3" step="0.1" value="1">
+          </label>
+          <label class="field">
+            <span class="fieldLabel">Mic response <b id="voice${voice}SmoothVal">1.0x</b></span>
+            <input id="voice${voice}Smooth" type="range" min="0.4" max="3" step="0.1" value="1">
+          </label>
+          <label class="field">
+            <span class="fieldLabel">Darken when quiet <b id="voice${voice}DimVal">0%</b></span>
+            <input id="voice${voice}Dim" type="range" min="0" max="100" step="1" value="0">
+          </label>
+          <p class="hint">These three work like the same sliders in your own Animation card, but for this person only. Blink speed sets how often the eyes close, Mic response makes the mouth follow the voice more slowly or more quickly, and Darken when quiet makes the picture sit darker while this person is silent.</p>
           <p class="hint" id="voice${voice}State">Mic ${voice} is open.</p>
           <div class="row">
             <button class="btn tiny" id="calibrate${voice}">Calibrate voice ${voice}</button>
@@ -2554,6 +2634,13 @@ function syncVoices() {
     if ($('voice' + voice + 'GateOn')) $('voice' + voice + 'GateOn').checked = !!gate.on;
     if ($('voice' + voice + 'Gate')) $('voice' + voice + 'Gate').value = Math.round(num(gate.level, 0.15) * 100);
     if ($('voice' + voice + 'GateVal')) $('voice' + voice + 'GateVal').textContent = Math.round(num(gate.level, 0.15) * 100) + '%';
+    const anim = voiceAnim(voice);
+    if ($('voice' + voice + 'Blink')) $('voice' + voice + 'Blink').value = num(anim.blink, 1);
+    if ($('voice' + voice + 'BlinkVal')) $('voice' + voice + 'BlinkVal').textContent = num(anim.blink, 1).toFixed(1) + 'x';
+    if ($('voice' + voice + 'Smooth')) $('voice' + voice + 'Smooth').value = num(anim.smoothing, 1);
+    if ($('voice' + voice + 'SmoothVal')) $('voice' + voice + 'SmoothVal').textContent = num(anim.smoothing, 1).toFixed(1) + 'x';
+    if ($('voice' + voice + 'Dim')) $('voice' + voice + 'Dim').value = Math.round(num(anim.dim, 0) * 100);
+    if ($('voice' + voice + 'DimVal')) $('voice' + voice + 'DimVal').textContent = Math.round(num(anim.dim, 0) * 100) + '%';
   });
 }
 
@@ -2611,6 +2698,23 @@ function wireVoiceCard(voice) {
       if (title) title.textContent = e.target.value.trim() || 'Voice ' + voice;
       queueSave();
     });
+  }
+
+  // This person's animation: blink speed, mic response and darkening.
+  if ($('voice' + voice + 'Blink')) {
+    bindSlider('voice' + voice + 'Blink', () => num(voiceAnim(voice).blink, 1), (v) => {
+      setVoiceAnim(voice, { blink: v });
+    }, (v) => v.toFixed(1) + 'x');
+  }
+  if ($('voice' + voice + 'Smooth')) {
+    bindSlider('voice' + voice + 'Smooth', () => num(voiceAnim(voice).smoothing, 1), (v) => {
+      setVoiceAnim(voice, { smoothing: v });
+    }, (v) => v.toFixed(1) + 'x');
+  }
+  if ($('voice' + voice + 'Dim')) {
+    bindSlider('voice' + voice + 'Dim', () => num(voiceAnim(voice).dim, 0) * 100, (v) => {
+      setVoiceAnim(voice, { dim: v / 100 });
+    }, (v) => Math.round(v) + '%');
   }
 
   // The picture of this person: brightness, the poses and their pictures.

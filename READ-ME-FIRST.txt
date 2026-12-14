@@ -8,7 +8,7 @@ Do not change it. You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded, for example
-   PNGTuberAnimator-Setup-1.13.9.exe. If you got a folder, open the
+   PNGTuberAnimator-Setup-1.14.0.exe. If you got a folder, open the
    folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -32,7 +32,7 @@ Mint and Nova are the app's own drawings and carry no mark.
 1. START THE APP
 ----------------
 If you have the Setup file, for example
-PNGTuberAnimator-Setup-1.13.9.exe:
+PNGTuberAnimator-Setup-1.14.0.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -105,8 +105,9 @@ Spout2 output The switch that sends the avatars to OBS, frames a
 Voice 2, 3, 4 One card for each other person, and every setting for that
               person sits in it: a name, the switch, their model with
               its poses and pictures, brightness, the input for their
-              cable, gain, the gate, their five levels with From and
-              To, a meter and test buttons. Part 6.
+              cable, gain, the gate, their five levels with From, To,
+              Bounce and Shake, their blink speed, mic response and
+              darkening, a meter and test buttons. Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -327,9 +328,14 @@ Alan" when you gave that person a name. It turns red when the
 avatar stops answering, or when that input has made no sound at all.
 So a dead cable shows itself while you set up.
 
-Each person keeps their own input, gain, gate, bands, model and
-pictures, and all of it is in their one card. Only the level on/off
-switches, Bounce and Shake are shared by the four avatars.
+Each person keeps their own input, gain, gate, bands, model, pictures
+and animation, and all of it is in their one card. Only the on/off
+switch of each level is shared by the four avatars: one model has one
+set of pictures, so Talk is either on or off for everybody.
+
+A person's card also holds Blink speed, Mic response and Darken when
+quiet for that person, and Bounce and Shake for each level of that
+person. So one person can shake more than you do.
 
 The box at the top of a card is the name of that person. Type Alan and
 the card title says Alan. The name does not change the window title.
