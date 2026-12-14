@@ -1424,7 +1424,6 @@ function renderFrames() {
       if (!file) return;
       try {
         const dataUrl = await fileToDataUrl(file);
-        markOwnPictures(model);
         pose.frames[slot.key] = dataUrl;
         refreshModel();
         queueSave();
@@ -1464,7 +1463,6 @@ function renderFrames() {
       remove.textContent = '×';
       remove.addEventListener('click', (e) => {
         e.stopPropagation();
-        markOwnPictures(model);
         delete pose.frames[slot.key];
         refreshModel();
         queueSave();
@@ -1486,7 +1484,6 @@ function renderFrames() {
     for (let i = 0; i < targets.length; i++) {
       try {
         pose.frames[targets[i].key] = await fileToDataUrl(files[i]);
-        markOwnPictures(model);
       } catch (err) {
         console.error(err);
         toast(err.message || 'That file did not load.');
@@ -1519,20 +1516,23 @@ function removePose(poseId) {
   toast('Pose removed.');
 }
 
-// Dire Sheep is the starter model with the built-in drawing. A red stamp sits
-// on it so nobody streams the sample. It goes when you put your own pictures in.
+// A starter model (Mochi, Mint, Nova) draws the app's own sample art until you
+// put a picture into one of its poses.
+function starterShowsSampleArt(model) {
+  if (!model || !builtinById(model.id)) return false;
+  return !(model.poses || []).some((pose) => pose.frames
+    && Object.keys(pose.frames).some((key) => !!pose.frames[key]));
+}
+
+// The red SAMPLE ONLY stamp sits on the app's own drawings, so nobody streams
+// them by mistake. It goes as soon as one picture of your own is in that model.
+// The pictures decide this, not a flag in the setup: a setup from an older app
+// could say "sample" on a model that already holds the user's own art, and that
+// put a stamp over someone else's character.
 function syncSampleStamp() {
   const stamp = $('sampleStamp');
   if (!stamp) return;
-  const model = activeModel();
-  // The starter model keeps the stamp until you put your own pictures in it.
-  const demo = !!model && model.id === 'm1' && model.sample !== false;
-  stamp.classList.toggle('is-hidden', !demo);
-}
-
-// Your own picture replaces the sample art, so the stamp comes off.
-function markOwnPictures(model) {
-  if (model && model.sample !== false) model.sample = false;
+  stamp.classList.toggle('is-hidden', !starterShowsSampleArt(activeModel()));
 }
 
 // Both the Models card and the Pictures card use this one path.

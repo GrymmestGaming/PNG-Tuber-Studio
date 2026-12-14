@@ -33,10 +33,13 @@ message says so, and the card head wears a red **update** mark. The **Get
 the new version** button opens the Releases page. The check works while
 this repository is public.
 
-## Sample model
+## Sample models
 
-Dire Sheep wears a red **SAMPLE ONLY** stamp. It is a demo. Do not stream
-it. The stamp goes away when you put your own picture into it.
+Mochi, Mint and Nova are the three starter models. Dire Sheep is the sample
+in the first start. They wear a red **SAMPLE ONLY** stamp while they still
+draw the app's own art. They are a demo: do not stream them. The stamp goes
+as soon as one of your own pictures is in that model. The app looks at the
+pictures, so a model with your art never gets a stamp.
 
 ## Feedback
 

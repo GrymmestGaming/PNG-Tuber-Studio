@@ -20,11 +20,13 @@ QUICK SETUP
 That is the whole start. Read on for more pictures and poses, voices 2
 to 4, keys, and the tray icon.
 
-DISCLAIMER: Dire Sheep is a demo model that ships with the app, to show
-you how it works. Do not use Dire Sheep on a stream or in a video you
-publish. Put your own pictures in its boxes first. While it still has the
-sample art, a red SAMPLE ONLY stamp sits across it. The stamp goes when
-you add a picture of your own.
+DISCLAIMER: Mochi, Mint and Nova are starter models. Dire Sheep is the
+sample in the first start. They are demos that ship with the app, to show
+you how it works. Do not use them on a stream or in a video you publish.
+Put your own pictures in their boxes first. While a starter model still
+shows the app's own drawing, a red SAMPLE ONLY stamp sits across it. The
+stamp goes when one picture of your own is in that model. The app looks at
+the pictures, not at a saved mark, so your own art never gets a stamp.
 
 
 1. START THE APP
