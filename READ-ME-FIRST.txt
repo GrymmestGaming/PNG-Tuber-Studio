@@ -111,8 +111,8 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               its poses and pictures, brightness, the input for their
               cable, gain, the gate, their five levels with From, To,
               Bounce, Shake and Dark, their blink speed, eyes shut, mic
-              response and dark at rest, a meter and test buttons.
-              Part 6.
+              response and dark at rest, a Discord Link line, a meter
+              and test buttons. Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -159,6 +159,21 @@ virtual cable, and that person's sound goes into that cable.
    source (part 8).
 8. Repeat with Voice 3 and Voice 4 for two more people. Three cables
    are the most, so four people in all.
+
+Use the Discord Link instead of a cable
+The Discord Link is a separate free program for this PC. It talks to
+Discord and tells the app who is talking. Then a person needs no cable
+of their own.
+1. Start the Discord Link. Start PNG Tuber Animator as usual.
+2. Open the card Voice 2. The line under the switch says who is in
+   that slot: "Discord Link: Alex is in this slot."
+3. When that person speaks, the line says "is talking", and their mouth
+   opens and closes. A loud word does not jump, because Discord gives
+   only a talking flag, not a volume.
+4. Voice 1 always stays on your own microphone.
+If the Discord Link is not running, the app says "Discord Link: not
+running" and works as before. The app talks to the Link on this PC
+only. Nothing goes on the internet.
 
 Give a model to another avatar
 1. In the card Voice 2 (or 3, or 4), find Model for avatar 2.

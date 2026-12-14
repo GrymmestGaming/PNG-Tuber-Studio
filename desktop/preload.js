@@ -23,6 +23,9 @@ contextBridge.exposeInMainWorld('desktop', {
   // The live level of one extra voice, for the meter in its studio card.
   reportLevel: (voice, level, status) => ipcRenderer.send('voice-level', Number(voice), Number(level), String(status)),
   onVoiceLevel: (callback) => ipcRenderer.on('voice-level', (_event, voice, level, status) => callback(Number(voice), Number(level), String(status))),
+  // The Discord Link slot of one voice, from the studio to that avatar window.
+  sendLinkSlot: (voice, owned, speaking) => ipcRenderer.send('link-slot', Number(voice), !!owned, !!speaking),
+  onLinkSlot: (callback) => ipcRenderer.on('link-slot', (_event, voice, owned, speaking) => callback(Number(voice), !!owned, !!speaking)),
   onTestLevel: (callback) => ipcRenderer.on('test-level', (_event, levelId) => callback(levelId)),
   onHotkeysStatus: (callback) => ipcRenderer.on('hotkeys-status', (_event, list) => callback(list)),
   // Backups: one file holds the setup and every picture.

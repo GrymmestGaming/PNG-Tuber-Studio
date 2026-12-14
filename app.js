@@ -1,4 +1,5 @@
 import { BUILTIN_MODELS } from './models.js';
+import { createLink } from './link.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -12,6 +13,31 @@ const overlayMode = PAGE_PARAMS.has('overlay');
 // voice's own device, gain, bands and model from the one saved setup.
 const EXTRA_VOICES = [2, 3, 4];
 const ALL_VOICES = [1, ...EXTRA_VOICES];
+
+// The Discord Link is a separate program that says who is talking in a Discord
+// call. The app works without it, so a missing Link is silent.
+const link = createLink(() => publishLink());
+// The Link sends talking or quiet, never a loudness. A mouth that sits wide open
+// for a whole sentence looks wrong, so this window makes a movement of its own
+// inside these two numbers, the way a voice would.
+const LINK_TALK_LOW = 0.45;
+const LINK_TALK_HIGH = 0.9;
+let linkOwned = false;
+let linkSpeaking = false;
+let linkWobble = 0.6;
+let linkWobbleAt = 0;
+
+// The level a linked person gives this window, or -1 when this window is not
+// linked and must use its own cable as before.
+function linkLevel(now) {
+  if (!linkOwned) return -1;
+  if (!linkSpeaking) return 0;
+  if (now >= linkWobbleAt) {
+    linkWobbleAt = now + 70 + Math.random() * 90;
+    linkWobble = LINK_TALK_LOW + Math.random() * (LINK_TALK_HIGH - LINK_TALK_LOW);
+  }
+  return linkWobble;
+}
 const voiceNo = (() => {
   const n = Number(PAGE_PARAMS.get('voice'));
   return ALL_VOICES.includes(n) ? n : 1;
@@ -665,6 +691,13 @@ function voiceAnim(voice) {
 // The bands this window uses. The studio and the first avatar use voice 1.
 function voiceLevels() {
   return voiceNo > 1 && state.voices[voiceNo] ? voiceBands(voiceNo) : state.levels;
+}
+
+// A linked person sends talking or quiet, never a loudness, so the bands have
+// nothing to measure. The Talk level is the one that fits a talking flag.
+function talkLevel() {
+  const bands = voiceLevels().filter((band) => band.enabled !== false);
+  return bands.find((band) => band.id === 'talk') || bands[0] || null;
 }
 
 function voiceGain() {
@@ -1330,13 +1363,20 @@ function drawFrame(now) {
   const gate = voiceGate(voiceNo);
   if (gate.on && testLevel <= 0 && raw < num(gate.level, 0)) raw = 0;
 
+  // A linked person has no audio in this window, so their slot gives the level
+  // instead of the cable. Voice 1 is always the streamer's own mic.
+  const linked = voiceNo > 1 ? linkLevel(now) : -1;
+  if (linked >= 0) raw = linked;
+
   // This window draws one person, so it reads that person's animation numbers.
   const anim = voiceAnim(voiceNo);
   const smoothing = clamp(num(anim.smoothing, 1), 0.4, 3);
   levelEnv = envelope(levelEnv, clamp(raw, 0, 1), dt, 0.03 / smoothing, 0.18 / smoothing);
 
   currentLevel = pickLevel(levelEnv, currentLevel);
-  const level = currentLevel;
+  // A linked person talks or is quiet, so the mouth takes the Talk picture. The
+  // wobble above still lifts and moves the body, so the avatar looks alive.
+  const level = linked >= 0 ? (linkSpeaking ? talkLevel() : null) : currentLevel;
   const top = topLevel();
 
   if (now >= nextBlink) {
@@ -2630,6 +2670,7 @@ function voiceCardHtml(voice) {
           <span>Use this person: their own cable, pictures and avatar window</span>
         </label>
         <p class="hint">One more person speaks into cable ${cable}. Every setting for this person is in this card. In OBS, add their avatar window as another Window Capture source.</p>
+        <p class="hint" id="voice${voice}Link">Discord Link: not running.</p>
         <div id="voice${voice}Body" class="is-hidden">
 
           <div class="cardSub">Picture for this person</div>
@@ -2719,6 +2760,44 @@ function renderVoiceCards() {
   host.innerHTML = EXTRA_VOICES.map(voiceCardHtml).join('');
   EXTRA_VOICES.forEach(wireVoiceCard);
   EXTRA_VOICES.forEach(renderVoicePictures);
+  syncLinkLines();
+}
+
+// The studio reads the Link once and tells each avatar window about its slot,
+// so four windows never open four connections to the Link.
+const linkSent = {};
+
+function publishLink() {
+  EXTRA_VOICES.forEach((voice) => {
+    const person = link.personInSlot(voice);
+    const owned = !!person;
+    const speaking = owned && link.status === 'in-call' && !!person.speaking;
+    const key = owned ? (speaking ? 'talk' : 'quiet') : 'none';
+    if (linkSent[voice] === key) return;
+    linkSent[voice] = key;
+    if (window.desktop && typeof window.desktop.sendLinkSlot === 'function') {
+      window.desktop.sendLinkSlot(voice, owned, speaking);
+    }
+  });
+  syncLinkLines();
+}
+
+// One short line in each person's card says what the Link sees, so the user can
+// check who drives which avatar at a glance.
+function syncLinkLines() {
+  EXTRA_VOICES.forEach((voice) => {
+    const el = $('voice' + voice + 'Link');
+    if (!el) return;
+    const person = link.personInSlot(voice);
+    let text;
+    if (!link.connected) text = 'Discord Link: not running.';
+    else if (link.status === 'no-permission') text = 'Discord Link: cannot see the call.';
+    else if (link.status === 'discord-closed') text = 'Discord Link: Discord is not open.';
+    else if (!person) text = link.status === 'in-call' ? 'Discord Link: no one in this slot.' : 'Discord Link: waiting for a call.';
+    else if (link.status !== 'in-call') text = 'Discord Link: ' + person.name + ' is in this slot. No call now.';
+    else text = 'Discord Link: ' + person.name + (person.speaking ? ' is talking.' : ' is in this slot.');
+    if (el.textContent !== text) el.textContent = text;
+  });
 }
 
 // One extra voice card: switch, gain, model pick and its own band rows.
@@ -3626,6 +3705,14 @@ if (window.desktop) {
       else receiveVoiceLevel(voice, level, status);
     });
   }
+  // The Discord Link slot of this person, sent by the studio through the shell.
+  if (typeof window.desktop.onLinkSlot === 'function') {
+    window.desktop.onLinkSlot((voice, owned, speaking) => {
+      if (voice !== voiceNo) return;
+      linkOwned = !!owned;
+      linkSpeaking = !!speaking;
+    });
+  }
   // The Spout2 line under the switch, sent by the shell.
   if (typeof window.desktop.onSpoutStatus === 'function') {
     window.desktop.onSpoutStatus((status) => {
@@ -3701,6 +3788,10 @@ if (overlayMode && (voiceNo > 1 || !window.desktop)) startMic();
 // mouth while the mic is quiet. This timer reads the mic and sends the level on
 // its own, so the mouth follows the voice while the studio is away. The gate and
 // the smoothing of the avatar still work: the avatar applies both.
+// Only the studio reads the Link. It passes each slot to the shell, which hands
+// it to that avatar window.
+if (!overlayMode) link.start();
+
 if (!overlayMode && window.desktop && typeof window.desktop.reportLevel === 'function') {
   setInterval(() => {
     let raw = clamp(rawLevel(), 0, 1);

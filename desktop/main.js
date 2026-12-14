@@ -270,6 +270,11 @@ function createAvatarWindow(n) {
   // An extra window carries its voice number, so it uses that cable, its own
   // bands and its own model.
   win.loadURL(origin + '/index.html?overlay=1' + (n > 1 ? '&voice=' + n : ''));
+  // A window that opens in the middle of a sentence must hear about it.
+  win.webContents.on('did-finish-load', () => {
+    const slot = linkSlots.get(n);
+    if (slot) win.webContents.send('link-slot', n, slot.owned, slot.speaking);
+  });
   win.on('closed', () => {
     avatarWins.delete(n);
     buildTrayMenu();
@@ -349,6 +354,18 @@ ipcMain.on('avatar-show', () => {
     const win = avatarWindow(n);
     if (win) win.show();
   });
+});
+
+// The studio reads the Discord Link and sends each slot here, so an avatar
+// window knows when its person talks. The Link is a separate program: when it is
+// not running, no message arrives and nothing changes.
+const linkSlots = new Map();
+ipcMain.on('link-slot', (_event, voice, owned, speaking) => {
+  const n = Number(voice);
+  if (!EXTRA_VOICES.includes(n)) return;
+  linkSlots.set(n, { owned: !!owned, speaking: !!speaking });
+  const win = avatarWindow(n);
+  if (win) win.webContents.send('link-slot', n, !!owned, !!speaking);
 });
 
 // The avatar page sends its voice and the name of its model, so the window title
