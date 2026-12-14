@@ -111,8 +111,10 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               its poses and pictures, brightness, the input for their
               cable, gain, the gate, their five levels with From, To,
               Bounce, Shake and Dark, their blink speed, eyes shut, mic
-              response and dark at rest, a Discord Link line, a meter
-              and test buttons. Part 6.
+              response and dark at rest, a Discord Link line with a
+              Save button, a meter and test buttons. Part 6.
+Saved people  One row for each saved person from the Discord Link,
+              with the avatar they use and a Forget button. Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -174,6 +176,20 @@ of their own.
 If the Discord Link is not running, the app says "Discord Link: not
 running" and works as before. The app talks to the Link on this PC
 only. Nothing goes on the internet.
+
+Save a person so they keep the same avatar
+1. Start a call. Wait until a voice card shows the name of that
+   person.
+2. In their card, click Save this person's avatar. The app saves the
+   avatar that slot shows now.
+3. The next time that person joins, their own avatar shows in the slot
+   they get. If they leave, the slot goes back to its other avatar, so
+   a new person never takes their picture.
+4. To change the avatar of a saved person, pick another one in the
+   Saved people card. You can also pick it in their voice card while
+   they are in the call.
+Eight people can be saved. The Saved people card lists them, and a
+Forget button removes one. The picture stays in your avatar list.
 
 Give a model to another avatar
 1. In the card Voice 2 (or 3, or 4), find Model for avatar 2.

@@ -84,6 +84,8 @@ ALL_VOICES.forEach((voice) => {
 // 8 models hold a key slot. The rest are reserves, and up to 24 models are kept.
 const MODEL_SLOTS = 8;
 const MAX_MODELS = 24;
+// Saved people from the Discord Link. Eight is the most the app keeps.
+const MAX_PEOPLE = 8;
 const DEFAULT_KEYS = { mic: 'Alt+M', mic2: 'Alt+N', avatar: 'Alt+H', avatar2: 'Alt+J' };
 
 function defaultKeys() {
@@ -122,6 +124,8 @@ function defaultState() {
     // Voices 2, 3 and 4: each has its own device, gain and bands, and its own
     // model.
     voices: normaliseVoices(null),
+    // A saved person keeps their own avatar from call to call.
+    people: [],
     keys: defaultKeys(),
     levels: LEVELS.map((level) => ({ ...level })),
     anim: { blink: 1, blinkHold: 125, smoothing: 1, dim: 0 },
@@ -174,6 +178,9 @@ function normaliseVoice(saved, fallback) {
     // of "Voice 2".
     name: typeof v.name === 'string' ? v.name.slice(0, 20) : '',
     model: typeof v.model === 'string' ? v.model : '',
+    // The avatar a saved person brings into this slot, while they are in it. The
+    // slot keeps its own model in model above, so it comes back by itself.
+    personModel: typeof v.personModel === 'string' ? v.personModel : '',
     device: typeof v.device === 'string' ? v.device : '',
     gain: clamp(num(v.gain, 1) || 1, 0.3, 4),
     // Each voice has its own gate, so one person's fan cannot close another
@@ -207,6 +214,25 @@ function savedLevelBands(saved) {
   return out;
 }
 
+// The people saved from the Discord Link: one id, one name and one model each.
+// A broken or too long list is cut down here, so the rest of the app can trust it.
+function normalisePeople(saved) {
+  const list = Array.isArray(saved) ? saved : [];
+  const out = [];
+  list.forEach((person) => {
+    if (!person || !person.id || !person.model) return;
+    if (out.length >= MAX_PEOPLE) return;
+    const id = String(person.id);
+    if (out.some((p) => p.id === id)) return;
+    out.push({
+      id,
+      name: String(person.name || 'Someone').slice(0, 20),
+      model: String(person.model),
+    });
+  });
+  return out;
+}
+
 // The extra voices by number. An older setup kept only voice 2, so that saved
 // block is read again as voice 2.
 function normaliseVoices(saved, oldGate) {
@@ -232,6 +258,7 @@ function normaliseState(saved) {
     activeModel: saved.activeModel,
     mic: { ...base.mic, ...(saved.mic || {}), gate: { ...base.mic.gate, ...((saved.mic && saved.mic.gate) || {}) } },
     voices: normaliseVoices(saved, saved.mic && saved.mic.gate),
+    people: normalisePeople(saved.people),
     keys: { ...base.keys, ...(saved.keys || {}) },
     levels: buildLevels(saved),
     anim: { ...base.anim, ...(saved.anim || {}) },
@@ -273,6 +300,10 @@ function normaliseState(saved) {
     merged.mochiSeen = true;
   }
   assignSlots(merged.models);
+  // A saved person whose avatar was deleted keeps a place, on the first avatar.
+  merged.people.forEach((person) => {
+    if (!merged.models.some((m) => m.id === person.model)) person.model = merged.models[0].id;
+  });
   if (!merged.models.some((m) => m.id === merged.activeModel)) merged.activeModel = merged.models[0].id;
   // Each extra avatar starts on a model of its own, so no two avatars show the
   // same picture at first. A model that is already picked is kept.
@@ -707,7 +738,9 @@ function voiceGain() {
 
 function voiceModel() {
   if (voiceNo > 1 && state.voices[voiceNo]) {
-    return state.models.find((m) => m.id === state.voices[voiceNo].model) || state.models[0];
+    const v = state.voices[voiceNo];
+    const id = v.personModel || v.model;
+    return state.models.find((m) => m.id === id) || state.models[0];
   }
   return state.models.find((m) => m.id === state.activeModel) || state.models[0];
 }
@@ -1713,8 +1746,129 @@ function fillFramesGrid(grid, model, pose, afterChange) {
 // The model one person draws. The studio edits every person, so this takes the
 // voice number.
 function modelForVoice(voice) {
-  const id = state.voices[voice] && state.voices[voice].model;
+  // A saved person in this slot brings their own avatar for as long as they
+  // stay. Their model comes from savedPersonIn, through personModel here.
+  const v = state.voices[voice] || {};
+  const id = v.personModel || v.model;
   return state.models.find((m) => m.id === id) || state.models[0];
+}
+
+/* ---------- saved people ---------- */
+
+function savedPeople() {
+  if (!Array.isArray(state.people)) state.people = [];
+  return state.people;
+}
+
+// The saved entry of the person the Link put in this slot, or null.
+function savedPersonIn(voice) {
+  const person = link.personInSlot(voice);
+  if (!person) return null;
+  return savedPeople().find((p) => p.id === person.id) || null;
+}
+
+function modelNameOf(id) {
+  const model = state.models.find((m) => m.id === id);
+  return model ? model.name : 'a removed avatar';
+}
+
+// A saved person in a slot brings their own avatar for as long as they stay.
+// The slot keeps its own model, so when they go it comes back by itself and the
+// next person never looks like the one before.
+function applySavedModels() {
+  let changed = false;
+  EXTRA_VOICES.forEach((voice) => {
+    const v = state.voices[voice];
+    if (!v) return;
+    const saved = savedPersonIn(voice);
+    const wanted = saved && state.models.some((m) => m.id === saved.model) ? saved.model : '';
+    if ((v.personModel || '') !== wanted) {
+      v.personModel = wanted;
+      changed = true;
+    }
+  });
+  if (!changed) return;
+  renderAll();
+  queueSave();
+}
+
+// Save the person in this slot with the avatar that slot shows now.
+function savePersonInSlot(voice) {
+  const person = link.personInSlot(voice);
+  if (!person) {
+    toast('No one is in this slot yet.', true);
+    return;
+  }
+  const list = savedPeople();
+  if (list.some((p) => p.id === person.id)) return;
+  if (list.length >= MAX_PEOPLE) {
+    toast('Eight people are saved. Forget one first.', true);
+    return;
+  }
+  const slot = state.voices[voice] || {};
+  const modelId = slot.personModel || slot.model || state.models[0].id;
+  list.push({ id: person.id, name: person.name, model: modelId });
+  renderPeopleCard();
+  syncLinkLines();
+  queueSave();
+  toast(person.name + ' is saved with the avatar ' + modelNameOf(modelId) + '.');
+}
+
+function forgetPersonInSlot(voice) {
+  const person = link.personInSlot(voice);
+  if (!person) return;
+  const saved = savedPersonIn(voice);
+  if (!saved) return;
+  if (!confirm('Forget ' + saved.name + '? The avatar stays in the avatar list.')) return;
+  state.people = savedPeople().filter((p) => p.id !== saved.id);
+  applySavedModels();
+  renderPeopleCard();
+  syncLinkLines();
+  queueSave();
+  toast(saved.name + ' is forgotten.');
+}
+
+// The Saved people card: one row for each saved person, so an avatar can be
+// changed or the person removed at any time.
+function renderPeopleCard() {
+  const host = $('peopleList');
+  if (!host) return;
+  const people = savedPeople();
+  host.innerHTML = '';
+  const options = state.models.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('');
+  people.forEach((person) => {
+    const row = document.createElement('div');
+    row.className = 'row tight';
+    row.innerHTML = '<span class="fieldLabel">' + esc(person.name) + '</span>'
+      + '<select class="select">' + options + '</select>'
+      + '<button class="btn tiny ghost danger">Forget</button>';
+    const select = row.querySelector('select');
+    select.value = person.model;
+    select.addEventListener('change', () => {
+      person.model = select.value;
+      const voice = EXTRA_VOICES.find((v) => savedPersonIn(v) === person);
+      if (voice && state.voices[voice]) state.voices[voice].personModel = person.model;
+      renderVoiceCards();
+      renderAll();
+      queueSave();
+      toast(person.name + ': ' + modelNameOf(person.model) + '.');
+    });
+    row.querySelector('button').addEventListener('click', () => {
+      if (!confirm('Forget ' + person.name + '? The avatar stays in the avatar list.')) return;
+      state.people = savedPeople().filter((p) => p.id !== person.id);
+      applySavedModels();
+      renderVoiceCards();
+      renderPeopleCard();
+      queueSave();
+    });
+    host.appendChild(row);
+  });
+  const stateLine = $('peopleState');
+  if (stateLine) {
+    stateLine.textContent = people.length
+      ? people.length + ' of ' + MAX_PEOPLE + ' saved.'
+      : 'No saved people yet.';
+  }
 }
 
 // Write one animation number for one person.
@@ -2453,6 +2607,7 @@ function renderAll() {
   renderLevels();
   renderFrames();
   EXTRA_VOICES.forEach(renderVoicePictures);
+  renderPeopleCard();
   renderBackgroundUI();
   syncControls();
   applyWindowPrefs();
@@ -2671,6 +2826,11 @@ function voiceCardHtml(voice) {
         </label>
         <p class="hint">One more person speaks into cable ${cable}. Every setting for this person is in this card. In OBS, add their avatar window as another Window Capture source.</p>
         <p class="hint" id="voice${voice}Link">Discord Link: not running.</p>
+        <div class="row tight" id="voice${voice}PersonRow" hidden>
+          <button class="btn tiny" id="voice${voice}SavePerson">Save this person's avatar</button>
+          <button class="btn tiny ghost danger" id="voice${voice}ForgetPerson">Forget this person</button>
+          <span class="hint" id="voice${voice}PersonNote"></span>
+        </div>
         <div id="voice${voice}Body" class="is-hidden">
 
           <div class="cardSub">Picture for this person</div>
@@ -2768,6 +2928,8 @@ function renderVoiceCards() {
 const linkSent = {};
 
 function publishLink() {
+  // Who is in a slot decides which avatar that slot shows, so this comes first.
+  applySavedModels();
   EXTRA_VOICES.forEach((voice) => {
     const person = link.personInSlot(voice);
     const owned = !!person;
@@ -2797,6 +2959,16 @@ function syncLinkLines() {
     else if (link.status !== 'in-call') text = 'Discord Link: ' + person.name + ' is in this slot. No call now.';
     else text = 'Discord Link: ' + person.name + (person.speaking ? ' is talking.' : ' is in this slot.');
     if (el.textContent !== text) el.textContent = text;
+
+    // The Save button sits right under the line, so a new person is saved where
+    // the user sees them. A saved person shows their avatar instead.
+    const saved = person ? savedPersonIn(voice) : null;
+    const row = $('voice' + voice + 'PersonRow');
+    if (row) row.hidden = !person;
+    if ($('voice' + voice + 'SavePerson')) $('voice' + voice + 'SavePerson').hidden = !person || !!saved;
+    if ($('voice' + voice + 'ForgetPerson')) $('voice' + voice + 'ForgetPerson').hidden = !saved;
+    const note = $('voice' + voice + 'PersonNote');
+    if (note) note.textContent = saved ? 'Saved: ' + modelNameOf(saved.model) + '.' : '';
   });
 }
 
@@ -2820,7 +2992,8 @@ function syncVoices() {
           + (slot ? ' · key ' + slot : ' · reserve') + '</option>';
       }).join('');
       if (select.innerHTML !== html) select.innerHTML = html;
-      select.value = v.model || '';
+      // A saved person in this slot has their own avatar in front of the slot's.
+      select.value = v.personModel || v.model || '';
     }
     // The saved input shows even before the device list is read.
     setDevicePick($('deviceSelect' + voice), v.device || '');
@@ -2878,12 +3051,28 @@ function wireVoiceCard(voice) {
   });
 
   $('voice' + voice + 'Model').addEventListener('change', (e) => {
-    state.voices[voice] = { ...(state.voices[voice] || {}), model: e.target.value };
+    const saved = savedPersonIn(voice);
+    if (saved) {
+      // A saved person is in this slot, so the pick changes their saved avatar.
+      saved.model = e.target.value;
+      state.voices[voice] = { ...(state.voices[voice] || {}), personModel: e.target.value };
+      renderPeopleCard();
+      syncLinkLines();
+      toast(saved.name + ': ' + modelNameOf(e.target.value) + '.');
+    } else {
+      state.voices[voice] = { ...(state.voices[voice] || {}), model: e.target.value };
+      toast('Avatar ' + voice + ': ' + modelNameOf(e.target.value) + '.');
+    }
     renderVoicePictures(voice);
     queueSave();
-    const model = state.models.find((m) => m.id === e.target.value);
-    toast('Avatar ' + voice + ': ' + (model ? model.name : 'no model') + '.');
   });
+
+  if ($('voice' + voice + 'SavePerson')) {
+    $('voice' + voice + 'SavePerson').addEventListener('click', () => savePersonInSlot(voice));
+  }
+  if ($('voice' + voice + 'ForgetPerson')) {
+    $('voice' + voice + 'ForgetPerson').addEventListener('click', () => forgetPersonInSlot(voice));
+  }
 
   // The name of the person, so the card reads "Alan" and not "Voice 2".
   const nameEl = $('voice' + voice + 'Name');
