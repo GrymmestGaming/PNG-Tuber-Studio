@@ -276,11 +276,14 @@ function normaliseState(saved) {
   if (merged.models.length === 0) merged.models = base.models;
   merged.models.forEach(normaliseModel);
   // Mochi is gone from the app in 1.16.9. A setup saved by an older build still
-  // holds the spare Mochi card (m4). It goes. If the user put own pictures in
-  // it, the card stays as an ordinary picture model.
+  // holds the spare Mochi card (m4), or the old Mochi drawing in m1. A card
+  // that holds the user's own pictures stays as an ordinary picture model.
   merged.models = merged.models.filter((model) => {
-    if (model.id !== 'm4') return true;
-    return (model.poses || []).some((pose) => pose.frames && Object.keys(pose.frames).length > 0);
+    const hasPictures = (model.poses || []).some((pose) => pose.frames && Object.keys(pose.frames).length > 0);
+    if (hasPictures) return true;
+    if (model.id === 'm4') return false;
+    if (model.id === 'm1' && model.name === 'Mochi') return false;
+    return true;
   });
   if (merged.models.length === 0) merged.models = base.models;
   // The Leon pictures came with the app in 1.16.2, first called "Lizard".
@@ -386,6 +389,8 @@ function normaliseState(saved) {
       const other = merged.models.find((model) => !usedModels.has(model.id)) || merged.models[0];
       voice.model = other ? other.id : '';
     }
+    // A saved person's own avatar is dropped if its model is gone.
+    if (voice.personModel && !merged.models.some((m) => m.id === voice.personModel)) voice.personModel = '';
     usedModels.add(voice.model);
   });
   return merged;
@@ -460,6 +465,17 @@ function picId(data) {
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
   return hash.toString(36) + '-' + data.length.toString(36);
+}
+
+// Every picture id a saved setup still asks for.
+function picIdsIn(lean) {
+  const ids = [];
+  const note = (value) => {
+    if (typeof value === 'string' && value.startsWith(PIC_PREFIX)) ids.push(value.slice(PIC_PREFIX.length));
+  };
+  (lean.models || []).forEach((model) => (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note)));
+  if (lean.background) note(lean.background.image);
+  return ids;
 }
 
 // Take the pictures out of a copy of the setup and swap in their ids.
@@ -574,7 +590,12 @@ async function saveNow() {
     const { lean, pictures } = picturesOut(state);
     await picPut(pictures);
     localStorage.setItem(STORE_KEY, JSON.stringify(lean));
-    await picPrune(new Set(pictures.map(([id]) => id))).catch((err) => console.error(err));
+    // A picture that is still asked for by an id but did not come back from the
+    // store must not be pruned away. One bad load would empty the whole store.
+    const stored = new Set(pictures.map(([id]) => id));
+    let allHere = true;
+    picIdsIn(lean).forEach((id) => { if (!stored.has(id)) allHere = false; });
+    if (allHere) await picPrune(stored).catch((err) => console.error(err));
     return true;
   } catch (err) {
     console.error(err);
@@ -725,6 +746,10 @@ function normaliseModel(model) {
 }
 
 const builtinById = (id) => BUILTIN_MODELS.find((m) => m.id === id);
+
+// The models that come with the app and stay: the sample sheep in the m1 slot
+// and the two drawings. Every other model is one the user can remove.
+const isAppModel = (id) => id === 'm1' || !!builtinById(id);
 
 // A model draws something when it has the built-in art or its own picture.
 function modelHasArt(model) {
@@ -1726,7 +1751,7 @@ function renderFrames() {
   fillFramesGrid($('framesGrid'), model, pose, () => { refreshModel(); queueSave(); });
 
   renderModelSlot();
-  const custom = !builtinById(model.id);
+  const custom = !isAppModel(model.id);
   $('deleteModel').disabled = !custom || state.models.length < 2;
   if ($('removeModel')) $('removeModel').disabled = !custom || state.models.length < 2;
 }
@@ -2075,7 +2100,7 @@ async function upgradeSamplePictures() {
 // Both the Models card and the Pictures card use this one path.
 function removeActiveModel() {
   const model = activeModel();
-  if (builtinById(model.id)) {
+  if (isAppModel(model.id)) {
     toast('The models that come with the app stay. Remove a model you added.');
     return;
   }
