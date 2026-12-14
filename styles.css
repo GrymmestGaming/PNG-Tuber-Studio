@@ -389,6 +389,15 @@ input[type="range"]::-moz-range-thumb {
 .modelThumb .mouth-shout,
 .modelThumb .shout-fx { opacity: 0; }
 
+/* A small heading inside a card, so one long card reads in parts. */
+.cardSub {
+  margin: 14px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 .levelList { display: grid; gap: 10px; }
 
 .levelEditor {

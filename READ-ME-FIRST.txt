@@ -8,7 +8,7 @@ Do not change it. You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded, for example
-   PNGTuberAnimator-Setup-1.13.6.exe. If you got a folder, open the
+   PNGTuberAnimator-Setup-1.13.8.exe. If you got a folder, open the
    folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -32,7 +32,7 @@ Mint and Nova are the app's own drawings and carry no mark.
 1. START THE APP
 ----------------
 If you have the Setup file, for example
-PNGTuberAnimator-Setup-1.13.6.exe:
+PNGTuberAnimator-Setup-1.13.8.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -102,11 +102,11 @@ Background    Transparent, a plain colour, or your own picture behind
 Spout2 output The switch that sends the avatars to OBS, frames a
               second, and one name for each of the four avatars.
               Part 8.
-Voice 2, 3, 4 One card for each other person. A switch, the input
-              list for that person's cable, gain, Model for avatar 2
-              (or 3, or 4), a meter, that person's five levels with
-              From and To, test buttons, and the gate for that voice.
-              Part 6.
+Voice 2, 3, 4 One card for each other person, and every setting for that
+              person sits in it: a name, the switch, their model with
+              its poses and pictures, brightness, the input for their
+              cable, gain, the gate, their five levels with From and
+              To, a meter and test buttons. Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -312,7 +312,9 @@ Open the card Voice 2, Voice 3 or Voice 4 and tick its switch.
 
 1. Pick the input for that voice in the list. Pick a cable, not your
    own mic.
-2. Pick the model for that avatar.
+2. Pick the model for that person in the same card, then click the
+   picture boxes to add their pictures. Poses and brightness are there
+   too.
 3. Click the Calibrate voice button in that card. Let that person speak
    normally, then shout.
 4. A new avatar window opens, titled "PNGTuber avatar 2", "PNGTuber
@@ -320,12 +322,17 @@ Open the card Voice 2, Voice 3 or Voice 4 and tick its switch.
    Window Capture source, or send it with Spout2 (part 8).
 
 Each voice card also has a small volume meter. The line under it says
-"Listening to voice 3" when that avatar answers. It turns red when the
+"Listening to voice 3" when that avatar answers, or "Listening to
+Alan" when you gave that person a name. It turns red when the
 avatar stops answering, or when that input has made no sound at all.
 So a dead cable shows itself while you set up.
 
-Each voice keeps its own input, gain, bands and model. The on/off
-switches and the pictures are shared between all voices.
+Each person keeps their own input, gain, gate, bands, model and
+pictures, and all of it is in their one card. Only the level on/off
+switches, Bounce and Shake are shared by the four avatars.
+
+The box at the top of a card is the name of that person. Type Alan and
+the card title says Alan. The name does not change the window title.
 
 Press Alt+J to hide or show avatar 2. The tray icon has the same switch.
 Avatar 3 and avatar 4 start with no key for show or hide; set one in the

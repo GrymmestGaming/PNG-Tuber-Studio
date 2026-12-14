@@ -126,6 +126,9 @@ function normaliseVoice(saved) {
   });
   return {
     on: !!v.on,
+    // The streamer can give each person a name, so a card says "Alan" instead
+    // of "Voice 2".
+    name: typeof v.name === 'string' ? v.name.slice(0, 20) : '',
     model: typeof v.model === 'string' ? v.model : '',
     device: typeof v.device === 'string' ? v.device : '',
     gain: clamp(num(v.gain, 1) || 1, 0.3, 4),
@@ -1432,7 +1435,18 @@ function renderFrames() {
   if ($('modelBrightVal')) $('modelBrightVal').textContent = bright + '%';
   renderPoses(model);
 
-  const grid = $('framesGrid');
+  fillFramesGrid($('framesGrid'), model, pose, () => { refreshModel(); queueSave(); });
+
+  renderModelSlot();
+  const custom = !builtinById(model.id);
+  $('deleteModel').disabled = !custom || state.models.length < 2;
+  if ($('removeModel')) $('removeModel').disabled = !custom || state.models.length < 2;
+}
+
+// One grid of picture boxes for one pose. The Pictures card and the card of each
+// other person use this one function, so a picture is added, dropped and taken
+// away the same way everywhere. afterChange runs after every change.
+function fillFramesGrid(grid, model, pose, afterChange) {
   grid.innerHTML = '';
   frameSlots().forEach((slot) => {
     const src = pose.frames[slot.key];
@@ -1451,8 +1465,7 @@ function renderFrames() {
       try {
         const dataUrl = await fileToDataUrl(file);
         pose.frames[slot.key] = dataUrl;
-        refreshModel();
-        queueSave();
+        afterChange();
         toast(slot.title + ' picture added.');
       } catch (err) {
         console.error(err);
@@ -1490,8 +1503,7 @@ function renderFrames() {
       remove.addEventListener('click', (e) => {
         e.stopPropagation();
         delete pose.frames[slot.key];
-        refreshModel();
-        queueSave();
+        afterChange();
       });
       card.appendChild(remove);
     }
@@ -1515,15 +1527,68 @@ function renderFrames() {
         toast(err.message || 'That file did not load.');
       }
     }
-    refreshModel();
-    queueSave();
+    afterChange();
     toast(targets.length === 1 ? '1 picture added.' : targets.length + ' pictures added.');
   };
+}
 
-  renderModelSlot();
-  const custom = !builtinById(model.id);
-  $('deleteModel').disabled = !custom || state.models.length < 2;
-  if ($('removeModel')) $('removeModel').disabled = !custom || state.models.length < 2;
+// The model one person draws. The studio edits every person, so this takes the
+// voice number.
+function modelForVoice(voice) {
+  const id = state.voices[voice] && state.voices[voice].model;
+  return state.models.find((m) => m.id === id) || state.models[0];
+}
+
+// The name the streamer gave a person, or a plain fallback.
+function personName(voice) {
+  const name = String((state.voices[voice] && state.voices[voice].name) || '').trim();
+  return name || 'voice ' + voice;
+}
+
+// The picture area inside one person's card. It edits that person's model, so
+// three people can hold three different avatars, each edited in its own card.
+function renderVoicePictures(voice) {
+  const poseList = $('voice' + voice + 'Poses');
+  if (!poseList) return;
+  const model = modelForVoice(voice);
+  const pose = activePose(model);
+
+  poseList.innerHTML = '';
+  model.poses.forEach((p, i) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'poseChip' + (p.id === pose.id ? ' active' : '');
+    // No key badge here: the number pad keys belong to the streamer's own
+    // avatar. Each person's pose keys are set in the Hotkeys card.
+    chip.innerHTML = `<span class="poseDot${p.frames.idle ? ' hasArt' : ''}"></span><span class="poseNameText">${esc(p.name || 'Pose')}</span>`;
+    chip.title = 'Show ' + (p.name || 'this pose') + ' for ' + personName(voice);
+    chip.addEventListener('click', () => {
+      model.activePose = p.id;
+      renderVoicePictures(voice);
+      renderModelList();
+      queueSave();
+    });
+    poseList.appendChild(chip);
+  });
+
+  if ($('voice' + voice + 'PoseCount')) $('voice' + voice + 'PoseCount').textContent = String(model.poses.length);
+  if ($('voice' + voice + 'DeletePose')) $('voice' + voice + 'DeletePose').disabled = model.poses.length < 2;
+  const poseName = $('voice' + voice + 'PoseName');
+  if (poseName && document.activeElement !== poseName) poseName.value = pose.name;
+  const bright = Math.round((num(model.brightness, 1) || 1) * 100);
+  if ($('voice' + voice + 'Bright')) $('voice' + voice + 'Bright').value = bright;
+  if ($('voice' + voice + 'BrightVal')) $('voice' + voice + 'BrightVal').textContent = bright + '%';
+
+  const grid = $('voice' + voice + 'Frames');
+  if (grid) {
+    // The whole picture area is drawn again, so the new picture shows in its box
+    // at once.
+    fillFramesGrid(grid, model, pose, () => {
+      renderVoicePictures(voice);
+      renderModelList();
+      queueSave();
+    });
+  }
 }
 
 // Take one pose away, but always keep one. The app asks first.
@@ -1621,7 +1686,7 @@ const pctText = (level) => Math.round(level.from * 100) + '–' + Math.round(lev
 function renderLevels() {
   renderLevelsInto('levelList', state.levels, 1);
   EXTRA_VOICES.forEach((voice) => {
-    renderLevelsInto('levelList' + voice, voiceBands(voice), voice);
+    renderLevelsInto('levelList' + voice, voiceBands(voice), voice, false);
     renderTestRow(voice);
     renderVoiceMarks(voice);
   });
@@ -1655,7 +1720,7 @@ function renderLevelWarn() {
 // One band editor for one voice. levelList holds voice 1, levelList2 to
 // levelList4 the three cables. The on/off switch is shared, so it is written to
 // state.levels from every list.
-function renderLevelsInto(listId, levels, voice) {
+function renderLevelsInto(listId, levels, voice, withMotion = true) {
   const list = $(listId);
   if (!list) return;
   list.innerHTML = '';
@@ -1681,7 +1746,7 @@ function renderLevelsInto(listId, levels, voice) {
           <input type="range" class="levelToRange" min="4" max="100" step="0.5" value="${(level.to * 100).toFixed(1)}"${on ? '' : ' disabled'}>
           <b class="rangeVal toVal">${Math.round(level.to * 100)}</b>
         </label>
-        <label class="rangeLine">
+        ${withMotion ? `<label class="rangeLine">
           <span>Bounce</span>
           <input type="range" class="levelBounceRange" min="0" max="40" step="1" value="${Math.round(num(level.bounce, 16))}"${on ? '' : ' disabled'}>
           <b class="rangeVal bounceVal">${Math.round(num(level.bounce, 16))}</b>
@@ -1690,7 +1755,7 @@ function renderLevelsInto(listId, levels, voice) {
           <span>Shake</span>
           <input type="range" class="levelShakeRange" min="0" max="16" step="1" value="${Math.round(num(level.shake, 0))}"${on ? '' : ' disabled'}>
           <b class="rangeVal shakeVal">${Math.round(num(level.shake, 0))}</b>
-        </label>
+        </label>` : ''}
       </div>`;
     const toggle = row.querySelector('.levelOn');
     const fromEl = row.querySelector('.levelFromRange');
@@ -1743,21 +1808,25 @@ function renderLevelsInto(listId, levels, voice) {
     });
     // Bounce and shake stay with the level, so they are shared by every voice,
     // like the on/off switch.
-    bounceEl.addEventListener('input', () => {
-      const v = clamp(parseInt(bounceEl.value, 10) || 0, 0, 40);
-      shared.bounce = v;
-      level.bounce = v;
-      bounceVal.textContent = String(v);
-      queueSave();
-    });
+    if (bounceEl) {
+      bounceEl.addEventListener('input', () => {
+        const v = clamp(parseInt(bounceEl.value, 10) || 0, 0, 40);
+        shared.bounce = v;
+        level.bounce = v;
+        bounceVal.textContent = String(v);
+        queueSave();
+      });
+    }
 
-    shakeEl.addEventListener('input', () => {
-      const v = clamp(parseInt(shakeEl.value, 10) || 0, 0, 16);
-      shared.shake = v;
-      level.shake = v;
-      shakeVal.textContent = String(v);
-      queueSave();
-    });
+    if (shakeEl) {
+      shakeEl.addEventListener('input', () => {
+        const v = clamp(parseInt(shakeEl.value, 10) || 0, 0, 16);
+        shared.shake = v;
+        level.shake = v;
+        shakeVal.textContent = String(v);
+        queueSave();
+      });
+    }
 
     list.appendChild(row);
   });
@@ -1846,10 +1915,12 @@ function paintVoiceWatch(voice) {
   if (!line) return;
   const on = !!(state.voices[voice] && state.voices[voice].on);
   const live = voiceLive[voice];
+  // The name the streamer gave the person, so the line reads "Listening to Alan".
+  const label = personName(voice);
   let text = '';
   let warn = false;
   if (!on) {
-    text = 'Voice ' + voice + ' is off.';
+    text = label.charAt(0).toUpperCase() + label.slice(1) + ' is off.';
   } else if (!live || !live.at) {
     text = 'Waiting for avatar ' + voice + ' to open…';
     warn = Date.now() - (live && live.first ? live.first : Date.now()) > 6000;
@@ -1858,13 +1929,13 @@ function paintVoiceWatch(voice) {
   } else if (live.status === 'muted') {
     text = 'Mic ' + voice + ' is closed.';
   } else if (Date.now() - live.at > 2500) {
-    text = 'Avatar ' + voice + ' is not answering. Switch voice ' + voice + ' off and on.';
+    text = 'Avatar ' + voice + ' is not answering. Switch ' + label + ' off and on.';
     warn = true;
   } else if (live.max < 0.02 && Date.now() - (live.first || live.at) > 15000) {
-    text = 'No sound from voice ' + voice + ' yet. Check that input in Windows.';
+    text = 'No sound from ' + label + ' yet. Check that input in Windows.';
     warn = true;
   } else {
-    text = 'Listening to voice ' + voice + '.';
+    text = 'Listening to ' + label + '.';
   }
   if (line.textContent !== text) line.textContent = text;
   line.classList.toggle('bad', warn);
@@ -2170,6 +2241,7 @@ function renderAll() {
   renderModelList();
   renderLevels();
   renderFrames();
+  EXTRA_VOICES.forEach(renderVoicePictures);
   renderBackgroundUI();
   syncControls();
   applyWindowPrefs();
@@ -2365,19 +2437,48 @@ function syncControls() {
   syncVoices();
 }
 
-// One card for each extra voice. The card is built here, so the three cables
-// look the same and a fourth one would be one line more.
+// One card for each other person. Everything about that person sits in this one
+// card, top to bottom: who they are, their picture, their mic, their levels. The
+// card is built here, so the three people look the same.
 function voiceCardHtml(voice) {
   const cable = voice - 1;
   return `
       <section class="card" id="card-voice-${voice}" data-voice="${voice}">
-        <h2>Voice ${voice} · cable ${cable}</h2>
+        <h2><span id="voice${voice}Title">Voice ${voice}</span> · cable ${cable}</h2>
+        <label class="field">
+          <span class="fieldLabel">Name</span>
+          <input class="textInput" id="voice${voice}Name" type="text" maxlength="20" placeholder="For example Alan" spellcheck="false">
+        </label>
         <label class="checkRow">
           <input type="checkbox" id="voice${voice}On">
-          <span>Use cable ${cable}: its own input, bands and avatar window</span>
+          <span>Use this person: their own cable, pictures and avatar window</span>
         </label>
-        <p class="hint">One more person speaks into cable ${cable}. Each voice has its own bands and gain, and its own avatar window. In OBS, add that window as another Window Capture source.</p>
+        <p class="hint">One more person speaks into cable ${cable}. Every setting for this person is in this card. In OBS, add their avatar window as another Window Capture source.</p>
         <div id="voice${voice}Body" class="is-hidden">
+
+          <div class="cardSub">Picture for this person</div>
+          <label class="field">
+            <span class="fieldLabel">Model for avatar ${voice}</span>
+            <select class="select" id="voice${voice}Model"></select>
+          </label>
+          <div class="fieldLabel">Poses <b id="voice${voice}PoseCount">1</b></div>
+          <div class="poseRow" id="voice${voice}Poses"></div>
+          <div class="row tight">
+            <button class="btn tiny" id="voice${voice}AddPose">New pose</button>
+            <button class="btn tiny ghost danger" id="voice${voice}DeletePose">Delete pose</button>
+          </div>
+          <label class="field">
+            <span class="fieldLabel">Pose name</span>
+            <input class="textInput" id="voice${voice}PoseName" type="text" maxlength="20" spellcheck="false">
+          </label>
+          <div class="slotGrid" id="voice${voice}Frames"></div>
+          <p class="hint">Click a box, or drop a picture on it, to give this person a picture. Drop several pictures on the empty space to fill the boxes in order.</p>
+          <label class="field">
+            <span class="fieldLabel">Brightness <b id="voice${voice}BrightVal">100%</b></span>
+            <input id="voice${voice}Bright" type="range" min="50" max="150" step="1" value="100">
+          </label>
+
+          <div class="cardSub">Their mic</div>
           <label class="field">
             <span class="fieldLabel">Input for voice ${voice}</span>
             <select class="select" id="deviceSelect${voice}" title="Input for voice ${voice}">
@@ -2388,10 +2489,17 @@ function voiceCardHtml(voice) {
             <span class="fieldLabel">Mic gain ${voice} <b id="voice${voice}GainVal">1.00x</b></span>
             <input id="voice${voice}Gain" type="range" min="0.3" max="4" step="0.05" value="1">
           </label>
-          <label class="field">
-            <span class="fieldLabel">Model for avatar ${voice}</span>
-            <select class="select" id="voice${voice}Model"></select>
+          <label class="checkRow">
+            <input type="checkbox" id="voice${voice}GateOn">
+            <span>Noise gate for this person</span>
           </label>
+          <label class="field">
+            <span class="fieldLabel">Gate level ${voice} <b id="voice${voice}GateVal">15%</b></span>
+            <input id="voice${voice}Gate" type="range" min="0" max="30" step="1" value="15">
+          </label>
+          <p class="hint">Below this level the mouth of voice ${voice} stays closed, so a fan or a keyboard does not move it. This gate works for this person only.</p>
+
+          <div class="cardSub">Their levels</div>
           <div class="levelRow single">
             <span class="levelName" id="voice${voice}MeterName">Rest</span>
             <div class="meter"><div class="fill" id="voice${voice}Fill"></div><div id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div>
@@ -2399,21 +2507,13 @@ function voiceCardHtml(voice) {
           </div>
           <p class="hint" id="voice${voice}Watch">Voice ${voice} is off.</p>
           <div class="levelList" id="levelList${voice}"></div>
+          <p class="hint">From and To belong to this person. Bounce and Shake belong to the level, so every person uses them; set them in the Mic levels card.</p>
           <div class="row" id="testRow${voice}"></div>
-          <label class="checkRow">
-            <input type="checkbox" id="voice${voice}GateOn">
-            <span>Noise gate for voice ${voice}</span>
-          </label>
-          <label class="field">
-            <span class="fieldLabel">Gate level ${voice} <b id="voice${voice}GateVal">15%</b></span>
-            <input id="voice${voice}Gate" type="range" min="0" max="30" step="1" value="15">
-          </label>
-          <p class="hint">Below this level the mouth of voice ${voice} stays closed, so a fan or a keyboard does not move it. This gate works for this voice only.</p>
           <p class="hint" id="voice${voice}State">Mic ${voice} is open.</p>
           <div class="row">
             <button class="btn tiny" id="calibrate${voice}">Calibrate voice ${voice}</button>
           </div>
-          <p class="hint">Click Calibrate voice ${voice}, let that person speak normally, then shout. The on/off switches are shared with voice 1, so every avatar uses the same pictures.</p>
+          <p class="hint">Click Calibrate voice ${voice}, let that person speak normally, then shout. The app sets a band for each level.</p>
         </div>
       </section>`;
 }
@@ -2423,12 +2523,17 @@ function renderVoiceCards() {
   if (!host) return;
   host.innerHTML = EXTRA_VOICES.map(voiceCardHtml).join('');
   EXTRA_VOICES.forEach(wireVoiceCard);
+  EXTRA_VOICES.forEach(renderVoicePictures);
 }
 
 // One extra voice card: switch, gain, model pick and its own band rows.
 function syncVoices() {
   EXTRA_VOICES.forEach((voice) => {
     const v = state.voices[voice] || { on: false, gain: 1, model: '', device: '' };
+    const nameEl = $('voice' + voice + 'Name');
+    if (nameEl && document.activeElement !== nameEl) nameEl.value = v.name || '';
+    const title = $('voice' + voice + 'Title');
+    if (title) title.textContent = (v.name || '').trim() || 'Voice ' + voice;
     if ($('voice' + voice + 'On')) $('voice' + voice + 'On').checked = !!v.on;
     if ($('voice' + voice + 'Body')) $('voice' + voice + 'Body').classList.toggle('is-hidden', !v.on);
     if ($('voice' + voice + 'Gain')) $('voice' + voice + 'Gain').value = v.gain;
@@ -2472,9 +2577,14 @@ function wireVoiceCard(voice) {
       const line = $('voice' + voice + 'State');
       if (line) line.textContent = 'Mic ' + voice + ' is open.';
     }
+    // Turning a person on opens that card, so every setting for them is in view.
+    if (e.target.checked) {
+      const card = $('card-voice-' + voice);
+      if (card) setCardOpen(card, true);
+    }
     toast(e.target.checked
-      ? 'Voice ' + voice + ' is on. Its avatar window opens in a moment.'
-      : 'Voice ' + voice + ' is off. Its avatar window closes.');
+      ? personName(voice) + ' is on. Their avatar window opens in a moment.'
+      : personName(voice) + ' is off. Their avatar window closes.');
   });
 
   $('deviceSelect' + voice).addEventListener('change', (e) => {
@@ -2486,10 +2596,77 @@ function wireVoiceCard(voice) {
 
   $('voice' + voice + 'Model').addEventListener('change', (e) => {
     state.voices[voice] = { ...(state.voices[voice] || {}), model: e.target.value };
+    renderVoicePictures(voice);
     queueSave();
     const model = state.models.find((m) => m.id === e.target.value);
     toast('Avatar ' + voice + ': ' + (model ? model.name : 'no model') + '.');
   });
+
+  // The name of the person, so the card reads "Alan" and not "Voice 2".
+  const nameEl = $('voice' + voice + 'Name');
+  if (nameEl) {
+    nameEl.addEventListener('input', (e) => {
+      state.voices[voice] = { ...(state.voices[voice] || {}), name: e.target.value.slice(0, 20) };
+      const title = $('voice' + voice + 'Title');
+      if (title) title.textContent = e.target.value.trim() || 'Voice ' + voice;
+      queueSave();
+    });
+  }
+
+  // The picture of this person: brightness, the poses and their pictures.
+  if ($('voice' + voice + 'Bright')) {
+    bindSlider('voice' + voice + 'Bright', () => (num(modelForVoice(voice).brightness, 1) || 1) * 100, (v) => {
+      modelForVoice(voice).brightness = v / 100;
+    }, (v) => Math.round(v) + '%');
+  }
+
+  const poseNameEl = $('voice' + voice + 'PoseName');
+  if (poseNameEl) {
+    poseNameEl.addEventListener('input', (e) => {
+      activePose(modelForVoice(voice)).name = e.target.value;
+      renderVoicePictures(voice);
+      queueSave();
+    });
+    poseNameEl.addEventListener('blur', () => {
+      const pose = activePose(modelForVoice(voice));
+      pose.name = pose.name.trim() || 'Pose';
+      renderVoicePictures(voice);
+      queueSave();
+    });
+  }
+
+  if ($('voice' + voice + 'AddPose')) {
+    $('voice' + voice + 'AddPose').addEventListener('click', () => {
+      const model = modelForVoice(voice);
+      if (model.poses.length >= 12) {
+        toast('12 poses is the limit for one model.');
+        return;
+      }
+      let n = model.poses.length + 1;
+      while (model.poses.some((p) => p.name === 'Pose ' + n)) n++;
+      const pose = { id: makeId(), name: 'Pose ' + n, frames: {} };
+      model.poses.push(pose);
+      model.activePose = pose.id;
+      renderVoicePictures(voice);
+      renderModelList();
+      queueSave();
+      toast('New pose for ' + personName(voice) + '. Add a Rest picture to show it.');
+    });
+  }
+
+  if ($('voice' + voice + 'DeletePose')) {
+    $('voice' + voice + 'DeletePose').addEventListener('click', () => {
+      const model = modelForVoice(voice);
+      if (model.poses.length < 2) return;
+      const pose = activePose(model);
+      if (!confirm('Delete pose ' + pose.name + ' of ' + model.name + '? Its pictures will be removed.')) return;
+      model.poses = model.poses.filter((p) => p.id !== pose.id);
+      model.activePose = model.poses[0].id;
+      renderVoicePictures(voice);
+      renderModelList();
+      queueSave();
+    });
+  }
 
   bindSlider('voice' + voice + 'Gate', () => Math.round(num(voiceGate(voice).level, 0.15) * 100), (v) => {
     state.voices[voice] = { ...(state.voices[voice] || {}), gate: { ...voiceGate(voice), level: v / 100 } };
