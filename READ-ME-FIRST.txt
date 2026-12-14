@@ -8,7 +8,7 @@ Do not change it. You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded, for example
-   PNGTuberAnimator-Setup-1.13.5.exe. If you got a folder, open the
+   PNGTuberAnimator-Setup-1.13.6.exe. If you got a folder, open the
    folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -32,7 +32,7 @@ Mint and Nova are the app's own drawings and carry no mark.
 1. START THE APP
 ----------------
 If you have the Setup file, for example
-PNGTuberAnimator-Setup-1.13.5.exe:
+PNGTuberAnimator-Setup-1.13.6.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -86,8 +86,9 @@ WHAT EACH CARD HOLDS
 The cards sit in this order. Fold a card with the arrow in its title.
 
 Mic levels    Your own voice. One switch for each of the five levels,
-              a From and To slider for each, Mic gain, the noise gate,
-              Calibrate levels, and the mic key switch. Part 4.
+              a From and To slider for each, Bounce and Shake for each,
+              Mic gain, the noise gate, Calibrate levels, and the mic key
+              switch. Part 4.
 Models        The list of characters, Add model and Remove model, and
               one card for each model. Click a model to show it on
               your own avatar. A number is its key slot, R is a
@@ -95,8 +96,7 @@ Models        The list of characters, Add model and Remove model, and
 Pictures for  The pictures of the model you picked. Model name,
               Brightness, Key slot, the poses, and one box for each
               level picture plus its blink picture. Part 3.
-Animation     Bounce, Top level shake, Blink speed, Mic response and
-              Darken when quiet. Part 5.
+Animation     Blink speed, Mic response and Darken when quiet. Part 5.
 Background    Transparent, a plain colour, or your own picture behind
               the character. Part 8.
 Spout2 output The switch that sends the avatars to OBS, frames a
@@ -287,10 +287,15 @@ while it is quiet. The change fades with the voice, so it does not
 jump. Both are saved with your setup, and every avatar window uses
 them.
 
-The Animation card also holds bounce, shake, blink speed and mic
-response. Bounce lifts the avatar on a loud word. Shake moves it on the
-top level. Blink speed sets how often the eyes close. Mic response
-makes the mouth follow the voice more slowly or more quickly.
+Bounce and Shake belong to each level, in the Mic levels card. Bounce
+lifts the picture while that level is on. Shake moves and tilts it.
+So Shout can shake more than Talk, and Whisper can have no shake at
+all. A level that is off keeps its numbers for the next time you turn
+it on.
+
+The Animation card also holds blink speed and mic response. Blink
+speed sets how often the eyes close. Mic response makes the mouth
+follow the voice more slowly or more quickly.
 
 
 6. VOICES 2, 3 AND 4

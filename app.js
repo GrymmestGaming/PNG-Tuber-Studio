@@ -22,12 +22,15 @@ const voiceNo = (() => {
 // Loud (the shout). Whisper, Yell and Scream start off, because most models have
 // no pictures for them. Turn them on in the Mic levels card when they are
 // needed.
+// Bounce and shake belong to each level, not to the whole app, so a shout can
+// shake more than a word. Bounce lifts the picture, in pixels. Shake moves and
+// tilts it, in pixels.
 const LEVELS = [
-  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: false },
-  { id: 'talk', name: 'Talk', from: 0.2, to: 0.7, enabled: true },
-  { id: 'loud', name: 'Loud', from: 0.7, to: 1, enabled: true },
-  { id: 'yell', name: 'Yell', from: 0.86, to: 0.94, enabled: false },
-  { id: 'scream', name: 'Scream', from: 0.94, to: 1, enabled: false },
+  { id: 'whisper', name: 'Whisper', from: 0.05, to: 0.2, enabled: false, bounce: 16, shake: 0 },
+  { id: 'talk', name: 'Talk', from: 0.2, to: 0.7, enabled: true, bounce: 16, shake: 0 },
+  { id: 'loud', name: 'Loud', from: 0.7, to: 1, enabled: true, bounce: 16, shake: 5 },
+  { id: 'yell', name: 'Yell', from: 0.86, to: 0.94, enabled: false, bounce: 16, shake: 5 },
+  { id: 'scream', name: 'Scream', from: 0.94, to: 1, enabled: false, bounce: 16, shake: 5 },
 ];
 
 // One key per action, saved with the setup. A pose and a model each get a direct
@@ -441,8 +444,22 @@ function buildLevels(saved) {
       }
       if (to <= from + 0.02) to = Math.min(1, from + 0.2);
     }
-    return { ...level, enabled, from, to: clamp(to, 0.04, 1) };
+    const bounce = clamp(num(old.bounce, level.bounce), 0, 40);
+    const shake = clamp(num(old.shake, level.shake), 0, 16);
+    return { ...level, enabled, from, to: clamp(to, 0.04, 1), bounce, shake };
   });
+  // A setup from an older version has one bounce and one shake for every level.
+  // That bounce goes to every level, and the top level keeps the shake, so the
+  // avatar moves the same way after the update.
+  const savedHasMotion = Array.isArray(saved.levels)
+    && saved.levels.some((level) => level && typeof level.bounce === 'number');
+  if (!savedHasMotion) {
+    const bounce = clamp(num(saved.anim && saved.anim.bounce, 16), 0, 40);
+    const shake = clamp(num(saved.anim && saved.anim.shake, 5), 0, 16);
+    levels.forEach((level) => { level.bounce = bounce; level.shake = 0; });
+    const on = levels.filter((level) => level.enabled !== false);
+    if (on.length) on[on.length - 1].shake = shake;
+  }
   return clampLevels(levels);
 }
 
@@ -1231,9 +1248,13 @@ function drawFrame(now) {
 
   // body motion
   const lvl = level ? clamp(levelEnv, 0, 1) : 0;
-  const bounce = state.anim.bounce * lvl;
+  // The level that is on brings its own bounce and shake, so Shout can shake
+  // more than Talk, or not shake at all.
+  const levelBounce = level ? clamp(num(level.bounce, state.anim.bounce), 0, 40) : 0;
+  const levelShake = level ? clamp(num(level.shake, 0), 0, 16) : 0;
+  const bounce = levelBounce * lvl;
   const breath = Math.sin(now / 900) * 1.6;
-  const shakeX = level && top && level.id === top.id ? (Math.random() - 0.5) * state.anim.shake : 0;
+  const shakeX = levelShake ? (Math.random() - 0.5) * levelShake : 0;
   const sx = 1 + lvl * 0.03;
   const sy = 1 - lvl * 0.022;
   $('character').style.transform =
@@ -1653,18 +1674,33 @@ function renderLevelsInto(listId, levels, voice) {
         <label class="rangeLine">
           <span>From</span>
           <input type="range" class="levelFromRange" min="2" max="98" step="0.5" value="${(level.from * 100).toFixed(1)}"${on ? '' : ' disabled'}>
-          <b class="rangeVal">${Math.round(level.from * 100)}</b>
+          <b class="rangeVal fromVal">${Math.round(level.from * 100)}</b>
         </label>
         <label class="rangeLine">
           <span>To</span>
           <input type="range" class="levelToRange" min="4" max="100" step="0.5" value="${(level.to * 100).toFixed(1)}"${on ? '' : ' disabled'}>
-          <b class="rangeVal">${Math.round(level.to * 100)}</b>
+          <b class="rangeVal toVal">${Math.round(level.to * 100)}</b>
+        </label>
+        <label class="rangeLine">
+          <span>Bounce</span>
+          <input type="range" class="levelBounceRange" min="0" max="40" step="1" value="${Math.round(num(level.bounce, 16))}"${on ? '' : ' disabled'}>
+          <b class="rangeVal bounceVal">${Math.round(num(level.bounce, 16))}</b>
+        </label>
+        <label class="rangeLine">
+          <span>Shake</span>
+          <input type="range" class="levelShakeRange" min="0" max="16" step="1" value="${Math.round(num(level.shake, 0))}"${on ? '' : ' disabled'}>
+          <b class="rangeVal shakeVal">${Math.round(num(level.shake, 0))}</b>
         </label>
       </div>`;
     const toggle = row.querySelector('.levelOn');
     const fromEl = row.querySelector('.levelFromRange');
     const toEl = row.querySelector('.levelToRange');
-    const vals = row.querySelectorAll('.rangeVal');
+    const bounceEl = row.querySelector('.levelBounceRange');
+    const shakeEl = row.querySelector('.levelShakeRange');
+    const fromVal = row.querySelector('.fromVal');
+    const toVal = row.querySelector('.toVal');
+    const bounceVal = row.querySelector('.bounceVal');
+    const shakeVal = row.querySelector('.shakeVal');
     const pct = row.querySelector('.levelPct');
 
     toggle.addEventListener('change', () => {
@@ -1684,8 +1720,8 @@ function renderLevelsInto(listId, levels, voice) {
       commitBands(levels, voice);
       fromEl.value = (level.from * 100).toFixed(1);
       toEl.value = (level.to * 100).toFixed(1);
-      vals[0].textContent = Math.round(level.from * 100);
-      vals[1].textContent = Math.round(level.to * 100);
+      fromVal.textContent = Math.round(level.from * 100);
+      toVal.textContent = Math.round(level.to * 100);
       pct.textContent = pctText(level);
       currentLevel = null;
       updateMarks();
@@ -1698,13 +1734,31 @@ function renderLevelsInto(listId, levels, voice) {
       commitBands(levels, voice);
       fromEl.value = (level.from * 100).toFixed(1);
       toEl.value = (level.to * 100).toFixed(1);
-      vals[0].textContent = Math.round(level.from * 100);
-      vals[1].textContent = Math.round(level.to * 100);
+      fromVal.textContent = Math.round(level.from * 100);
+      toVal.textContent = Math.round(level.to * 100);
       pct.textContent = pctText(level);
       currentLevel = null;
       updateMarks();
       queueSave();
     });
+    // Bounce and shake stay with the level, so they are shared by every voice,
+    // like the on/off switch.
+    bounceEl.addEventListener('input', () => {
+      const v = clamp(parseInt(bounceEl.value, 10) || 0, 0, 40);
+      shared.bounce = v;
+      level.bounce = v;
+      bounceVal.textContent = String(v);
+      queueSave();
+    });
+
+    shakeEl.addEventListener('input', () => {
+      const v = clamp(parseInt(shakeEl.value, 10) || 0, 0, 16);
+      shared.shake = v;
+      level.shake = v;
+      shakeVal.textContent = String(v);
+      queueSave();
+    });
+
     list.appendChild(row);
   });
 }
@@ -2303,8 +2357,6 @@ function syncControls() {
     const input = $('spoutName' + voice);
     if (input) input.value = (spout.names && spout.names[voice]) || '';
   });
-  $('bounce').value = state.anim.bounce;
-  $('shake').value = state.anim.shake;
   $('blink').value = state.anim.blink;
   $('smoothing').value = state.anim.smoothing;
   $('dim').value = Math.round(num(state.anim.dim, 0) * 100);
@@ -2457,8 +2509,6 @@ function wireVoiceCard(voice) {
 
 function refreshLabels() {
   $('micGainVal').textContent = state.mic.gain.toFixed(2) + 'x';
-  $('bounceVal').textContent = String(state.anim.bounce);
-  $('shakeVal').textContent = String(state.anim.shake);
   $('blinkVal').textContent = state.anim.blink.toFixed(1) + 'x';
   $('smoothingVal').textContent = state.anim.smoothing.toFixed(1) + 'x';
 }
@@ -2590,8 +2640,6 @@ function wireControls() {
     state.mic.gate = { ...(state.mic.gate || { on: false }), level: v / 100 };
     renderGateMark();
   }, (v) => Math.round(v) + '%');
-  bindSlider('bounce', () => state.anim.bounce, (v) => { state.anim.bounce = v; }, (v) => String(v));
-  bindSlider('shake', () => state.anim.shake, (v) => { state.anim.shake = v; }, (v) => String(v));
   bindSlider('blink', () => state.anim.blink, (v) => { state.anim.blink = v; }, (v) => v.toFixed(1) + 'x');
   bindSlider('smoothing', () => state.anim.smoothing, (v) => { state.anim.smoothing = v; }, (v) => v.toFixed(1) + 'x');
   bindSlider('dim', () => num(state.anim.dim, 0) * 100, (v) => { state.anim.dim = v / 100; }, (v) => Math.round(v) + '%');
