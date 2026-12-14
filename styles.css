@@ -863,18 +863,3 @@ body.overlay .character {
 
 /* A folded card shows no buttons in its head: nothing changes by accident. */
 .card.collapsed > .cardHead .btn { display: none !important; }
-
-/* The sample model wears a red stamp, so nobody streams it by mistake. */
-.sampleStamp {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 62%;
-  max-width: 420px;
-  height: auto;
-  z-index: 4;
-  pointer-events: none;
-  opacity: .92;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
-  user-select: none;
-}

@@ -356,6 +356,12 @@ function ensureShownModel(sample) {
 let state = defaultState();
 async function hydrateState() {
   state = await loadState();
+  // An old copy of the sample pictures gets the stamped ones. One fetch, once.
+  try {
+    if (await upgradeSamplePictures() && !overlayMode) queueSave();
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 let saveTimer = null;
@@ -1283,7 +1289,6 @@ function renderArt(force) {
   if (!force && model.id === shownModelId) return;
   shownModelId = model.id;
 
-  syncSampleStamp();
   const art = $('art');
   if (isPictureModel(model)) {
     art.innerHTML = '<img id="frameImg" class="frame" alt="">';
@@ -1516,23 +1521,54 @@ function removePose(poseId) {
   toast('Pose removed.');
 }
 
-// A starter model (Mochi, Mint, Nova) draws the app's own sample art until you
-// put a picture into one of its poses.
-function starterShowsSampleArt(model) {
-  if (!model || !builtinById(model.id)) return false;
-  return !(model.poses || []).some((pose) => pose.frames
-    && Object.keys(pose.frames).some((key) => !!pose.frames[key]));
-}
+// Dire Sheep is someone else's art, so the SAMPLE ONLY mark is painted into the
+// sample pictures themselves, in demo-setup.json. It is part of the picture and
+// no layer can land on a user's own character.
+//
+// A setup saved by an older build can still hold the old pictures, which had no
+// stamp. These prints find them, and the stamped picture from the demo setup
+// takes their place. The print is the length plus the first 40 letters, which is
+// short to keep and enough to tell one picture from another.
+const OLD_SAMPLE_PRINTS = {
+  '215171:data:image/webp;base64,UklGRkh2AgBXRUJQV': 'idle',
+  '246095:data:image/webp;base64,UklGRuLQAgBXRUJQV': 'blink',
+  '2899191:data:image/webp;base64,UklGRp4tIQBXRUJQV': 'talk',
+  '270391:data:image/webp;base64,UklGRhAYAwBXRUJQV': 'talkBlink',
+  '4875467:data:image/webp;base64,UklGRn7LNwBXRUJQV': 'loud',
+};
 
-// The red SAMPLE ONLY stamp sits on the app's own drawings, so nobody streams
-// them by mistake. It goes as soon as one picture of your own is in that model.
-// The pictures decide this, not a flag in the setup: a setup from an older app
-// could say "sample" on a model that already holds the user's own art, and that
-// put a stamp over someone else's character.
-function syncSampleStamp() {
-  const stamp = $('sampleStamp');
-  if (!stamp) return;
-  stamp.classList.toggle('is-hidden', !starterShowsSampleArt(activeModel()));
+const samplePrint = (dataUrl) => (typeof dataUrl === 'string'
+  ? dataUrl.length + ':' + dataUrl.slice(0, 40)
+  : '');
+
+async function upgradeSamplePictures() {
+  const hits = [];
+  (state.models || []).forEach((model) => (model.poses || []).forEach((pose) => {
+    Object.keys(pose.frames || {}).forEach((key) => {
+      const which = OLD_SAMPLE_PRINTS[samplePrint(pose.frames[key])];
+      if (which) hits.push({ pose, key, which });
+    });
+  }));
+  if (!hits.length) return false;
+  try {
+    const res = await fetch('demo-setup.json', { cache: 'no-store' });
+    if (!res.ok) return false;
+    const demo = await res.json();
+    const root = demo && demo.state ? demo.state : demo;
+    const sample = (root.models || []).find((model) => model.id === 'm1');
+    const frames = (sample && sample.poses && sample.poses[0] && sample.poses[0].frames) || {};
+    let changed = false;
+    hits.forEach((hit) => {
+      if (frames[hit.which]) {
+        hit.pose.frames[hit.key] = frames[hit.which];
+        changed = true;
+      }
+    });
+    return changed;
+  } catch (err) {
+    console.error(err);
+    return false;
+  }
 }
 
 // Both the Models card and the Pictures card use this one path.
