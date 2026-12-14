@@ -8,7 +8,7 @@ Do not change it. You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded, for example
-   PNGTuberAnimator-Setup-1.13.8.exe. If you got a folder, open the
+   PNGTuberAnimator-Setup-1.13.9.exe. If you got a folder, open the
    folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -32,7 +32,7 @@ Mint and Nova are the app's own drawings and carry no mark.
 1. START THE APP
 ----------------
 If you have the Setup file, for example
-PNGTuberAnimator-Setup-1.13.8.exe:
+PNGTuberAnimator-Setup-1.13.9.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -470,9 +470,10 @@ too.
   still captures it, and Spout2 still sends it. "Show avatar window"
   brings it back.
 - The same card has a Window size slider. Move it left to make the
-  avatar window smaller. The window starts at 520 px. A small number
-  keeps the avatar out of the way on a busy screen. The size is the same
-  for every voice and is kept for the next start.
+  avatar window smaller. A new copy of the app starts at 260 px, so the
+  avatar stays out of the way. A copy from before 1.13.9 keeps the size
+  it already had. The size is the same for every voice and is kept for
+  the next start.
 - You can also drag the edge of the avatar window. The slider moves to
   the new width. OBS and Spout2 take the picture at any size.
 

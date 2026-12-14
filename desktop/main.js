@@ -11,6 +11,9 @@ const ROOT = path.join(__dirname, '..');
 // A fixed port keeps the local address the same on every start, so the saved
 // setup is found again. A random port would move it to a new address each time.
 const PORT = 45913;
+// The size of an avatar window when no size is saved yet. This is half of the old
+// 520, because four avatars at 520 covered a large part of the screen.
+const DEFAULT_AVATAR_SIZE = 260;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -122,7 +125,9 @@ function createStudio() {
   studioWin.loadURL(origin + '/index.html');
   // The slider starts at the size the shell uses, not at the HTML default.
   studioWin.webContents.on('did-finish-load', () => {
-    sendToStudio('avatar-size', avatarSize.w > 0 ? avatarSize : { w: 520, h: 520 });
+    sendToStudio('avatar-size', avatarSize.w > 0
+      ? avatarSize
+      : { w: DEFAULT_AVATAR_SIZE, h: DEFAULT_AVATAR_SIZE });
   });
   studioWin.on('closed', () => { studioWin = null; });
   // Closing the window hides it. The avatar keeps running and the tray icon stays.
@@ -218,10 +223,12 @@ function createAvatarWindow(n) {
   }
   const area = screen.getPrimaryDisplay().workAreaSize;
   // A size picked in the studio wins, then the size this window had last time,
-  // then the old fixed 520 px.
+  // then the small default size.
   const saved = readBounds(n);
   const size = avatarSize.w > 0 ? avatarSize
-    : (saved ? { w: clampSize(saved.width), h: clampSize(saved.height) } : { w: 520, h: 520 });
+    : (saved
+      ? { w: clampSize(saved.width), h: clampSize(saved.height) }
+      : { w: DEFAULT_AVATAR_SIZE, h: DEFAULT_AVATAR_SIZE });
   const win = new BrowserWindow({
     width: size.w,
     height: size.h,

@@ -3103,7 +3103,7 @@ function wireControls() {
   }
   if (window.desktop && typeof window.desktop.onAvatarSize === 'function') {
     window.desktop.onAvatarSize((size) => {
-      const w = Math.round(Number(size && size.w)) || 520;
+      const w = Math.round(Number(size && size.w)) || 260;
       if (!$('avatarSize')) return;
       $('avatarSize').value = Math.min(1000, Math.max(120, w));
       $('avatarSizeVal').textContent = w;
