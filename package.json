@@ -1,6 +1,6 @@
 {
   "name": "pngtuber-studio",
-  "version": "1.16.1",
+  "version": "1.16.2",
   "private": true,
   "description": "PNGTuber avatar that reacts to your microphone.",
   "author": "Grymmest Gaming",
@@ -28,6 +28,7 @@
       "desktop/**/*",
       "native/**/*",
       "myeh.*",
+      "starter/**/*",
       "icon.png",
       "maker-logo.png",
       "demo-setup.json",

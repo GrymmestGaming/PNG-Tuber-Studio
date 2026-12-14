@@ -25,10 +25,11 @@ DISCLAIMER: Dire Sheep is a demo model in the first start. The art belongs
 to its owner, so do not use it on a stream or in a video you publish. The
 red SAMPLE ONLY mark is painted into those pictures, so it stays on them.
 Put your own pictures in the boxes and the mark is gone with the sample.
-No mark sits on your own art: nothing is drawn over your pictures. Mochi,
-Mint and Nova are the app's own drawings and carry no mark. Mochi comes
-twice: once in the sample, and once as a plain character named Mochi in
-the Models card. All four can be used.
+No mark sits on your own art: nothing is drawn over your pictures. The
+characters that come with the app carry no mark: Mochi, Mint, Nova and
+Lizard. Mochi comes twice: once in the sample, and once as a plain
+character named Mochi in the Models card. All of them can be used.
+Lizard is made of pictures, so you can change its pictures or remove it.
 
 
 1. START THE APP
@@ -63,8 +64,10 @@ Then:
 
 The app starts with the sample model Dire Sheep. It is for a demo only.
 Do not use it on a stream. Replace it with your own pictures. Mochi,
-Mint and Nova are the app's own drawings, and you may use them. The
-Models card lists four characters: Dire Sheep, Mint, Nova and Mochi.
+Mint, Nova and Lizard belong to the app, and you may use them. The
+Models card lists five characters: Dire Sheep, Mint, Nova, Mochi and
+Lizard. Lizard has a rest face, a talking face and a blink. It has no
+other faces, so it keeps the talking face for a loud voice.
 
 
 2. HOW THE PANEL WORKS
@@ -267,8 +270,8 @@ list to give a model a slot. Choose a slot that another model holds and
 the two swap places. Choose Reserve to take a model out of its slot.
 
 To remove a model you added, press "Remove model" in the Models card.
-The app asks first. The four characters that come with the app stay:
-Dire Sheep, Mint, Nova and Mochi.
+The app asks first. Four characters stay for good: Dire Sheep, Mint,
+Nova and Mochi. Lizard counts as your model, so you can remove it.
 
 
 4. THE MICROPHONE

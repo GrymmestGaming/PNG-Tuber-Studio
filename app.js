@@ -299,6 +299,34 @@ function normaliseState(saved) {
     }
     merged.mochiSeen = true;
   }
+  // The Lizard pictures came with the app in 1.16.2. A setup saved before that
+  // gets the model once. A Lizard the user removes stays removed, because the
+  // flag travels inside the saved setup.
+  if (merged.lizardSeen !== true) {
+    if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm6')) {
+      const used = new Set(merged.models.map((model) => modelSlotOf(model)));
+      let slot = 0;
+      for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
+      merged.models.push({
+        id: 'm6',
+        name: 'Lizard',
+        slot: slot || null,
+        brightness: 1,
+        activePose: 'pose-default',
+        poses: [{
+          id: 'pose-default',
+          name: 'Default',
+          frames: {
+            idle: 'starter/lizard-idle.webp',
+            talk: 'starter/lizard-talk.webp',
+            blink: 'starter/lizard-blink.webp',
+            loud: 'starter/lizard-talk.webp',
+          },
+        }],
+      });
+    }
+    merged.lizardSeen = true;
+  }
   assignSlots(merged.models);
   // A saved person whose avatar was deleted keeps a place, on the first avatar.
   merged.people.forEach((person) => {
@@ -1238,6 +1266,8 @@ async function calibrateVoice(voice) {
 }
 
 /* ---------- easter egg ---------- */
+
+// CaliJJ is a sneaky egg hunter. No BEES for you!!
 
 // The maker logo plays MYEH once a calendar day. The day is a local date, so it
 // comes back at midnight, not 24 hours after the last click.

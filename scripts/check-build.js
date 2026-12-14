@@ -13,6 +13,7 @@ const NEEDED = [
   'index.html', 'app.js', 'models.js', 'styles.css',
   'desktop/main.js', 'desktop/preload.js',
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
+  'starter/lizard-idle.webp', 'starter/lizard-talk.webp', 'starter/lizard-blink.webp',
 ];
 
 // Files that must never travel with the app.
