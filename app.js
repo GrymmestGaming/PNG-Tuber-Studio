@@ -218,6 +218,9 @@ function normaliseState(saved) {
     background: { ...base.background, ...(saved.background || {}) },
     models: Array.isArray(saved.models) && saved.models.length ? saved.models : base.models,
   };
+  // A hand-edited or broken file must not hold a blink length that the slider
+  // cannot show. Each person's numbers are clamped where they are read.
+  merged.anim.blinkHold = clamp(num(merged.anim.blinkHold, 125), 60, 400);
   merged.models = merged.models.filter((model) => model && typeof model === 'object');
   if (merged.models.length === 0) merged.models = base.models;
   merged.models.forEach(normaliseModel);
@@ -1438,7 +1441,7 @@ function applyPixelArt(model) {
 function sendAvatarName() {
   if (!overlayMode || !window.desktop || typeof window.desktop.setAvatarName !== 'function') return;
   const model = activeModel();
-  window.desktop.setAvatarName(model ? model.name : '');
+  window.desktop.setAvatarName(voiceNo, model ? model.name : '');
 }
 
 function renderArt(force) {
@@ -1456,7 +1459,6 @@ function renderArt(force) {
       : '<div class="emptyArt">This pose has no pictures yet.<br>Add a Rest picture below.</div>';
   }
   applyPixelArt(model);
-  sendAvatarName();
   setMouth(mouthState, eyesClosed, true);
 }
 
@@ -1569,8 +1571,6 @@ function renderFrames() {
   if ($('modelBright')) $('modelBright').value = bright;
   if ($('modelBrightVal')) $('modelBrightVal').textContent = bright + '%';
   if ($('modelPixel')) $('modelPixel').checked = !!model.pixel;
-  applyPixelArt(model);
-  sendAvatarName();
   renderPoses(model);
 
   fillFramesGrid($('framesGrid'), model, pose, () => { refreshModel(); queueSave(); });
@@ -2405,6 +2405,10 @@ function showHotkeyStatus(list) {
 function renderAll() {
   applyBackground();
   renderArt(true);
+  // The stage picture is new, so its pixel setting and the window title are set
+  // once here, not in every render step.
+  applyPixelArt(activeModel());
+  sendAvatarName();
   renderModelList();
   renderLevels();
   renderFrames();

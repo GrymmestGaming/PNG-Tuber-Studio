@@ -40,8 +40,8 @@ contextBridge.exposeInMainWorld('desktop', {
   setAvatarOnTop: (on) => ipcRenderer.send('avatar-on-top', !!on),
   // One size for every avatar window. The shell answers with the size it used.
   setAvatarSize: (px) => ipcRenderer.send('avatar-size', Number(px)),
-  // The name of the model goes into the window title.
-  setAvatarName: (name) => ipcRenderer.send('avatar-name', String(name)),
+  // The name of the model goes into the window title of that voice.
+  setAvatarName: (voice, name) => ipcRenderer.send('avatar-name', Number(voice), String(name)),
   onAvatarSize: (callback) => ipcRenderer.on('avatar-size', (_event, size) => callback(size)),
   showAvatar: () => ipcRenderer.send('avatar-show'),
 });

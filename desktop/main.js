@@ -335,15 +335,6 @@ ipcMain.on('avatar-on-top', (_event, on) => {
 });
 
 // Bring the avatars back when they are hidden behind another window.
-// The avatar page sends the name of its model, so the window title says which
-// avatar it holds and OBS shows a clear line for each one.
-ipcMain.on('avatar-name', (event, name) => {
-  avatarWins.forEach((win, n) => {
-    if (win.isDestroyed()) return;
-    if (win.webContents === event.sender) win.setTitle(avatarTitle(n, name));
-  });
-});
-
 ipcMain.on('avatar-show', () => {
   const first = avatarWindow(1);
   if (first) {
@@ -358,6 +349,14 @@ ipcMain.on('avatar-show', () => {
     const win = avatarWindow(n);
     if (win) win.show();
   });
+});
+
+// The avatar page sends its voice and the name of its model, so the window title
+// says which avatar it holds and OBS shows a clear line for each one.
+ipcMain.on('avatar-name', (_event, voice, name) => {
+  const n = Number(voice) || 1;
+  const win = avatarWindow(n);
+  if (win) win.setTitle(avatarTitle(n, name));
 });
 
 // The studio switch opens and closes one extra avatar window.

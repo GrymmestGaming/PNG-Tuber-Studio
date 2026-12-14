@@ -8,9 +8,8 @@ You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded. Its name ends in a number,
-   which is the version, for example PNGTuberAnimator-Setup-1.15.0.exe.
-   If you got a folder, open the folder and double-click
-   PNGTuberAnimator.exe.
+   and that number is the version. If you got a folder, open the folder
+   and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
 3. Click Enable microphone and speak. The mouth moves with your voice.
@@ -34,8 +33,7 @@ the Models card. All four can be used.
 
 1. START THE APP
 ----------------
-If you have the Setup file, with a number at the end of its name, for
-example PNGTuberAnimator-Setup-1.15.0.exe:
+If you have the Setup file, with a number at the end of its name:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -99,8 +97,8 @@ Models        The list of characters, Add model and Remove model, and
               your own avatar. A number is its key slot, R is a
               reserve. Part 3.
 Pictures for  The pictures of the model you picked. Model name,
-              Brightness, Key slot, the poses, and one box for each
-              level picture plus its blink picture. Part 3.
+              Brightness, Pixel art, Key slot, the poses, and one box
+              for each level picture plus its blink picture. Part 3.
 Animation     Blink speed, Eyes shut, Mic response and Dark at rest.
               Part 5.
 Background    Transparent, a plain colour, or your own picture behind
@@ -113,8 +111,8 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               its poses and pictures, brightness, the input for their
               cable, gain, the gate, their five levels with From, To,
               Bounce, Shake and Dark, their blink speed, eyes shut, mic
-              response
-              and dark at rest, a meter and test buttons. Part 6.
+              response and dark at rest, a meter and test buttons.
+              Part 6.
 Avatar window Keep the avatar above other windows, Window size, and
               Show avatar window. Part 10.
 Setup file    Export setup and Import setup, to move a setup to
@@ -495,6 +493,8 @@ too.
 - The app remembers where you put it and how big you made it.
 - The title of the window names the model in it, for example "PNGTuber
   avatar - Mochi". Four avatar windows are easy to tell apart in OBS.
+- If you rename a model while OBS captures that window, look at the
+  source in OBS. If the picture stops, pick the avatar window again.
 - Press the avatar key to hide the avatar window, and the same key
   again to show it. Alt+H does this at first. The animation stops while
   the avatar is hidden and starts again when it shows. The mic and the
