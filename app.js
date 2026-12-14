@@ -318,9 +318,10 @@ function normaliseState(saved) {
           name: 'Default',
           frames: {
             idle: 'starter/lizard-idle.webp',
-            talk: 'starter/lizard-talk.webp',
             blink: 'starter/lizard-blink.webp',
-            loud: 'starter/lizard-talk.webp',
+            talk: 'starter/lizard-talk.webp',
+            talkBlink: 'starter/lizard-talkBlink.webp',
+            loud: 'starter/lizard-loud.webp',
           },
         }],
       });

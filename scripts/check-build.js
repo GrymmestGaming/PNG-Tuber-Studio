@@ -14,6 +14,7 @@ const NEEDED = [
   'desktop/main.js', 'desktop/preload.js',
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
   'starter/lizard-idle.webp', 'starter/lizard-talk.webp', 'starter/lizard-blink.webp',
+  'starter/lizard-talkBlink.webp', 'starter/lizard-loud.webp',
 ];
 
 // Files that must never travel with the app.

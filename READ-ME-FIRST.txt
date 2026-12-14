@@ -66,8 +66,9 @@ The app starts with the sample model Dire Sheep. It is for a demo only.
 Do not use it on a stream. Replace it with your own pictures. Mochi,
 Mint, Nova and Lizard belong to the app, and you may use them. The
 Models card lists five characters: Dire Sheep, Mint, Nova, Mochi and
-Lizard. Lizard has a rest face, a talking face and a blink. It has no
-other faces, so it keeps the talking face for a loud voice.
+Lizard. Lizard has a rest face, a blink, a talking face, a talking blink
+and a shouting face. The shouting face has a different body pose, so its
+arms move when your voice is loud.
 
 
 2. HOW THE PANEL WORKS
