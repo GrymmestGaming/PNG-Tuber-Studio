@@ -43,6 +43,8 @@ const voiceOn = { 2: false, 3: false, 4: false };
 // A mic key is a plain switch, so the main process remembers which way it is.
 const micMuted = { 2: false, 3: false, 4: false };
 let onTopPref = true;
+// The size of every avatar window. { w: 0, h: 0 } means no choice yet.
+let avatarSize = { w: 0, h: 0 };
 let tray = null;
 let origin = '';
 // Quit from the tray or the menu sets this. Until then the app stays in the tray.
@@ -118,6 +120,10 @@ function createStudio() {
     },
   });
   studioWin.loadURL(origin + '/index.html');
+  // The slider starts at the size the shell uses, not at the HTML default.
+  studioWin.webContents.on('did-finish-load', () => {
+    sendToStudio('avatar-size', avatarSize.w > 0 ? avatarSize : { w: 520, h: 520 });
+  });
   studioWin.on('closed', () => { studioWin = null; });
   // Closing the window hides it. The avatar keeps running and the tray icon stays.
   studioWin.on('close', (event) => {
@@ -157,6 +163,46 @@ function saveBounds(win, n) {
   }
 }
 
+// The size the studio slider asks for. It is kept apart from the place of each
+// window, so every voice window opens at the same size.
+const sizeFile = () => path.join(app.getPath('userData'), 'avatar-size.json');
+
+function clampSize(value) {
+  return Math.min(1200, Math.max(120, Math.round(Number(value) || 0)));
+}
+
+function readAvatarSize() {
+  try {
+    const data = JSON.parse(fs.readFileSync(sizeFile(), 'utf8'));
+    const w = Math.round(Number(data && data.w));
+    const h = Math.round(Number(data && data.h));
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return { w: 0, h: 0 };
+    return { w: clampSize(w), h: clampSize(h) };
+  } catch {
+    return { w: 0, h: 0 };
+  }
+}
+
+function saveAvatarSize() {
+  try {
+    fs.writeFileSync(sizeFile(), JSON.stringify(avatarSize));
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// A resize by hand is a size choice too: keep it and move the studio slider.
+function noteSize(win) {
+  if (!win || win.isDestroyed()) return;
+  const bounds = win.getBounds();
+  const w = clampSize(bounds.width);
+  const h = clampSize(bounds.height);
+  if (w === avatarSize.w && h === avatarSize.h) return;
+  avatarSize = { w, h };
+  saveAvatarSize();
+  sendToStudio('avatar-size', avatarSize);
+}
+
 // The avatar window of one voice, or null when it is closed.
 function avatarWindow(n) {
   const win = avatarWins.get(n);
@@ -171,15 +217,18 @@ function createAvatarWindow(n) {
     return open;
   }
   const area = screen.getPrimaryDisplay().workAreaSize;
-  const size = 520;
+  // A size picked in the studio wins, then the size this window had last time,
+  // then the old fixed 520 px.
   const saved = readBounds(n);
+  const size = avatarSize.w > 0 ? avatarSize
+    : (saved ? { w: clampSize(saved.width), h: clampSize(saved.height) } : { w: 520, h: 520 });
   const win = new BrowserWindow({
-    width: saved ? saved.width : size,
-    height: saved ? saved.height : size,
-    x: saved ? saved.x : Math.max(0, area.width - size - 40 - (n - 1) * (size + 20)),
-    y: saved ? saved.y : area.height - size - 40,
-    minWidth: 160,
-    minHeight: 160,
+    width: size.w,
+    height: size.h,
+    x: saved ? saved.x : Math.max(0, area.width - size.w - 40 - (n - 1) * (size.w + 20)),
+    y: saved ? saved.y : Math.max(0, area.height - size.h - 40),
+    minWidth: 120,
+    minHeight: 120,
     frame: false,
     transparent: true,
     resizable: true,
@@ -219,13 +268,18 @@ function createAvatarWindow(n) {
   let boundsTimer = null;
   const queueBounds = () => {
     clearTimeout(boundsTimer);
-    boundsTimer = setTimeout(() => saveBounds(win, n), 400);
+    boundsTimer = setTimeout(() => {
+      saveBounds(win, n);
+      noteSize(win);
+    }, 400);
   };
   win.on('moved', queueBounds);
+  win.on('resize', queueBounds);
   win.on('resized', queueBounds);
   win.on('close', () => {
     clearTimeout(boundsTimer);
     saveBounds(win, n);
+    noteSize(win);
   });
 
   applySpout();
@@ -243,6 +297,21 @@ function createAvatarWindow(n) {
 
 // The studio can let the avatars sit behind other windows, so a fullscreen game
 // covers them. OBS still captures the windows.
+// The studio slider sets one size for every avatar window, now and later.
+ipcMain.on('avatar-size', (_event, px) => {
+  const size = clampSize(px);
+  avatarSize = { w: size, h: size };
+  saveAvatarSize();
+  avatarWins.forEach((win, n) => {
+    if (!win || win.isDestroyed()) return;
+    const bounds = win.getBounds();
+    win.setBounds({ width: size, height: size, x: bounds.x, y: bounds.y });
+    saveBounds(win, n);
+  });
+  sendToStudio('avatar-size', avatarSize);
+  log('Avatar window size ' + size + ' x ' + size + ' pixels.');
+});
+
 ipcMain.on('avatar-on-top', (_event, on) => {
   onTopPref = !!on;
   avatarWins.forEach((win) => {
@@ -879,8 +948,12 @@ if (gotLock) app.whenReady().then(async () => {
 
   await startServer();
   log('Server on ' + origin + '.');
+  avatarSize = readAvatarSize();
   createStudio();
   createAvatarWindow(1);
+  // With no size choice yet, the first window shows the size it had last time.
+  // Every other voice uses that size, and the studio slider starts there.
+  if (!avatarSize.w) noteSize(avatarWindow(1));
   createTray();
   setTimeout(checkForUpdate, 8000);
   setInterval(checkForUpdate, UPDATE_EVERY);

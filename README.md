@@ -2,6 +2,7 @@
 
 A PNGTuber app for Windows. Your pictures move with your voice. OBS takes
 the avatar with Spout2, so the avatar window can sit behind your game.
+The **Avatar window** card sets the window size, from 120 to 1000 pixels.
 
 Made by Grymmest Gaming. Free to use and share. Do not sell it. Do not
 change it. You do not have to say who made it.

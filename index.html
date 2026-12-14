@@ -227,6 +227,11 @@
           <span>Keep the avatar above other windows</span>
         </label>
         <p class="hint">Turn this off to let a fullscreen game cover the avatar. OBS still captures it. The avatar window must stay open and must not be minimised.</p>
+        <label class="field">
+          <span class="fieldLabel">Window size <b id="avatarSizeVal">520</b> px</span>
+          <input type="range" id="avatarSize" min="120" max="1000" step="10" value="520">
+        </label>
+        <p class="hint">A smaller number makes the avatar window smaller, for every voice and for the next start. Drag the edge of the window to shape it by hand; the slider follows. OBS and Spout2 take the picture at any size.</p>
         <p class="hint">Press <b>Alt+H</b> to hide or show the avatar window. The animation stops while the avatar is hidden, and starts again when it shows.</p>
         <div class="row">
           <button class="btn tiny ghost" id="showAvatar">Show avatar window</button>

@@ -358,6 +358,12 @@ too.
   windows. Turn it off to let a fullscreen game cover the avatar. OBS
   still captures it, and Spout2 still sends it. "Show avatar window"
   brings it back.
+- The same card has a Window size slider. Move it left to make the
+  avatar window smaller. The window starts at 520 px. A small number
+  keeps the avatar out of the way on a busy screen. The size is the same
+  for every voice and is kept for the next start.
+- You can also drag the edge of the avatar window. The slider moves to
+  the new width. OBS and Spout2 take the picture at any size.
 
 The card "Background" sets what is behind the character: clear, a plain
 colour, or your own picture. Use clear for OBS.

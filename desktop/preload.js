@@ -38,5 +38,8 @@ contextBridge.exposeInMainWorld('desktop', {
   spoutAsk: () => ipcRenderer.send('spout-ask'),
   onSpoutStatus: (callback) => ipcRenderer.on('spout-status', (_event, status) => callback(status)),
   setAvatarOnTop: (on) => ipcRenderer.send('avatar-on-top', !!on),
+  // One size for every avatar window. The shell answers with the size it used.
+  setAvatarSize: (px) => ipcRenderer.send('avatar-size', Number(px)),
+  onAvatarSize: (callback) => ipcRenderer.on('avatar-size', (_event, size) => callback(size)),
   showAvatar: () => ipcRenderer.send('avatar-show'),
 });

@@ -2828,6 +2828,27 @@ function wireControls() {
     if (window.desktop && typeof window.desktop.showAvatar === 'function') window.desktop.showAvatar();
   });
 
+  // The shell keeps the window size, so the slider also follows a resize by hand.
+  if ($('avatarSize')) {
+    $('avatarSize').addEventListener('input', (e) => {
+      const px = Number(e.target.value);
+      $('avatarSizeVal').textContent = px;
+      if (window.desktop && typeof window.desktop.setAvatarSize === 'function') {
+        window.desktop.setAvatarSize(px);
+      }
+      const card = document.getElementById('card-avatar');
+      if (card && card.classList.contains('collapsed')) setCardOpen(card, true);
+    });
+  }
+  if (window.desktop && typeof window.desktop.onAvatarSize === 'function') {
+    window.desktop.onAvatarSize((size) => {
+      const w = Math.round(Number(size && size.w)) || 520;
+      if (!$('avatarSize')) return;
+      $('avatarSize').value = Math.min(1000, Math.max(120, w));
+      $('avatarSizeVal').textContent = w;
+    });
+  }
+
   $('bgModes').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-bg]');
     if (btn) setBackground({ mode: btn.dataset.bg });
