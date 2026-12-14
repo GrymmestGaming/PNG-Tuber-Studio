@@ -99,7 +99,9 @@ function defaultState() {
     window: { onTop: true },
     spout: { on: false, fps: 25, names: {} },
     background: { mode: 'transparent', color: '#1a142c', image: null },
-    models: BUILTIN_MODELS.map((m, index) => ({
+    // m4 is the spare Mochi card. It joins a setup only when m1 shows pictures;
+    // a plain start already draws Mochi in the m1 slot.
+    models: BUILTIN_MODELS.filter((m) => m.id !== 'm4').map((m, index) => ({
       id: m.id,
       name: m.name,
       slot: index < MODEL_SLOTS ? index + 1 : null,
@@ -210,6 +212,28 @@ function normaliseState(saved) {
   merged.models = merged.models.filter((model) => model && typeof model === 'object');
   if (merged.models.length === 0) merged.models = base.models;
   merged.models.forEach(normaliseModel);
+  // The starter setup puts Dire Sheep in the m1 slot, so the app's own Mochi
+  // drawing had no card of its own. It comes back once, as a fourth model, when
+  // m1 shows pictures. The flag keeps a Mochi that the user deletes deleted.
+  if (merged.mochiSeen !== true) {
+    const first = merged.models.find((model) => model.id === 'm1');
+    const showsPictures = !!first && (first.poses || []).some((pose) => pose.frames && pose.frames.idle);
+    if (showsPictures && merged.models.length < MAX_MODELS
+      && !merged.models.some((model) => model.id === 'm4')) {
+      const used = new Set(merged.models.map((model) => modelSlotOf(model)));
+      let slot = 0;
+      for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
+      merged.models.push({
+        id: 'm4',
+        name: 'Mochi',
+        slot: slot || null,
+        brightness: 1,
+        activePose: 'pose-default',
+        poses: [{ id: makeId(), name: 'Default', frames: {} }],
+      });
+    }
+    merged.mochiSeen = true;
+  }
   assignSlots(merged.models);
   if (!merged.models.some((m) => m.id === merged.activeModel)) merged.activeModel = merged.models[0].id;
   // Each extra avatar starts on a model of its own, so no two avatars show the
@@ -562,6 +586,12 @@ function modelHasArt(model) {
 }
 
 function modelSlot(model) {
+  return modelSlotOf(model);
+}
+
+// The slot number of a model, without reading the live state. The setup is
+// cleaned up before the state exists, so that path needs its own copy.
+function modelSlotOf(model) {
   const slot = Number(model && model.slot);
   return Number.isInteger(slot) && slot >= 1 && slot <= MODEL_SLOTS ? slot : 0;
 }

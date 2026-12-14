@@ -104,8 +104,11 @@ const nova = `
   <path d="M256 336 l8 20 l20 8 l-20 8 l-8 20 l-8 -20 l-20 -8 l20 -8 z" fill="#fff" opacity=".9" class="novaStar"/>
 </svg>`;
 
+// m4 draws the same cat as m1. The starter setup puts Dire Sheep in the m1 slot,
+// so this id gives the Mochi drawing a card of its own.
 export const BUILTIN_MODELS = [
   { id: 'm1', name: 'Mochi', svg: mochi },
   { id: 'm2', name: 'Mint', svg: mint },
   { id: 'm3', name: 'Nova', svg: nova },
+  { id: 'm4', name: 'Mochi', svg: mochi },
 ];

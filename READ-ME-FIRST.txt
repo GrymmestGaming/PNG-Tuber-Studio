@@ -8,7 +8,7 @@ Do not change it. You do not have to say who made it.
 QUICK SETUP
 -----------
 1. Install the Setup file you downloaded, for example
-   PNGTuberAnimator-Setup-1.14.0.exe. If you got a folder, open the
+   PNGTuberAnimator-Setup-1.14.1.exe. If you got a folder, open the
    folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
@@ -26,13 +26,14 @@ to its owner, so do not use it on a stream or in a video you publish. The
 red SAMPLE ONLY mark is painted into those pictures, so it stays on them.
 Put your own pictures in the boxes and the mark is gone with the sample.
 No mark sits on your own art: nothing is drawn over your pictures. Mochi,
-Mint and Nova are the app's own drawings and carry no mark.
+Mint and Nova are the app's own drawings and carry no mark. They come as
+three more characters in the Models card.
 
 
 1. START THE APP
 ----------------
 If you have the Setup file, for example
-PNGTuberAnimator-Setup-1.14.0.exe:
+PNGTuberAnimator-Setup-1.14.1.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -61,7 +62,8 @@ Then:
    come back.
 
 The app starts with the sample model Dire Sheep. It is for a demo only.
-Do not use it on a stream. Replace it with your own pictures.
+Do not use it on a stream. Replace it with your own pictures. Mochi,
+Mint and Nova are the app's own drawings, and you may use them.
 
 
 2. HOW THE PANEL WORKS
