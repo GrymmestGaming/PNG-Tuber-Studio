@@ -7,8 +7,9 @@ Do not change it. You do not have to say who made it.
 
 QUICK SETUP
 -----------
-1. Install PNGTuberAnimator-Setup-1.13.0.exe. If you got a folder, open
-   the folder and double-click PNGTuberAnimator.exe.
+1. Install the Setup file you downloaded, for example
+   PNGTuberAnimator-Setup-1.13.5.exe. If you got a folder, open the
+   folder and double-click PNGTuberAnimator.exe.
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
 3. Click Enable microphone and speak. The mouth moves with your voice.
@@ -30,7 +31,8 @@ Mint and Nova are the app's own drawings and carry no mark.
 
 1. START THE APP
 ----------------
-If you have PNGTuberAnimator-Setup-1.13.0.exe:
+If you have the Setup file, for example
+PNGTuberAnimator-Setup-1.13.5.exe:
 1. Double-click it. Windows may say "Windows protected your PC".
    Click More info, then Run anyway. The app has no paid signature.
 2. No administrator password is needed. The app installs for you.
@@ -39,8 +41,8 @@ If you have PNGTuberAnimator-Setup-1.13.0.exe:
      puts it there.
    - Click Start, type PNG Tuber, then click PNG Tuber Animator.
    - Click Start, open the list of apps, and find PNG Tuber Animator.
-4. To remove it: Windows Settings, Apps, Installed apps, PNGTuber
-   Studio, Uninstall. Your pictures and setup stay on the PC.
+4. To remove it: Windows Settings, Apps, Installed apps, PNG Tuber
+   Animator, Uninstall. Your pictures and setup stay on the PC.
 
 If you have the folder:
 1. Unzip the whole folder. Keep every file together.
@@ -74,6 +76,102 @@ to fold the card, and click it again to open it. The app remembers what
 you folded. Mic levels and Models start open.
 
 The app saves every change by itself.
+
+There is a button under the avatar in the studio: "How to use the app".
+It opens this guide.
+
+
+WHAT EACH CARD HOLDS
+--------------------
+The cards sit in this order. Fold a card with the arrow in its title.
+
+Mic levels    Your own voice. One switch for each of the five levels,
+              a From and To slider for each, Mic gain, the noise gate,
+              Calibrate levels, and the mic key switch. Part 4.
+Models        The list of characters, Add model and Remove model, and
+              one card for each model. Click a model to show it on
+              your own avatar. A number is its key slot, R is a
+              reserve. Part 3.
+Pictures for  The pictures of the model you picked. Model name,
+              Brightness, Key slot, the poses, and one box for each
+              level picture plus its blink picture. Part 3.
+Animation     Bounce, Top level shake, Blink speed, Mic response and
+              Darken when quiet. Part 5.
+Background    Transparent, a plain colour, or your own picture behind
+              the character. Part 8.
+Spout2 output The switch that sends the avatars to OBS, frames a
+              second, and one name for each of the four avatars.
+              Part 8.
+Voice 2, 3, 4 One card for each other person. A switch, the input
+              list for that person's cable, gain, Model for avatar 2
+              (or 3, or 4), a meter, that person's five levels with
+              From and To, test buttons, and the gate for that voice.
+              Part 6.
+Avatar window Keep the avatar above other windows, Window size, and
+              Show avatar window. Part 10.
+Setup file    Export setup and Import setup, to move a setup to
+              another PC. Part 9.
+Test and reset Test buttons, the update line, Report a problem, Save
+              log file, Open log folder, and Reset all. Part 11.
+Backup        Save a backup now, Restore the newest, Open backup
+              folder, and the list of backups. Part 9.
+Hotkeys       One box for each action, in short groups. Part 7.
+
+
+COMMON JOBS
+-----------
+Change your own avatar to a different model
+1. Open the Models card.
+2. Click the model you want. Your avatar window changes at once.
+The pictures, the pose and the key slot stay with that model.
+
+Change the pictures of the model you see
+1. Open the Models card and click the model.
+2. Open the Pictures card. Its title names that model.
+3. Click a box and pick a picture.
+
+Make a second character
+1. Models card, Add model. A new card appears.
+2. Click it, then open the Pictures card.
+3. Give it a name and put your pictures in its boxes.
+4. Give it a key slot if you want a key to pick it (part 3).
+
+Add a second person's avatar for a Discord call
+One more person needs one more speech input. The app listens to a
+virtual cable, and that person's sound goes into that cable.
+1. Install a virtual cable, for example VB-Audio Virtual Cable. It
+   adds "CABLE Input" (the way in) and "CABLE Output" (the way out).
+2. Send that person's voice into the cable. Discord sends the whole
+   call as one mix, so a normal Discord window cannot pick one person
+   out. Use your own mixer, or a program that sends one person to one
+   cable.
+3. In PNG Tuber Animator, open the card Voice 2 and tick the switch.
+4. Input for voice 2: pick "CABLE Output".
+5. Model for avatar 2: pick the character that person uses.
+6. Click Calibrate voice in that card and let that person speak.
+7. A new window opens, "PNGTuber avatar 2". Add it in OBS as one more
+   source (part 8).
+8. Repeat with Voice 3 and Voice 4 for two more people. Three cables
+   are the most, so four people in all.
+
+Give a model to another avatar
+1. In the card Voice 2 (or 3, or 4), find Model for avatar 2.
+2. Pick the model. That avatar window changes at once.
+Voice 1 uses the model you click in the Models card.
+
+Make the avatar window smaller or bigger
+1. Open the Avatar window card.
+2. Move Window size to the left for smaller. It sets every avatar
+   window at once and is kept for the next start.
+3. You can also drag the edge of an avatar window. The slider follows.
+
+Find a setting fast
+- Mouth problems: Mic levels, Mic gain, Calibrate levels, Gate level.
+- Too dark or too bright: Brightness in Pictures, Darken when quiet
+  in Animation.
+- A key does nothing: Hotkeys, then the group of that key.
+- Something went wrong: Test and reset, Save log file, then Report a
+  problem.
 
 
 3. ADD YOUR PICTURES

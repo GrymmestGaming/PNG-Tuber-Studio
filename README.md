@@ -24,6 +24,9 @@ Open **[Releases](../../releases)** and download the newest
 
 The full guide is `READ-ME-FIRST.txt`, inside the app and in this
 repository. The button **How to use the app** in the studio opens it.
+It starts with a map of every card, then the common jobs: change your
+own avatar, make a second character, add another person's avatar for a
+Discord call, and make the window smaller.
 
 ## Updates
 
