@@ -13,10 +13,10 @@ const NEEDED = [
   'index.html', 'app.js', 'models.js', 'styles.css',
   'desktop/main.js', 'desktop/preload.js',
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
-  'starter/vex-idle.webp', 'starter/vex-talk.webp', 'starter/vex-blink.webp',
-  'starter/vex-talkBlink.webp', 'starter/vex-loud.webp',
-  'starter/luna-idle.webp', 'starter/luna-talk.webp', 'starter/luna-blink.webp',
-  'starter/luna-talkBlink.webp', 'starter/luna-loud.webp', 'starter/luna-loudBlink.webp',
+  'starter/leon-idle.webp', 'starter/leon-talk.webp', 'starter/leon-blink.webp',
+  'starter/leon-talkBlink.webp', 'starter/leon-loud.webp',
+  'starter/astrid-idle.webp', 'starter/astrid-talk.webp', 'starter/astrid-blink.webp',
+  'starter/astrid-talkBlink.webp', 'starter/astrid-loud.webp', 'starter/astrid-loudBlink.webp',
 ];
 
 // Files that must never travel with the app.

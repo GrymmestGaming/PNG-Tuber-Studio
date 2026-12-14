@@ -299,9 +299,9 @@ function normaliseState(saved) {
     }
     merged.mochiSeen = true;
   }
-  // The Vex pictures came with the app in 1.16.2, as "Lizard". A setup saved
-  // before that gets the model once. A Vex the user removes stays removed,
-  // because the flag travels inside the saved setup.
+  // The Leon pictures came with the app in 1.16.2, first called "Lizard".
+  // A setup saved before that gets the model once. A Leon the user removes
+  // stays removed, because the flag travels inside the saved setup.
   if (merged.lizardSeen !== true) {
     if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm6')) {
       const used = new Set(merged.models.map((model) => modelSlotOf(model)));
@@ -309,7 +309,7 @@ function normaliseState(saved) {
       for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
       merged.models.push({
         id: 'm6',
-        name: 'Vex',
+        name: 'Leon',
         slot: slot || null,
         brightness: 1,
         activePose: 'pose-default',
@@ -317,19 +317,20 @@ function normaliseState(saved) {
           id: 'pose-default',
           name: 'Default',
           frames: {
-            idle: 'starter/vex-idle.webp',
-            blink: 'starter/vex-blink.webp',
-            talk: 'starter/vex-talk.webp',
-            talkBlink: 'starter/vex-talkBlink.webp',
-            loud: 'starter/vex-loud.webp',
+            idle: 'starter/leon-idle.webp',
+            blink: 'starter/leon-blink.webp',
+            talk: 'starter/leon-talk.webp',
+            talkBlink: 'starter/leon-talkBlink.webp',
+            loud: 'starter/leon-loud.webp',
           },
         }],
       });
     }
     merged.lizardSeen = true;
   }
-  // The Luna pictures came with the app in 1.16.4, as "Pilot". Same rule as
-  // Vex: an older setup gets the model once, and a Luna the user removes stays gone.
+  // The Astrid pictures came with the app in 1.16.4, first called "Pilot".
+  // Same rule as Leon: an older setup gets the model once, and an Astrid the
+  // user removes stays gone.
   if (merged.pilotSeen !== true) {
     if (merged.models.length < MAX_MODELS && !merged.models.some((model) => model.id === 'm5')) {
       const used = new Set(merged.models.map((model) => modelSlotOf(model)));
@@ -337,7 +338,7 @@ function normaliseState(saved) {
       for (let n = 1; n <= MODEL_SLOTS; n += 1) if (!used.has(n)) { slot = n; break; }
       merged.models.push({
         id: 'm5',
-        name: 'Luna',
+        name: 'Astrid',
         slot: slot || null,
         brightness: 1,
         activePose: 'pose-default',
@@ -345,24 +346,24 @@ function normaliseState(saved) {
           id: 'pose-default',
           name: 'Default',
           frames: {
-            idle: 'starter/luna-idle.webp',
-            blink: 'starter/luna-blink.webp',
-            talk: 'starter/luna-talk.webp',
-            talkBlink: 'starter/luna-talkBlink.webp',
-            loud: 'starter/luna-loud.webp',
-            loudBlink: 'starter/luna-loudBlink.webp',
+            idle: 'starter/astrid-idle.webp',
+            blink: 'starter/astrid-blink.webp',
+            talk: 'starter/astrid-talk.webp',
+            talkBlink: 'starter/astrid-talkBlink.webp',
+            loud: 'starter/astrid-loud.webp',
+            loudBlink: 'starter/astrid-loudBlink.webp',
           },
         }],
       });
     }
     merged.pilotSeen = true;
   }
-  // Two starter models got their final names in 1.16.5. A setup saved by an
-  // older build still holds the old names, so they move over. A name the user
+  // The two picture models had other names in older builds. A setup saved by
+  // an older build still holds an old name, so it moves over. A name the user
   // typed himself is left alone.
   merged.models.forEach((model) => {
-    if (model.id === 'm5' && model.name === 'Pilot') model.name = 'Luna';
-    if (model.id === 'm6' && model.name === 'Lizard') model.name = 'Vex';
+    if (model.id === 'm5' && (model.name === 'Pilot' || model.name === 'Luna')) model.name = 'Astrid';
+    if (model.id === 'm6' && (model.name === 'Lizard' || model.name === 'Vex')) model.name = 'Leon';
   });
   assignSlots(merged.models);
   // A saved person whose avatar was deleted keeps a place, on the first avatar.
