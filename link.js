@@ -82,9 +82,14 @@ export function createLink(onChange) {
       moved = link.people.length !== before;
     } else if (type === 'status') {
       link.status = typeof msg.status === 'string' ? msg.status : link.status;
-      // A call that ends takes every mouth with it.
-      if (link.status !== 'in-call' && quietAll()) moved = true;
-      else moved = true;
+      // A call that ends takes every mouth with it. The Link also stops
+      // watching the people who stayed, so their leave never comes. Clear
+      // the list here, and let the next state message bring the new call.
+      if (link.status !== 'in-call') {
+        quietAll();
+        link.people = [];
+      }
+      moved = true;
     }
     // A ping says the Link is alive and nothing else.
 
