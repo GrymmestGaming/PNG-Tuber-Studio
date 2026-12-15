@@ -513,7 +513,21 @@ input[type="range"]::-moz-range-thumb {
   outline: none; border-color: var(--accent);
   background: rgba(255, 255, 255, .05);
 }
-.levelPct { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+.levelPct { color: var(--accent); font-size: 12px; font-variant-numeric: tabular-nums; margin-left: auto; }
+
+/* The arrow that folds one level row to its head line. */
+.levelArrow {
+  width: 22px; height: 22px; flex: none;
+  display: grid; place-items: center;
+  padding: 0;
+  border: 1px solid var(--line); border-radius: 7px;
+  background: var(--panel); color: var(--muted);
+  font-size: 11px; line-height: 1; cursor: pointer;
+}
+
+.levelArrow:hover { color: #efe7ff; border-color: var(--accent); }
+
+.levelEditor.folded .levelSliders { display: none; }
 
 .levelToggle {
   display: flex; align-items: center; gap: 8px;

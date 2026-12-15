@@ -345,6 +345,12 @@ triangles go away. The From and To sliders in the card move with it,
 and stay as the place for exact numbers. When two bands touch, their
 ends sit close together, so use the sliders for small moves. The
 meters in the Voice 2, 3 and 4 cards work the same way.
+Each level row has a small arrow on the right. Click the arrow to fold
+that row, so only the tick, the name and the percentage or "Off" stay.
+Click the arrow again to open the sliders. A level that is off starts
+folded. When you tick a level, its row opens by itself. When you untick
+it, the row folds. The arrows work in the Voice 2, 3 and 4 cards too.
+
 5. A level has a name, and you can change it. Click the name in its
    row and type the word you use, for example Laugh or Angry. The
    name shows on the meter, on the Test button and in the picture

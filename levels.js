@@ -10,6 +10,40 @@ import { commitBands, enabledLevels, voiceBands, voiceGate, voiceLevels } from '
 
 const pctText = (level) => Math.round(level.from * 100) + '–' + Math.round(level.to * 100) + '%';
 
+// Each level row opens and closes with a small arrow on the right. A level that
+// is off starts folded. Turning a level on opens its row, and turning it off
+// folds it again. The app remembers a row that the user folded or opened.
+const LEVEL_OPEN_KEY = 'pngtuber-level-open';
+
+function readLevelOpen() {
+  try {
+    return JSON.parse(localStorage.getItem(LEVEL_OPEN_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLevelOpen(map) {
+  try {
+    localStorage.setItem(LEVEL_OPEN_KEY, JSON.stringify(map));
+  } catch { /* no storage */ }
+}
+
+function levelOpenKey(listId, levelId) {
+  return listId + ':' + levelId;
+}
+
+function levelIsOpen(map, listId, levelId, on) {
+  const key = levelOpenKey(listId, levelId);
+  return Object.prototype.hasOwnProperty.call(map, key) ? !!map[key] : !!on;
+}
+
+function setLevelOpen(listId, levelId, open) {
+  const map = readLevelOpen();
+  map[levelOpenKey(listId, levelId)] = !!open;
+  writeLevelOpen(map);
+}
+
 // The letter or letters on a band handle. It is the first letter of the level
 // name: W, T, L, Y, S. If two levels that are on start with the same letter, the
 // handles use two letters instead, so the two pairs can be told apart.
@@ -326,11 +360,13 @@ function renderLevelsInto(listId, levels, voice) {
   const list = $(listId);
   if (!list) return;
   list.innerHTML = '';
+  const openMap = readLevelOpen();
   levels.forEach((level) => {
     const shared = state.levels.find((l) => l.id === level.id) || level;
     const on = shared.enabled !== false;
+    const open = levelIsOpen(openMap, listId, level.id, on);
     const row = document.createElement('div');
-    row.className = 'levelEditor' + (on ? '' : ' off');
+    row.className = 'levelEditor' + (on ? '' : ' off') + (open ? '' : ' folded');
     row.dataset.level = level.id;
     row.innerHTML = `
       <div class="levelHead">
@@ -339,6 +375,7 @@ function renderLevelsInto(listId, levels, voice) {
         </label>
         <input class="levelNameInput" maxlength="12" value="${esc(level.name)}" title="Rename this level">
         <b class="levelPct">${on ? pctText(level) : 'Off'}</b>
+        <button type="button" class="levelArrow" aria-expanded="${open ? 'true' : 'false'}" title="${open ? 'Fold this level' : 'Open this level'}">${open ? '▾' : '▸'}</button>
       </div>
       <div class="levelSliders">
         <label class="rangeLine">
@@ -369,6 +406,19 @@ function renderLevelsInto(listId, levels, voice) {
       </div>`;
     // The name of a level belongs to everybody, so all four lists read it from
     // the shared level. The list is drawn again when the box is left.
+    const arrow = row.querySelector('.levelArrow');
+    if (arrow) {
+      arrow.addEventListener('click', (event) => {
+        event.preventDefault();
+        const next = row.classList.contains('folded');
+        row.classList.toggle('folded', !next);
+        arrow.textContent = next ? '▾' : '▸';
+        arrow.setAttribute('aria-expanded', next ? 'true' : 'false');
+        arrow.title = next ? 'Fold this level' : 'Open this level';
+        setLevelOpen(listId, level.id, next);
+      });
+    }
+
     const nameEl = row.querySelector('.levelNameInput');
     if (nameEl) {
       const applyName = () => {
@@ -410,6 +460,8 @@ function renderLevelsInto(listId, levels, voice) {
 
     toggle.addEventListener('change', () => {
       shared.enabled = toggle.checked;
+      // A level that turns on opens by itself; one that turns off folds.
+      setLevelOpen(listId, level.id, toggle.checked);
       clampLevels(state.levels);
       live.currentLevel = null;
       renderLevels();
