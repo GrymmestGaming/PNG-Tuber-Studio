@@ -3,6 +3,18 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.15
+- The maker logo is now at the far right of the top bar, with "Made by
+  Grymmest Gaming" and the version before it.
+- The noise gate line on the volume meter can be dragged with the mouse. A
+  teal triangle with "Gate" shows while you drag, and the Gate level slider
+  moves with it. The same line works in the Voice 2, 3 and 4 card meters.
+- The mic pill now has four states: red for mic off in the app, green for
+  on and able to hear, solid amber for closed by the app mic key, and
+  blinking amber for an external mute or a missing mic (Windows mute, headset
+  mute or no power, headset gone, mic not found, permission blocked). The
+  pill text says which one.
+
 ## 1.20.14
 - The maker logo, "Made by Grymmest Gaming" and the version now sit at the
   top right of the top bar. The bottom footer and its hide tab are gone.
