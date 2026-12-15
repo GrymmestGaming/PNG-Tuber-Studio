@@ -3,6 +3,15 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.8
+- Fixed: an extra voice (2, 3 or 4) with no input picked was listening to the
+  system default mic. That is often the streamer's own mic (voice 1), so the
+  second avatar moved when the streamer talked.
+- An extra voice now opens a mic only when it has its own input picked. With
+  no pick, that avatar stays still and the card says so.
+- The input list of voices 2 to 4 now reads "Pick an input" in place of
+  "System default". Calibrate voice N asks for an input first.
+
 ## 1.20.7
 - Moved the model helpers out of `app.js` into `avatars.js` (203 lines): model
   slots, the active model, pictures, poses, the sample picture upgrade, and
