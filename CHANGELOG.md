@@ -3,6 +3,15 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.5
+- Moved the start code out of `app.js` into `start.js` (167 lines). It is one
+  function, `startApp()`, called at the end of `app.js`.
+- `app.js` is 659 lines now.
+- Added `setLinkSlot()` in `app.js`, because `start.js` cannot assign to the
+  imported `linkOwned` and `linkSpeaking`.
+- Test: 2 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
 ## 1.20.4
 - Moved the controls out of `app.js` into `controls.js` (543 lines).
 - `app.js` is 801 lines now.
