@@ -12,6 +12,10 @@ import { REMOTE_LEVEL_MAX_AGE, audio, receiveRemoteLevel, setDevicePick, startMi
 import { applyHotkeys, keyLabel, renderAll, renderHotkeys, showHotkeyStatus } from './hotkeys.js';
 import { applyPixelArt, fillFramesGrid, modelForVoice, renderArt, renderFrames, renderModelList, renderModelSlot, renderPoses, selectPose, sendAvatarName } from './render.js';
 import { rawLevel, startLoop, stopLoop } from './loop.js';
+import { applySavedModels, forgetPersonInSlot, modelNameOf, renderPeopleCard, savePersonInSlot, savedPersonIn } from './people.js';
+import { setCardOpen, setupCardToggles } from './cards.js';
+// Older modules import these from this file, so they stay on offer here.
+export { renderPeopleCard, setCardOpen };
 import { ALL_VOICES, EXTRA_VOICES, KEY_ACTIONS, LEVELS, MAX_MODELS, MAX_PEOPLE, MODEL_SLOTS, PIC_SIZES, STARTER_MODELS, assignSlots, buildLevels, builtinById, clampLevels, defaultKeys, defaultState, isAppModel, modelSlotOf, normaliseFrames, normaliseModel, normaliseState } from './settings.js';
 import { PIC_MISSING, PIC_PREFIX, fileToDataUrl, isAnimatedWebp, isMissingPic, loadImage, picClear, picGet, picId, picIdsIn, picPrune, picPut, picturesBack, picturesOut, readAsDataURL } from './pictures.js';
 
@@ -25,7 +29,7 @@ export const overlayMode = PAGE_PARAMS.has('overlay');
 // voice's own device, gain, bands and model from the one saved setup.
 // The Discord Link is a separate program that says who is talking in a Discord
 // call. The app works without it, so a missing Link is silent.
-const link = createLink(() => publishLink());
+export const link = createLink(() => publishLink());
 // The Link sends talking or quiet, never a loudness. A mouth that sits wide open
 // for a whole sentence looks wrong, so this window makes a movement of its own
 // inside these two numbers, the way a voice would.
@@ -242,124 +246,6 @@ export function activeModel() {
   // An extra avatar draws its own model. Voice 1 draws the pick.
   if (voiceNo > 1) return voiceModel();
   return state.models.find((m) => m.id === state.activeModel) || state.models[0];
-}
-
-/* ---------- saved people ---------- */
-
-function savedPeople() {
-  if (!Array.isArray(state.people)) state.people = [];
-  return state.people;
-}
-
-// The saved entry of the person the Link put in this slot, or null.
-function savedPersonIn(voice) {
-  const person = link.personInSlot(voice);
-  if (!person) return null;
-  return savedPeople().find((p) => p.id === person.id) || null;
-}
-
-function modelNameOf(id) {
-  const model = state.models.find((m) => m.id === id);
-  return model ? model.name : 'a removed avatar';
-}
-
-// A saved person in a slot brings their own avatar for as long as they stay.
-// The slot keeps its own model, so when they go it comes back by itself and the
-// next person never looks like the one before.
-function applySavedModels() {
-  let changed = false;
-  EXTRA_VOICES.forEach((voice) => {
-    const v = state.voices[voice];
-    if (!v) return;
-    const saved = savedPersonIn(voice);
-    const wanted = saved && state.models.some((m) => m.id === saved.model) ? saved.model : '';
-    if ((v.personModel || '') !== wanted) {
-      v.personModel = wanted;
-      changed = true;
-    }
-  });
-  if (!changed) return;
-  renderAll();
-  queueSave();
-}
-
-// Save the person in this slot with the avatar that slot shows now.
-function savePersonInSlot(voice) {
-  const person = link.personInSlot(voice);
-  if (!person) {
-    toast('No one is in this slot yet.', true);
-    return;
-  }
-  const list = savedPeople();
-  if (list.some((p) => p.id === person.id)) return;
-  if (list.length >= MAX_PEOPLE) {
-    toast('Eight people are saved. Forget one first.', true);
-    return;
-  }
-  const slot = state.voices[voice] || {};
-  const modelId = slot.personModel || slot.model || state.models[0].id;
-  list.push({ id: person.id, name: person.name, model: modelId });
-  renderPeopleCard();
-  syncLinkLines();
-  queueSave();
-  toast(person.name + ' is saved with the avatar ' + modelNameOf(modelId) + '.');
-}
-
-function forgetPersonInSlot(voice) {
-  const person = link.personInSlot(voice);
-  if (!person) return;
-  const saved = savedPersonIn(voice);
-  if (!saved) return;
-  if (!confirm('Forget ' + saved.name + '? The avatar stays in the avatar list.')) return;
-  state.people = savedPeople().filter((p) => p.id !== saved.id);
-  applySavedModels();
-  renderPeopleCard();
-  syncLinkLines();
-  queueSave();
-  toast(saved.name + ' is forgotten.');
-}
-
-// The Saved people card: one row for each saved person, so an avatar can be
-// changed or the person removed at any time.
-export function renderPeopleCard() {
-  const host = $('peopleList');
-  if (!host) return;
-  const people = savedPeople();
-  host.innerHTML = '';
-  const options = state.models.map((m) => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('');
-  people.forEach((person) => {
-    const row = document.createElement('div');
-    row.className = 'row tight';
-    row.innerHTML = '<span class="fieldLabel">' + esc(person.name) + '</span>'
-      + '<select class="select">' + options + '</select>'
-      + '<button class="btn tiny ghost danger">Forget</button>';
-    const select = row.querySelector('select');
-    select.value = person.model;
-    select.addEventListener('change', () => {
-      person.model = select.value;
-      const voice = EXTRA_VOICES.find((v) => savedPersonIn(v) === person);
-      if (voice && state.voices[voice]) state.voices[voice].personModel = person.model;
-      renderVoiceCards();
-      renderAll();
-      queueSave();
-      toast(person.name + ': ' + modelNameOf(person.model) + '.');
-    });
-    row.querySelector('button').addEventListener('click', () => {
-      if (!confirm('Forget ' + person.name + '? The avatar stays in the avatar list.')) return;
-      state.people = savedPeople().filter((p) => p.id !== person.id);
-      applySavedModels();
-      renderVoiceCards();
-      renderPeopleCard();
-      queueSave();
-    });
-    host.appendChild(row);
-  });
-  const stateLine = $('peopleState');
-  if (stateLine) {
-    stateLine.textContent = people.length
-      ? people.length + ' of ' + MAX_PEOPLE + ' saved.'
-      : 'No saved people yet.';
-  }
 }
 
 // Write one animation number for one person.
@@ -914,7 +800,7 @@ function voiceCardHtml(voice) {
       </section>`;
 }
 
-function renderVoiceCards() {
+export function renderVoiceCards() {
   const host = $('voiceCards');
   if (!host) return;
   host.innerHTML = EXTRA_VOICES.map(voiceCardHtml).join('');
@@ -946,7 +832,7 @@ function publishLink() {
 
 // One short line in each person's card says what the Link sees, so the user can
 // check who drives which avatar at a glance.
-function syncLinkLines() {
+export function syncLinkLines() {
   EXTRA_VOICES.forEach((voice) => {
     const el = $('voice' + voice + 'Link');
     if (!el) return;
@@ -1211,27 +1097,6 @@ function renderGateMark() {
   mark.title = 'Noise gate at ' + Math.round(level * 100) + '%';
 }
 
-/* ---------- folding cards ---------- */
-
-// Each card has a small arrow in its head. A click folds the body away, so the
-// panel stays short. The app remembers which cards are open.
-const CARD_OPEN_KEY = 'pngtuber-card-open';
-const CARDS_OPEN_BY_DEFAULT = ['card-mic', 'card-models'];
-
-function readCardOpen() {
-  try {
-    return JSON.parse(localStorage.getItem(CARD_OPEN_KEY) || '{}') || {};
-  } catch {
-    return {};
-  }
-}
-
-function writeCardOpen(map) {
-  try {
-    localStorage.setItem(CARD_OPEN_KEY, JSON.stringify(map));
-  } catch { /* no storage */ }
-}
-
 // The shell asks GitHub once at start and every six hours after that.
 // The Test and reset card starts folded, so a new version opens it, says so in a
 // message and leaves a red mark on the card head. The message shows once for
@@ -1267,42 +1132,6 @@ function showUpdateStatus(info) {
     const badge = head && head.querySelector('.cardBad');
     if (badge) badge.remove();
   }
-}
-
-export function setCardOpen(card, open) {
-  card.classList.toggle('collapsed', !open);
-  const arrow = card.querySelector('.cardArrow');
-  if (arrow) {
-    arrow.textContent = open ? '\u25be' : '\u25b8';
-    arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
-    arrow.title = open ? 'Fold this card' : 'Open this card';
-  }
-}
-
-function setupCardToggles() {
-  const saved = readCardOpen();
-  document.querySelectorAll('.card').forEach((card, index) => {
-    if (!card.id) card.id = 'card-auto-' + index;
-    const header = card.querySelector('.cardHead') || card.querySelector('h2');
-    if (!header || header.querySelector('.cardArrow')) return;
-    const arrow = document.createElement('button');
-    arrow.type = 'button';
-    arrow.className = 'cardArrow';
-    header.appendChild(arrow);
-    const open = Object.prototype.hasOwnProperty.call(saved, card.id)
-      ? !!saved[card.id]
-      : CARDS_OPEN_BY_DEFAULT.indexOf(card.id) >= 0;
-    setCardOpen(card, open);
-    arrow.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const next = card.classList.contains('collapsed');
-      setCardOpen(card, next);
-      const map = readCardOpen();
-      map[card.id] = next;
-      writeCardOpen(map);
-    });
-  });
 }
 
 function wireControls() {

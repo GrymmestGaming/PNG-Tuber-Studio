@@ -12,7 +12,8 @@ const FOLDER = path.join('release', 'PNGTuberAnimator-win32-x64');
 const NEEDED = [
   'index.html', 'app.js', 'models.js', 'link.js', 'util.js', 'settings.js', 'pictures.js',
   'egg.js', 'background.js', 'meters.js', 'voices.js', 'setupfile.js', 'backups.js',
-  'calibration.js', 'extras.js', 'audio.js', 'hotkeys.js', 'render.js', 'loop.js',
+  'calibration.js', 'extras.js', 'audio.js', 'hotkeys.js', 'render.js', 'loop.js', 'people.js',
+  'cards.js',
   'styles.css',
   'desktop/main.js', 'desktop/preload.js',
   'demo-setup.json', 'icon.png', 'maker-logo.png', 'package.json',
