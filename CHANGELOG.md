@@ -4,8 +4,8 @@ One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
 ## 1.20.4
-- Moved the controls out of `app.js` into `controls.js` (546 lines).
-- `app.js` is 800 lines now.
+- Moved the controls out of `app.js` into `controls.js` (543 lines).
+- `app.js` is 801 lines now.
 - Fixed the reset code: it asked `replaceState()` to swap the setup, because a
   file cannot change a name it imports.
 - Test: 2 rounds on the built folder and 2 rounds on the installed app. 42 of 42
