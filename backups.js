@@ -2,7 +2,10 @@
 
 import { normaliseState } from './settings.js';
 import { num } from './util.js';
-import { $, logToFile, renderAll, saveNow, shownModelId, state, testLevel, toast } from './app.js';
+import { $, logToFile, saveNow, state, toast } from './app.js';
+import { renderAll } from './hotkeys.js';
+import { shownModelId } from './render.js';
+import { testLevel } from './loop.js';
 
 /* ---------- backups ---------- */
 
