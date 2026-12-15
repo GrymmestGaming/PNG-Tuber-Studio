@@ -5,12 +5,10 @@ import { fileToDataUrl, isMissingPic } from './pictures.js';
 import { MODEL_SLOTS, PIC_SIZES, builtinById, isAppModel, modelSlotOf } from './settings.js';
 import { esc, num } from './util.js';
 import { activePose, firstIdle, isPictureModel } from './voices.js';
-import { $, activeModel, frameSlots, modelInSlot, overlayMode, queueSave, refreshModel, removePose, state, toast, voiceNo } from './app.js';
-import { eyesClosed, mouthState, setMouth } from './loop.js';
+import { $, activeModel, frameSlots, live, modelInSlot, overlayMode, queueSave, refreshModel, removePose, state, toast, voiceNo } from './app.js';
+import { setMouth } from './loop.js';
 
 /* ---------- rendering ---------- */
-
-export let shownModelId = null;
 
 // Pixel art keeps every pixel sharp when the avatar window is another size. The
 // switch belongs to the model, so one avatar can be pixel art and another not.
@@ -30,8 +28,8 @@ export function sendAvatarName() {
 
 export function renderArt(force) {
   const model = activeModel();
-  if (!force && model.id === shownModelId) return;
-  shownModelId = model.id;
+  if (!force && model.id === live.shownModelId) return;
+  live.shownModelId = model.id;
 
   const art = $('art');
   if (isPictureModel(model)) {
@@ -43,7 +41,7 @@ export function renderArt(force) {
       : '<div class="emptyArt">This pose has no pictures yet.<br>Add a Rest picture below.</div>';
   }
   applyPixelArt(model);
-  setMouth(mouthState, eyesClosed, true);
+  setMouth(live.mouthState, live.eyesClosed, true);
 }
 
 export function renderModelList() {

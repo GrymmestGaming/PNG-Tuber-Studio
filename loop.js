@@ -1,25 +1,18 @@
 // Levels and loop: the talk gate and the animation loop.
 
-import { REMOTE_LEVEL_MAX_AGE, audio, micMuted, micOn, remoteLevel, remoteLevelAt } from './audio.js';
+import { REMOTE_LEVEL_MAX_AGE, audio } from './audio.js';
 import { isMissingPic } from './pictures.js';
 import { clamp, num } from './util.js';
 import { activePose, isPictureModel, pickLevel, talkLevel, topLevel, voiceAnim, voiceGain, voiceGate, voiceLevels } from './voices.js';
-import { $, activeModel, linkLevel, linkSpeaking, logToFile, overlayMode, voiceNo } from './app.js';
+import { $, activeModel, linkLevel, linkSpeaking, live, logToFile, overlayMode, voiceNo } from './app.js';
 
 /* ---------- levels and loop ---------- */
 
 let levelEnv = 0;
 // The dark number fades from one level to the next, so the light does not jump.
 let darkEnv = 0;
-export let currentLevel = null;
-export let testLevel = 0;
-export let testTimer = null;
-export let mouthState = 'closed';
-export let eyesClosed = false;
 let blinkUntil = 0;
 let nextBlink = 0;
-export let lastTs = performance.now();
-export let lastStatus = '';
 // An extra avatar reports its level to the studio about ten times a second.
 let lastReport = 0;
 // The last log check of an avatar window, once every five seconds.
@@ -27,7 +20,6 @@ let lastDiag = 0;
 // The animation stops while the avatar window is hidden, to save the CPU, and
 // starts again when the window shows.
 let rafId = 0;
-export let paused = false;
 
 export function startLoop() {
   if (!rafId) rafId = requestAnimationFrame(tick);
@@ -42,11 +34,11 @@ export function rawLevel() {
   // Voice 1 draws the level the studio sends, not a mic of its own. A studio
   // that went away stops the level, so the mouth closes instead of holding the
   // last word.
-  if (remoteLevel >= 0) {
-    if (performance.now() - remoteLevelAt > REMOTE_LEVEL_MAX_AGE) return 0;
-    return remoteLevel;
+  if (live.remoteLevel >= 0) {
+    if (performance.now() - live.remoteLevelAt > REMOTE_LEVEL_MAX_AGE) return 0;
+    return live.remoteLevel;
   }
-  if (micMuted || !micOn || !audio.analyser) return 0;
+  if (live.micMuted || !live.micOn || !audio.analyser) return 0;
   audio.analyser.getFloatTimeDomainData(audio.buf);
   let sum = 0;
   for (let i = 0; i < audio.buf.length; i++) {
@@ -70,8 +62,8 @@ function envelope(current, target, dt, attackTau, releaseTau) {
 }
 
 export function setMouth(levelId, blink, force) {
-  mouthState = levelId;
-  eyesClosed = blink;
+  live.mouthState = levelId;
+  live.eyesClosed = blink;
   const level = voiceLevels().find((l) => l.id === levelId) || null;
   const top = topLevel();
   const character = $('character');
@@ -116,19 +108,19 @@ function tick(now) {
       logToFile('Frame failed: ' + (err && err.message ? err.message : err));
     }
   } finally {
-    rafId = paused ? 0 : requestAnimationFrame(tick);
+    rafId = live.paused ? 0 : requestAnimationFrame(tick);
   }
 }
 
 function drawFrame(now) {
-  const dt = clamp((now - lastTs) / 1000, 0.001, 0.05);
-  lastTs = now;
+  const dt = clamp((now - live.lastTs) / 1000, 0.001, 0.05);
+  live.lastTs = now;
 
-  let raw = Math.max(rawLevel(), testLevel);
+  let raw = Math.max(rawLevel(), live.testLevel);
   // The noise gate holds the mouth shut below its level, so a fan or a keyboard
   // does not move it. A test button always shows its picture.
   const gate = voiceGate(voiceNo);
-  if (gate.on && testLevel <= 0 && raw < num(gate.level, 0)) raw = 0;
+  if (gate.on && live.testLevel <= 0 && raw < num(gate.level, 0)) raw = 0;
 
   // A linked person has no audio in this window, so their slot gives the level
   // instead of the cable. Voice 1 is always the streamer's own mic.
@@ -140,10 +132,10 @@ function drawFrame(now) {
   const smoothing = clamp(num(anim.smoothing, 1), 0.4, 3);
   levelEnv = envelope(levelEnv, clamp(raw, 0, 1), dt, 0.03 / smoothing, 0.18 / smoothing);
 
-  currentLevel = pickLevel(levelEnv, currentLevel);
+  live.currentLevel = pickLevel(levelEnv, live.currentLevel);
   // A linked person talks or is quiet, so the mouth takes the Talk picture. The
   // wobble above still lifts and moves the body, so the avatar looks alive.
-  const level = linked >= 0 ? (linkSpeaking ? talkLevel() : null) : currentLevel;
+  const level = linked >= 0 ? (linkSpeaking ? talkLevel() : null) : live.currentLevel;
   const top = topLevel();
 
   if (now >= nextBlink) {
@@ -200,11 +192,11 @@ function drawFrame(now) {
   if (overlayMode && now - lastDiag > 15000) {
     lastDiag = now;
     const track = audio.stream && audio.stream.getAudioTracks()[0];
-    const mute = micMuted || (track && track.muted) ? ', muted' : '';
-    const source = remoteLevel >= 0 ? ', from studio' : '';
-    logToFile('Avatar ' + voiceNo + ': mic ' + (micOn ? 'on' : 'off') + source + mute
+    const mute = live.micMuted || (track && track.muted) ? ', muted' : '';
+    const source = live.remoteLevel >= 0 ? ', from studio' : '';
+    logToFile('Avatar ' + voiceNo + ': mic ' + (live.micOn ? 'on' : 'off') + source + mute
       + (track ? ', ' + track.label.slice(0, 45) : '')
-      + ', ' + Math.round(levelEnv * 100) + '%, mouth ' + mouthState
+      + ', ' + Math.round(levelEnv * 100) + '%, mouth ' + live.mouthState
       + (isPictureModel(drawnModel) ? '' : ', svg') + '.');
   }
 
@@ -215,18 +207,18 @@ function drawFrame(now) {
   // and a report of its own would only come back to it.
   if (overlayMode && voiceNo > 1 && now - lastReport > 100 && window.desktop && typeof window.desktop.reportLevel === 'function') {
     lastReport = now;
-    window.desktop.reportLevel(voiceNo, clamp(levelEnv, 0, 1), paused ? 'hidden' : micMuted ? 'muted' : 'live');
+    window.desktop.reportLevel(voiceNo, clamp(levelEnv, 0, 1), live.paused ? 'hidden' : live.micMuted ? 'muted' : 'live');
   }
 
   // status
   let status = 'idle';
-  if (micOn && level) status = top && level.id === top.id ? 'shout' : 'talk';
-  else if (micOn) status = 'live';
-  if (status !== lastStatus) {
-    lastStatus = status;
+  if (live.micOn && level) status = top && level.id === top.id ? 'shout' : 'talk';
+  else if (live.micOn) status = 'live';
+  if (status !== live.lastStatus) {
+    live.lastStatus = status;
     const el = $('status');
     el.classList.remove('live', 'talk', 'shout');
     if (status !== 'idle') el.classList.add(status);
   }
-  $('statusText').textContent = micMuted ? 'Mic closed' : level ? level.name : micOn ? 'Listening' : 'Mic off';
+  $('statusText').textContent = live.micMuted ? 'Mic closed' : level ? level.name : live.micOn ? 'Listening' : 'Mic off';
 }

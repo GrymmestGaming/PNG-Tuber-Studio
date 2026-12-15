@@ -1,11 +1,8 @@
 // Daily backups and restore.
 
-import { normaliseState } from './settings.js';
 import { num } from './util.js';
-import { $, logToFile, saveNow, state, toast } from './app.js';
+import { $, live, logToFile, replaceState, saveNow, state, toast } from './app.js';
 import { renderAll } from './hotkeys.js';
-import { shownModelId } from './render.js';
-import { testLevel } from './loop.js';
 
 /* ---------- backups ---------- */
 
@@ -101,9 +98,7 @@ export async function restoreBackup(file) {
     const saved = JSON.parse(data.text);
     const body = saved && saved.state ? saved.state : saved;
     if (!body || typeof body !== 'object' || !Array.isArray(body.models)) throw new Error('Wrong file');
-    state = normaliseState(body);
-    shownModelId = null;
-    testLevel = 0;
+    replaceState(body);
     renderAll();
     await saveNow();
     logToFile('Backup restored: ' + file.name + '.');

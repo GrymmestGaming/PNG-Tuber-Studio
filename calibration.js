@@ -3,8 +3,8 @@
 import { currentDevice } from './meters.js';
 import { clampLevels } from './settings.js';
 import { clamp } from './util.js';
-import { $, logToFile, queueSave, renderLevels, state, toast } from './app.js';
-import { micOn, startMic } from './audio.js';
+import { $, live, logToFile, queueSave, renderLevels, state, toast } from './app.js';
+import { startMic } from './audio.js';
 import { rawLevel } from './loop.js';
 
 /* ---------- level calibration ---------- */
@@ -61,8 +61,8 @@ export async function calibrateLevels() {
   const btn = $('calibrate');
   btn.disabled = true;
   try {
-    if (!micOn) await startMic(currentDevice() || undefined);
-    if (!micOn) {
+    if (!live.micOn) await startMic(currentDevice() || undefined);
+    if (!live.micOn) {
       toast('Turn the mic on first, then calibrate.', true);
       return;
     }

@@ -8,21 +8,12 @@ import { exportSetup, hasArt, importSetup } from './setupfile.js';
 import { renderBackups, restoreBackup, saveBackup } from './backups.js';
 import { bandsFromVoice, calibrateLevels } from './calibration.js';
 import { calibrateVoice } from './extras.js';
-import { REMOTE_LEVEL_MAX_AGE, audio, micMuted, micOn, receiveRemoteLevel, remoteLevel, remoteLevelAt, setDevicePick, startMic, stopMic } from './audio.js';
+import { REMOTE_LEVEL_MAX_AGE, audio, receiveRemoteLevel, setDevicePick, startMic, stopMic } from './audio.js';
 import { applyHotkeys, keyLabel, renderAll, renderHotkeys, showHotkeyStatus } from './hotkeys.js';
-import { applyPixelArt, fillFramesGrid, modelForVoice, renderArt, renderFrames, renderModelList, renderModelSlot, renderPoses, selectPose, sendAvatarName, shownModelId } from './render.js';
-import { currentLevel, lastStatus, lastTs, paused, rawLevel, startLoop, stopLoop, testLevel, testTimer } from './loop.js';
-import {
-  ALL_VOICES, EXTRA_VOICES, KEY_ACTIONS, LEVELS, MAX_MODELS, MAX_PEOPLE, MODEL_SLOTS,
-  PIC_SIZES, STARTER_MODELS, assignSlots, buildLevels, builtinById, clampLevels,
-  defaultKeys, defaultState, isAppModel, modelSlotOf, normaliseFrames, normaliseModel,
-  normaliseState,
-} from './settings.js';
-import {
-  PIC_MISSING, PIC_PREFIX, fileToDataUrl, isAnimatedWebp, isMissingPic, loadImage,
-  picClear, picGet, picId, picIdsIn, picPrune, picPut, picturesBack, picturesOut,
-  readAsDataURL,
-} from './pictures.js';
+import { applyPixelArt, fillFramesGrid, modelForVoice, renderArt, renderFrames, renderModelList, renderModelSlot, renderPoses, selectPose, sendAvatarName } from './render.js';
+import { rawLevel, startLoop, stopLoop } from './loop.js';
+import { ALL_VOICES, EXTRA_VOICES, KEY_ACTIONS, LEVELS, MAX_MODELS, MAX_PEOPLE, MODEL_SLOTS, PIC_SIZES, STARTER_MODELS, assignSlots, buildLevels, builtinById, clampLevels, defaultKeys, defaultState, isAppModel, modelSlotOf, normaliseFrames, normaliseModel, normaliseState } from './settings.js';
+import { PIC_MISSING, PIC_PREFIX, fileToDataUrl, isAnimatedWebp, isMissingPic, loadImage, picClear, picGet, picId, picIdsIn, picPrune, picPut, picturesBack, picturesOut, readAsDataURL } from './pictures.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -142,6 +133,22 @@ function ensureShownModel(sample) {
 }
 
 export let state = defaultState();
+// The live values that more than one file changes. Each file reads and writes
+// them here, so an import never needs to change.
+export const live = {
+  currentLevel: null, testLevel: 0, testTimer: null, mouthState: 'closed', eyesClosed: false,
+  lastTs: performance.now(), lastStatus: '', paused: false,
+  micOn: false, micMuted: false, remoteLevel: -1, remoteLevelAt: 0,
+  shownModelId: null,
+};
+
+// A setup file or a backup replaces the whole state. A module cannot change a
+// name it imported, so it asks this function to do it.
+export function replaceState(next) {
+  state = normaliseState(next);
+  live.shownModelId = null;
+  live.testLevel = 0;
+}
 async function hydrateState() {
   state = await loadState();
   // An old copy of the sample pictures gets the stamped ones. One fetch, once.
@@ -644,7 +651,7 @@ function renderLevelsInto(listId, levels, voice) {
     toggle.addEventListener('change', () => {
       shared.enabled = toggle.checked;
       clampLevels(state.levels);
-      currentLevel = null;
+      live.currentLevel = null;
       renderLevels();
       renderFrames();
       queueSave();
@@ -661,7 +668,7 @@ function renderLevelsInto(listId, levels, voice) {
       fromVal.textContent = Math.round(level.from * 100);
       toVal.textContent = Math.round(level.to * 100);
       pct.textContent = pctText(level);
-      currentLevel = null;
+      live.currentLevel = null;
       updateMarks();
       queueSave();
     });
@@ -675,7 +682,7 @@ function renderLevelsInto(listId, levels, voice) {
       fromVal.textContent = Math.round(level.from * 100);
       toVal.textContent = Math.round(level.to * 100);
       pct.textContent = pctText(level);
-      currentLevel = null;
+      live.currentLevel = null;
       updateMarks();
       queueSave();
     });
@@ -720,9 +727,9 @@ function renderLevelsInto(listId, levels, voice) {
 }
 
 export function playTest(level) {
-  testLevel = clamp((level.from + level.to) / 2, 0.05, 1);
-  clearTimeout(testTimer);
-  testTimer = setTimeout(() => { testLevel = 0; }, 900);
+  live.testLevel = clamp((level.from + level.to) / 2, 0.05, 1);
+  clearTimeout(live.testTimer);
+  live.testTimer = setTimeout(() => { live.testLevel = 0; }, 900);
 }
 
 // Test buttons for one extra voice. The picture shows in that voice's avatar
@@ -1334,16 +1341,16 @@ function wireControls() {
   }, (v) => Math.round(v) + '%');
 
   $('micBtn').addEventListener('click', () => {
-    if (micOn) {
+    if (live.micOn) {
       stopMic();
-      lastStatus = '';
+      live.lastStatus = '';
     } else {
       startMic(currentDevice() || undefined);
     }
   });
 
   $('deviceSelect').addEventListener('change', () => {
-    if (micOn) startMic(currentDevice() || undefined);
+    if (live.micOn) startMic(currentDevice() || undefined);
   });
 
   $('addModel').addEventListener('click', () => {
@@ -1716,7 +1723,7 @@ function wireControls() {
   window.addEventListener('storage', async (e) => {
     if (e.key !== STORE_KEY) return;
     state = await loadState();
-    shownModelId = null;
+    live.shownModelId = null;
     renderAll();
   });
 
@@ -1726,9 +1733,9 @@ function wireControls() {
     await picClear().catch((err) => console.error(err));
     // Back to the setup the app ships with.
     state = await loadState();
-    shownModelId = null;
-    testLevel = 0;
-    clearTimeout(testTimer);
+    live.shownModelId = null;
+    live.testLevel = 0;
+    clearTimeout(live.testTimer);
     renderAll();
     await saveNow();
   });
@@ -1769,9 +1776,9 @@ if (window.desktop) {
     toast('Model: ' + model.name);
   });
   window.desktop.onMicToggle(() => {
-    micMuted = !micMuted;
-    lastStatus = '';
-    toast(micMuted ? 'Mic closed.' : 'Mic open.');
+    live.micMuted = !live.micMuted;
+    live.lastStatus = '';
+    toast(live.micMuted ? 'Mic closed.' : 'Mic open.');
   });
   // The main process says which keys it could not take from Windows.
   if (typeof window.desktop.onHotkeysStatus === 'function') {
@@ -1832,17 +1839,17 @@ if (window.desktop) {
   // A hidden avatar window stops the drawing and the animation. It starts
   // again when the window comes back.
   window.desktop.onAvatarVisible((visible) => {
-    paused = !visible;
+    live.paused = !visible;
     // A hidden window stops drawing, so its last word is "hidden" and the studio
     // must not treat it as a dead input.
     if (voiceNo > 1 && window.desktop && typeof window.desktop.reportLevel === 'function') {
       window.desktop.reportLevel(voiceNo, 0, visible ? 'live' : 'hidden');
     }
-    if (paused) {
+    if (live.paused) {
       stopLoop();
       toast('Avatar hidden. The animation is off while it is hidden.');
     } else {
-      lastTs = performance.now();
+      live.lastTs = performance.now();
       startLoop();
       toast('Avatar shown.');
     }
@@ -1880,9 +1887,9 @@ if (!overlayMode && window.desktop && typeof window.desktop.reportLevel === 'fun
     let raw = clamp(rawLevel(), 0, 1);
     const gate = voiceGate(1);
     if (gate.on && raw < num(gate.level, 0)) raw = 0;
-    window.desktop.reportLevel(1, raw, micMuted ? 'muted' : 'live');
+    window.desktop.reportLevel(1, raw, live.micMuted ? 'muted' : 'live');
   }, 40);
 }
 
-lastTs = performance.now();
+live.lastTs = performance.now();
 startLoop();

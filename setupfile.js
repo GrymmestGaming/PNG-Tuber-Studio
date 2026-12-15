@@ -1,10 +1,7 @@
 // Export and import of a setup file.
 
-import { normaliseState } from './settings.js';
-import { logToFile, saveNow, state, toast } from './app.js';
+import { live, logToFile, replaceState, saveNow, state, toast } from './app.js';
 import { renderAll } from './hotkeys.js';
-import { shownModelId } from './render.js';
-import { testLevel } from './loop.js';
 
 /* ---------- setup file ---------- */
 
@@ -35,9 +32,7 @@ export async function importSetup(file) {
     const parsed = JSON.parse(await file.text());
     const saved = parsed && parsed.state ? parsed.state : parsed; // older files wrap the state
     if (!saved || typeof saved !== 'object' || !Array.isArray(saved.models)) throw new Error('Wrong file');
-    state = normaliseState(saved);
-    shownModelId = null;
-    testLevel = 0;
+    replaceState(saved);
     renderAll();
     const count = state.models.length;
     if (await saveNow()) toast('Setup loaded with ' + count + (count === 1 ? ' model.' : ' models.'));

@@ -3,27 +3,23 @@
 import { currentDevice } from './meters.js';
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, esc, num } from './util.js';
-import { $, logToFile, overlayMode, state, toast, voiceNo } from './app.js';
+import { $, live, logToFile, overlayMode, state, toast, voiceNo } from './app.js';
 
 /* ---------- audio ---------- */
 
 export const audio = { ctx: null, analyser: null, stream: null, buf: null };
-export let micOn = false;
 // The mic key closes the mic without stopping the stream, so it opens again at once.
-export let micMuted = false;
 // Voice 1 has one mic and one owner: the studio page opens it and sends the
 // level here. So the avatar stays still until the studio mic is open, and the
 // two windows never fight over the same input.
-export let remoteLevel = -1;
 // When the last level arrived. A studio that stops sending must not leave the
 // mouth open, so an old level becomes a rest.
-export let remoteLevelAt = 0;
 export const REMOTE_LEVEL_MAX_AGE = 1500;
 export function receiveRemoteLevel(voice, level, status) {
   if (Number(voice) !== voiceNo) return;
   // Only a live studio opens the mouth; hidden or muted sends a rest.
-  remoteLevel = status === 'live' ? clamp(num(level, 0), 0, 1) : 0;
-  remoteLevelAt = performance.now();
+  live.remoteLevel = status === 'live' ? clamp(num(level, 0), 0, 1) : 0;
+  live.remoteLevelAt = performance.now();
 }
 
 export async function startMic(deviceId) {
@@ -55,11 +51,11 @@ export async function startMic(deviceId) {
     const track = stream.getAudioTracks()[0];
     if (track) {
       track.addEventListener('ended', () => {
-        if (!micOn) return;
+        if (!live.micOn) return;
         restartMic('the track ended');
       });
     }
-    micOn = true;
+    live.micOn = true;
     // A start the user asked for opens the mic again after the restart limit.
     restartStopped = false;
     mutedHintShown = false;
@@ -85,7 +81,7 @@ export function stopMic() {
   if (audio.stream) audio.stream.getTracks().forEach((t) => t.stop());
   audio.stream = null;
   audio.analyser = null;
-  micOn = false;
+  live.micOn = false;
   $('micBtn').textContent = 'Enable microphone';
   $('micBtn').classList.add('primary');
   $('micHint').textContent = 'The browser asks for the mic. Each level is a band of volume.';
@@ -164,7 +160,7 @@ async function restartMic(why) {
 }
 
 function watchMic() {
-  if (!micOn || micMuted || restarting || restartStopped) return;
+  if (!live.micOn || live.micMuted || restarting || restartStopped) return;
   if (!audio.analyser || !audio.buf) return;
   repairAudioClock();
   const track = audio.stream && audio.stream.getAudioTracks()[0];
