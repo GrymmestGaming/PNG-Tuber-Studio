@@ -81,17 +81,21 @@ the keys.
 
 At the top of the studio, the name and logo stay on the left while
 the page scrolls. In the middle are two small pills. The mic pill
-shows the state of your mic: red is mic off, green is mic on, and
-amber is mic closed (the mic key closed it). Amber shows only when
-the mic key or the tray menu closed the mic: the mic is still on, but
-the app keeps the mouth closed. If you mute or turn off the headset,
-the app usually still shows green: it hears silence, so the mouth
-rests. The pill next to the mic pill shows the Discord Link (part 6).
-It is grey when the Link is off, green in a call, and red when
-something is wrong.
+shows the state of your mic:
+- Red is mic off. You turned the mic off with the button in the app.
+- Green is on and able to hear. The app gets sound from the mic.
+- Solid amber is mic closed. The app mic key (Alt+M) or the tray menu
+  closed it. The mic is still on, but the app keeps the mouth closed.
+- Blinking amber is an external mute. The app is listening but gets no
+  sound from the mic. This happens when Windows mutes it, the headset
+  mute button is on, the headset has no power, or the mic is not found.
+  The text in the pill says which one.
+The pill next to the mic pill shows the Discord Link (part 6). It is
+grey when the Link is off, green in a call, and red when something is
+wrong.
 
-On the right of the top bar are the maker logo, "Made by Grymmest
-Gaming" and the version.
+On the right of the top bar is "Made by Grymmest Gaming" with the
+version, and then the maker logo at the far right.
 
 Under that row is one tab for each card, in the same order as the
 cards. Click a tab to open that card and jump to it. A folded card
@@ -379,7 +383,10 @@ cards, so one person's fan cannot close another person's mouth.
 
 The volume meter has a thin line at the gate level. Set the slider until
 the line sits just above the quiet noise, below where your voice moves
-the meter.
+the meter. You can also drag that line on the meter with the mouse: a
+teal triangle with the word "Gate" shows above it while you drag. The
+Gate level slider moves with it. Each voice card meter has the same
+line.
 
 
 5. BRIGHTNESS AND DARKNESS

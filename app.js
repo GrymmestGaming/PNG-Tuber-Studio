@@ -148,7 +148,7 @@ export let state = defaultState();
 export const live = {
   currentLevel: null, testLevel: 0, testTimer: null, mouthState: 'closed', eyesClosed: false,
   lastTs: performance.now(), lastStatus: '', paused: false,
-  micOn: false, micMuted: false, remoteLevel: -1, remoteLevelAt: 0,
+  micOn: false, micMuted: false, micStarting: false, micFail: '', remoteLevel: -1, remoteLevelAt: 0,
   shownModelId: null,
 };
 

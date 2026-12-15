@@ -110,13 +110,25 @@ body {
   background: #5d5575; transition: background .2s;
 }
 
-/* The mic pill: red is mic off, green is mic on, amber is mic closed. */
+/* The mic pill: red is mic off in the app, green is on and able to hear, solid
+   amber is closed by the mic key, blinking amber is an external mute or a
+   missing mic. */
 .status.off { color: #ffb3b3; border-color: #5a2f3a; }
 .status.off .statusDot { background: var(--shout); box-shadow: 0 0 10px var(--shout); }
 .status.closed { color: #ffd98a; border-color: #5a4a2a; }
 .status.closed .statusDot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.status.external { color: #ffd98a; border-color: #5a4a2a; }
+.status.external .statusDot {
+  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+  animation: statusBlink 1s ease-in-out infinite;
+}
 .status.live { color: #b9f5dd; border-color: #2a4a40; }
 .status.live .statusDot { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
+
+@keyframes statusBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .2; }
+}
 
 /* The Discord Link pill next to it. Red is a fault. */
 .linkPill {
@@ -289,14 +301,20 @@ body:not(.overlay) .stage.bgTransparent .stageGlow { opacity: .55; }
   transition: width .04s linear;
 }
 
-/* The noise gate level, drawn on the meter so it can be set by eye. */
+/* The noise gate level, drawn on the meter so it can be set by eye. Drag it
+   with the mouse; a teal triangle with "Gate" shows while you drag. */
 .gateMark {
   position: absolute; top: 0; bottom: 0;
   width: 2px; left: 0;
   background: #6ff0d0;
   box-shadow: 0 0 6px rgba(111, 240, 208, .85);
   transform: translateX(-1px);
-  pointer-events: none;
+  pointer-events: auto; cursor: ew-resize; touch-action: none; z-index: 2;
+}
+
+.gateMark::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -7px; width: 14px;
 }
 
 .gateMark.off { display: none; }
@@ -512,7 +530,8 @@ input[type="range"]::-moz-range-thumb {
   outline-offset: -2px;
 }
 
-/* The maker logo, name and version sit at the top right of the top bar. */
+/* The maker logo, name and version sit at the top right of the top bar. The
+   logo is at the far right, with the text before it. */
 .maker {
   display: flex; align-items: center; gap: 8px;
   justify-self: end; text-align: right;
@@ -609,6 +628,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .bandGizmo.pair .gizmoTri { border-top-color: var(--accent2); }
+.bandGizmo.gateGizmo .gizmoTri { border-top-color: #6ff0d0; }
+.bandGizmo.gateGizmo .gizmoLetter { color: #8ff5de; }
 
 .gizmoLetter {
   position: absolute; left: 0; bottom: 9px;

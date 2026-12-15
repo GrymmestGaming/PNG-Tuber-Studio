@@ -6,7 +6,7 @@ import { renderTestButtons, renderVoiceMarks } from './meters.js';
 import { renderFrames } from './render.js';
 import { EXTRA_VOICES, clampLevels } from './settings.js';
 import { clamp, esc, num } from './util.js';
-import { commitBands, enabledLevels, voiceBands, voiceLevels } from './voices.js';
+import { commitBands, enabledLevels, voiceBands, voiceGate, voiceLevels } from './voices.js';
 
 const pctText = (level) => Math.round(level.from * 100) + '–' + Math.round(level.to * 100) + '%';
 
@@ -198,7 +198,92 @@ function startBandDrag(event, handle, levels, voice) {
   handle.addEventListener('pointercancel', end);
 }
 
+// The noise gate line on a meter can be dragged with the mouse, like a band
+// edge. A teal triangle with the word "Gate" shows while you drag. The Gate
+// level slider in the card moves with it.
+function wireGateDrag() {
+  const mark = $('gateMark');
+  if (mark && !mark.dataset.gateWired) {
+    mark.dataset.gateWired = '1';
+    mark.addEventListener('pointerdown', (event) => startGateDrag(event, mark, 1));
+  }
+  EXTRA_VOICES.forEach((voice) => {
+    const voiceMark = $('voice' + voice + 'GateMark');
+    if (!voiceMark || voiceMark.dataset.gateWired) return;
+    voiceMark.dataset.gateWired = '1';
+    voiceMark.addEventListener('pointerdown', (event) => startGateDrag(event, voiceMark, voice));
+  });
+}
+
+function startGateDrag(event, mark, voice) {
+  if (event.button && event.button !== 0) return;
+  event.preventDefault();
+  const meter = mark.parentElement;
+  const box = mark.closest('.meterBox');
+  const gizmos = box ? box.querySelector('.gizmos') : null;
+  if (!meter) return;
+  let gizmo = null;
+  if (gizmos) {
+    gizmo = document.createElement('div');
+    gizmo.className = 'bandGizmo gateGizmo show active';
+    const tri = document.createElement('span');
+    tri.className = 'gizmoTri';
+    gizmo.appendChild(tri);
+    const letter = document.createElement('span');
+    letter.className = 'gizmoLetter';
+    letter.textContent = 'Gate';
+    gizmo.appendChild(letter);
+    gizmos.appendChild(gizmo);
+  }
+  const show = (level) => {
+    const pct = (level * 100).toFixed(1) + '%';
+    mark.style.left = pct;
+    mark.title = 'Noise gate at ' + Math.round(level * 100) + '%';
+    if (gizmo) gizmo.style.left = pct;
+  };
+  const move = (e) => {
+    const rect = meter.getBoundingClientRect();
+    const x = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    // The Gate level slider goes from 0 to 30, in steps of one percent.
+    const value = clamp(Math.round(x * 100), 0, 30);
+    const level = value / 100;
+    if (voice > 1) {
+      state.voices[voice] = { ...(state.voices[voice] || {}), gate: { ...voiceGate(voice), level } };
+      const slider = $('voice' + voice + 'Gate');
+      const out = $('voice' + voice + 'GateVal');
+      if (slider) slider.value = String(value);
+      if (out) out.textContent = value + '%';
+    } else {
+      state.mic.gate = { ...(state.mic.gate || { on: true }), level };
+      const slider = $('gateLevel');
+      const out = $('gateLevelVal');
+      if (slider) slider.value = String(value);
+      if (out) out.textContent = value + '%';
+    }
+    show(level);
+    queueSave();
+  };
+  const end = () => {
+    mark.removeEventListener('pointermove', move);
+    mark.removeEventListener('pointerup', end);
+    mark.removeEventListener('pointercancel', end);
+    if (gizmo && gizmo.parentElement) gizmo.remove();
+    queueSave();
+  };
+  const startLevel = voice > 1
+    ? num(voiceGate(voice).level, 0)
+    : num(state.mic && state.mic.gate && state.mic.gate.level, 0);
+  show(startLevel);
+  try {
+    mark.setPointerCapture(event.pointerId);
+  } catch { /* no pointer capture */ }
+  mark.addEventListener('pointermove', move);
+  mark.addEventListener('pointerup', end);
+  mark.addEventListener('pointercancel', end);
+}
+
 export function renderLevels() {
+  wireGateDrag();
   renderLevelsInto('levelList', state.levels, 1);
   EXTRA_VOICES.forEach((voice) => {
     // A person's card shows all four numbers for that person.

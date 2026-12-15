@@ -33,6 +33,9 @@ export async function startMic(deviceId) {
       return;
     }
     stopMic();
+    // While the app asks for the input, the mic pill shows a blinking amber.
+    live.micStarting = true;
+    live.micFail = '';
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: false,
@@ -64,6 +67,8 @@ export async function startMic(deviceId) {
       });
     }
     live.micOn = true;
+    live.micStarting = false;
+    live.micFail = '';
     // A start the user asked for opens the mic again after the restart limit.
     restartStopped = false;
     mutedHintShown = false;
@@ -75,13 +80,24 @@ export async function startMic(deviceId) {
     await fillDevices();
   } catch (err) {
     console.error(err);
+    const name = err && err.name ? String(err.name) : '';
+    // The mic pill blinks amber for this. Only a mic that the user turned off
+    // in the app is red.
+    live.micStarting = false;
+    live.micOn = false;
+    live.micFail = name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked'
+      : name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError' ? 'missing'
+      : 'error';
+    const missing = live.micFail === 'missing';
     logToFile('Mic did not start: ' + (err && err.message ? err.message : err));
-    $('micHint').textContent = 'The mic did not start. Allow the microphone in the browser and try again.';
+    $('micHint').textContent = missing
+      ? 'No microphone was found. Check the headset or the mic, then click Enable microphone again.'
+      : 'The mic did not start. Allow the microphone in the browser and try again.';
     $('overlayMic').textContent = 'Mic blocked. Click to retry.';
     $('overlayMic').classList.add('show');
     toast(overlayMode
-      ? 'The mic did not start. Click the button to try again.'
-      : 'Mic did not start. Check the browser permission.', overlayMode);
+      ? (missing ? 'No microphone was found. Click the button to try again.' : 'The mic did not start. Click the button to try again.')
+      : (missing ? 'No microphone was found. Check the headset or the mic.' : 'Mic did not start. Check the browser permission.'), true);
   }
 }
 
@@ -123,6 +139,8 @@ function stopRestarts() {
   const message = 'The mic stopped ' + RESTART_LIMIT + ' times in five minutes, so the app stopped opening it again. Check the mic, then click Enable microphone.';
   logToFile('Mic restarts stopped: ' + RESTART_LIMIT + ' restarts in five minutes.');
   stopMic();
+  live.micStarting = false;
+  live.micFail = 'error';
   restartStopped = true;
   $('micHint').textContent = message;
   toast(message, true);

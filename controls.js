@@ -153,6 +153,8 @@ export function wireControls() {
   $('micBtn').addEventListener('click', () => {
     if (live.micOn) {
       stopMic();
+      live.micFail = '';
+      live.micStarting = false;
       live.lastStatus = '';
     } else {
       startMic(currentDevice() || undefined);

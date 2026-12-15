@@ -209,17 +209,41 @@ function drawFrame(now) {
     window.desktop.reportLevel(voiceNo, clamp(levelEnv, 0, 1), live.paused ? 'hidden' : live.micMuted ? 'muted' : 'live');
   }
 
-  // status: the dot shows the mic alone. Red is mic off, green is mic on,
-  // amber is mic closed.
+  // The mic pill. Red is mic off in the app. Green is the mic on and able to
+  // hear. Solid amber is closed by the app mic key. Blinking amber is an
+  // external problem: Windows muted it, the headset mute or power is off, the
+  // mic is gone, or the app cannot open it.
   let status = 'off';
-  if (live.micOn) status = live.micMuted ? 'closed' : 'live';
+  let note = '';
+  if (live.micOn) {
+    if (live.micMuted) status = 'closed';
+    else {
+      const track = audio.stream && audio.stream.getAudioTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        status = 'external';
+        note = 'Mic not found';
+      } else if (track.muted) {
+        status = 'external';
+        note = 'Mic muted outside';
+      } else status = 'live';
+    }
+  } else if (live.micStarting) {
+    status = 'external';
+    note = 'Finding mic…';
+  } else if (live.micFail) {
+    status = 'external';
+    note = live.micFail === 'missing' ? 'Mic not found'
+      : live.micFail === 'blocked' ? 'Mic blocked'
+      : 'Mic not working';
+  }
   if (status !== live.lastStatus) {
     live.lastStatus = status;
     const el = $('status');
-    el.classList.remove('live', 'closed', 'off');
+    el.classList.remove('live', 'closed', 'external', 'off');
     el.classList.add(status);
   }
-  $('statusText').textContent = !live.micOn ? 'Mic off'
-    : live.micMuted ? 'Mic closed'
+  $('statusText').textContent = status === 'off' ? 'Mic off'
+    : status === 'closed' ? 'Mic closed'
+    : status === 'external' ? note
     : level ? level.name : 'Listening';
 }
