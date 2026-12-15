@@ -3,6 +3,13 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.16
+- Each level row now folds with a small arrow on the right. A folded row
+  shows only the tick, the name, the percentage or "Off", and the arrow.
+  A level that is off starts folded. Ticking a level opens its row; unticking
+  it folds it. Any row can be folded or opened by hand, and the app remembers
+  the choice. This works in the Mic levels card and the Voice 2 to 4 cards.
+
 ## 1.20.15
 - The maker logo is now at the far right of the top bar, with "Made by
   Grymmest Gaming" and the version before it.
