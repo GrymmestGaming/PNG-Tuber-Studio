@@ -57,6 +57,11 @@ const calibratingVoices = new Set();
 
 export async function calibrateVoice(voice) {
   if (calibratingVoices.has(voice)) return;
+  // An extra voice measures only its own input, never the streamer's mic.
+  if (!(state.voices[voice] && state.voices[voice].device)) {
+    toast('Pick an input for voice ' + voice + ' first.', true);
+    return;
+  }
   calibratingVoices.add(voice);
   const btn = $('calibrate' + voice);
   if (btn) btn.disabled = true;

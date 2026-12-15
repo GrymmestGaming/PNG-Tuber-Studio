@@ -2,7 +2,7 @@
 
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, num } from './util.js';
-import { $, live, personName, state, voiceNo } from './app.js';
+import { $, link, live, personName, state, voiceNo } from './app.js';
 import { playTest } from './levels.js';
 import { enabledLevels, voiceBands, voiceGate } from './voices.js';
 
@@ -63,6 +63,11 @@ export function paintVoiceWatch(voice) {
   let warn = false;
   if (!on) {
     text = label.charAt(0).toUpperCase() + label.slice(1) + ' is off.';
+  } else if (!link.personInSlot(voice) && !(state.voices[voice] && state.voices[voice].device)) {
+    // An extra voice never uses the system default mic, because that is often
+    // voice 1's own mic. So it stays still until its own input is picked.
+    text = 'Pick an input for ' + label + '. The avatar sits still until then.';
+    warn = true;
   } else if (!live || !live.at) {
     text = 'Waiting for avatar ' + voice + ' to open…';
     warn = Date.now() - (live && live.first ? live.first : Date.now()) > 6000;

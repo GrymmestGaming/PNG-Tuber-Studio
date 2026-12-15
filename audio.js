@@ -24,13 +24,21 @@ export function receiveRemoteLevel(voice, level, status) {
 
 export async function startMic(deviceId) {
   try {
+    // An extra voice needs its own input. The system default is usually the
+    // streamer's own mic, which is voice 1, so an extra voice never falls back
+    // to it. With no input picked, that avatar stays still.
+    const pick = voiceNo > 1 ? (deviceId || currentDevice()) : deviceId;
+    if (voiceNo > 1 && !pick) {
+      logToFile('Mic for voice ' + voiceNo + ' is not open: pick an input for this person.');
+      return;
+    }
     stopMic();
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: false,
         noiseSuppression: false,
         autoGainControl: false,
-        ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+        ...(pick ? { deviceId: { exact: pick } } : {}),
       },
     });
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -203,10 +211,10 @@ export function setDevicePick(select, pick) {
 }
 
 // Build one input list from the devices this PC offers, then select the pick.
-function fillDeviceSelect(select, inputs, pick) {
+function fillDeviceSelect(select, inputs, pick, emptyLabel) {
   if (!select) return;
   const wanted = typeof pick === 'string' ? pick : select.value;
-  select.innerHTML = '<option value="">System default</option>' +
+  select.innerHTML = '<option value="">' + esc(emptyLabel || 'System default') + '</option>' +
     inputs.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Microphone ' + (i + 1))}</option>`).join('');
   setDevicePick(select, wanted);
 }
@@ -216,9 +224,10 @@ async function fillDevices() {
     const devices = await navigator.mediaDevices.enumerateDevices();
     const inputs = devices.filter((d) => d.kind === 'audioinput');
     fillDeviceSelect($('deviceSelect'), inputs);
-    // Each extra voice has its own list and keeps its own pick.
+    // Each extra voice has its own list and keeps its own pick. There is no
+    // system default for an extra voice: it needs its own input.
     EXTRA_VOICES.forEach((voice) => {
-      fillDeviceSelect($('deviceSelect' + voice), inputs, (state.voices[voice] && state.voices[voice].device) || '');
+      fillDeviceSelect($('deviceSelect' + voice), inputs, (state.voices[voice] && state.voices[voice].device) || '', 'Pick an input');
     });
   } catch {
     /* device list is optional */
