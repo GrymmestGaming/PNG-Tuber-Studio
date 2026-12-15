@@ -27,6 +27,10 @@
           <span id="linkPillText">Link: not running</span>
         </div>
       </div>
+      <div class="maker" id="makerBar">
+        <img id="makerLogo" src="maker-logo.png" alt="Grymmest Gaming" title="Grymmest Gaming">
+        <span>Made by Grymmest Gaming<span class="version" id="version"></span></span>
+      </div>
     </div>
     <nav class="tabs" id="tabBar" aria-label="Cards"></nav>
   </header>
@@ -44,7 +48,10 @@
         <div class="levels">
           <div class="levelRow single">
             <span class="levelName" id="levelReadout">Rest</span>
-            <div class="meter" id="meter"><div class="fill" id="levelFill"></div><div class="marks" id="levelMarks"></div><div class="gateMark off" id="gateMark"></div></div>
+            <div class="meterBox">
+              <div class="meter" id="meter"><div class="fill" id="levelFill"></div><div class="marks" id="levelMarks"></div><div class="gateMark off" id="gateMark"></div></div>
+              <div class="gizmos" id="levelGizmos"></div>
+            </div>
             <span class="levelValue" id="levelValue">0%</span>
           </div>
         </div>
@@ -310,13 +317,6 @@
 
     </aside>
   </main>
-
-  <footer class="maker" id="makerBar">
-    <img id="makerLogo" src="maker-logo.png" alt="Grymmest Gaming" title="Grymmest Gaming">
-    <span>Made by Grymmest Gaming<span class="version" id="version"></span></span>
-    <button type="button" class="makerHide" id="makerHide" title="Hide the footer" aria-label="Hide the footer">▾</button>
-  </footer>
-  <button type="button" class="makerTab" id="makerTab" title="Show the footer" aria-label="Show the footer">▴</button>
 </div>
 
 <button type="button" class="ovMic" id="overlayMic">Click to start mic</button>

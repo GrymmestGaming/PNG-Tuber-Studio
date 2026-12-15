@@ -87,7 +87,7 @@ function voiceCardHtml(voice) {
           <div class="cardSub">Their levels ${infoBtn('voice' + voice + 'LevelsHint', 'their levels')}</div>
           <div class="levelRow single">
             <span class="levelName" id="voice${voice}MeterName">Rest</span>
-            <div class="meter"><div class="fill" id="voice${voice}Fill"></div><div class="marks" id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div>
+            <div class="meterBox"><div class="meter"><div class="fill" id="voice${voice}Fill"></div><div class="marks" id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div><div class="gizmos" id="voice${voice}Gizmos"></div></div>
             <span class="levelValue" id="voice${voice}MeterValue">0%</span>
           </div>
           <p class="hint" id="voice${voice}Watch">Voice ${voice} is off.</p>

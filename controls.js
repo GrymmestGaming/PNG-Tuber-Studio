@@ -363,27 +363,6 @@ export function wireControls() {
   const makerLogo = $('makerLogo');
   if (makerLogo) makerLogo.addEventListener('click', playEasterEgg);
 
-  // The footer stays at the bottom of the window. The small button on it drops
-  // it down, so it covers nothing on a small window. A small tab at the bottom
-  // edge brings it back.
-  const makerBar = $('makerBar');
-  const makerTab = $('makerTab');
-  const makerHide = $('makerHide');
-  const FOOTER_KEY = 'pngtuber-footer-down';
-  const setFooterDown = (down) => {
-    if (!makerBar || !makerTab) return;
-    makerBar.classList.toggle('down', !!down);
-    makerTab.classList.toggle('show', !!down);
-    try { localStorage.setItem(FOOTER_KEY, down ? '1' : '0'); } catch { /* no storage */ }
-  };
-  if (makerBar && makerTab && makerHide) {
-    let savedDown = false;
-    try { savedDown = localStorage.getItem(FOOTER_KEY) === '1'; } catch { /* no storage */ }
-    setFooterDown(savedDown);
-    makerHide.addEventListener('click', () => setFooterDown(true));
-    makerTab.addEventListener('click', () => setFooterDown(false));
-  }
-
   $('spoutOn').addEventListener('change', (e) => {
     state.spout = { ...(state.spout || {}), on: e.target.checked };
     applySpout();

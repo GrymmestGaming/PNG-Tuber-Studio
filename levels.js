@@ -40,14 +40,19 @@ export function levelTags(levels) {
   return tags;
 }
 
-// Draw the bands and the grab handles of one meter. Each band has two handles:
-// the start shows [T and the end shows T]. The gap between them is the band.
-// The numbers stay on the From and To sliders in the panel.
+// Draw the bands of one meter. Each band has two invisible grab zones at its
+// ends. When a grab zone is pressed, a small triangle appears above that end,
+// with the letter of the level above it. The triangle at the other end of the
+// same band lights up too, so the pair shows. The numbers stay on the From and
+// To sliders in the panel.
 export function paintBands(marksId, levels, voice) {
   const marks = $(marksId);
   if (!marks) return;
+  const box = marks.closest('.meterBox');
+  const gizmos = box ? box.querySelector('.gizmos') : null;
   const tags = levelTags(levels);
   marks.innerHTML = '';
+  if (gizmos) gizmos.innerHTML = '';
   const on = levels.filter((level) => level.enabled !== false);
   on.forEach((level) => {
     const band = document.createElement('div');
@@ -63,20 +68,30 @@ export function paintBands(marksId, levels, voice) {
       handle.dataset.level = level.id;
       handle.dataset.edge = edge;
       handle.title = level.name + (edge === 'from' ? ' start' : ' end') + '. Drag to move.';
-      const tag = document.createElement('span');
-      tag.className = 'bandTag';
-      const text = tags[level.id] || '?';
-      tag.textContent = edge === 'from' ? '[' + text : text + ']';
-      handle.appendChild(tag);
       handle.addEventListener('pointerdown', (event) => startBandDrag(event, handle, levels, voice));
       marks.appendChild(handle);
+      if (!gizmos) return;
+      const gizmo = document.createElement('div');
+      gizmo.className = 'bandGizmo ' + edge;
+      gizmo.dataset.level = level.id;
+      gizmo.dataset.edge = edge;
+      const tri = document.createElement('span');
+      tri.className = 'gizmoTri';
+      gizmo.appendChild(tri);
+      const letter = document.createElement('span');
+      letter.className = 'gizmoLetter';
+      letter.textContent = tags[level.id] || '?';
+      gizmo.appendChild(letter);
+      gizmos.appendChild(gizmo);
     });
   });
   placeBands(marks, levels);
 }
 
-// Move the bands and their handles to match the numbers they hold.
+// Move the bands, their grab zones and the triangles to match the numbers.
 function placeBands(marks, levels) {
+  const box = marks.closest('.meterBox');
+  const gizmos = box ? box.querySelector('.gizmos') : null;
   levels.forEach((level) => {
     if (level.enabled === false) return;
     const band = marks.querySelector('.band[data-level="' + level.id + '"]');
@@ -84,10 +99,39 @@ function placeBands(marks, levels) {
       band.style.left = (level.from * 100) + '%';
       band.style.width = Math.max(0.5, (level.to - level.from) * 100) + '%';
     }
-    const from = marks.querySelector('.bandHandle.from[data-level="' + level.id + '"]');
-    if (from) from.style.left = (level.from * 100).toFixed(2) + '%';
-    const to = marks.querySelector('.bandHandle.to[data-level="' + level.id + '"]');
-    if (to) to.style.left = (level.to * 100).toFixed(2) + '%';
+    ['from', 'to'].forEach((edge) => {
+      const value = edge === 'from' ? level.from : level.to;
+      const handle = marks.querySelector('.bandHandle.' + edge + '[data-level="' + level.id + '"]');
+      if (handle) handle.style.left = (value * 100).toFixed(2) + '%';
+      if (!gizmos) return;
+      const gizmo = gizmos.querySelector('.bandGizmo.' + edge + '[data-level="' + level.id + '"]');
+      if (gizmo) gizmo.style.left = (value * 100).toFixed(2) + '%';
+    });
+  });
+}
+
+// Show the triangle of the end that is dragged, and light up the triangle at
+// the other end of the same band as its pair.
+function showBandGizmos(marks, levelId, edge) {
+  const box = marks.closest('.meterBox');
+  const gizmos = box ? box.querySelector('.gizmos') : null;
+  if (!gizmos) return;
+  gizmos.querySelectorAll('.bandGizmo').forEach((gizmo) => {
+    const mine = gizmo.dataset.level === levelId;
+    const active = mine && gizmo.dataset.edge === edge;
+    const pair = mine && !active;
+    gizmo.classList.toggle('show', active || pair);
+    gizmo.classList.toggle('active', active);
+    gizmo.classList.toggle('pair', pair);
+  });
+}
+
+function hideBandGizmos(marks) {
+  const box = marks.closest('.meterBox');
+  const gizmos = box ? box.querySelector('.gizmos') : null;
+  if (!gizmos) return;
+  gizmos.querySelectorAll('.bandGizmo').forEach((gizmo) => {
+    gizmo.classList.remove('show', 'active', 'pair');
   });
 }
 
@@ -107,7 +151,7 @@ function syncLevelRows(listId, levels) {
     if (toEl) toEl.value = (level.to * 100).toFixed(1);
     if (fromVal) fromVal.textContent = Math.round(level.from * 100);
     if (toVal) toVal.textContent = Math.round(level.to * 100);
-    if (pct) pct.textContent = pctText(level);
+    if (pct) pct.textContent = level.enabled === false ? 'Off' : pctText(level);
   });
 }
 
@@ -122,6 +166,7 @@ function startBandDrag(event, handle, levels, voice) {
   if (!meter || !level) return;
   const edge = handle.dataset.edge;
   const listId = voice > 1 ? 'levelList' + voice : 'levelList';
+  showBandGizmos(marks, level.id, edge);
   const move = (e) => {
     const rect = meter.getBoundingClientRect();
     const x = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
@@ -139,6 +184,7 @@ function startBandDrag(event, handle, levels, voice) {
     handle.removeEventListener('pointermove', move);
     handle.removeEventListener('pointerup', end);
     handle.removeEventListener('pointercancel', end);
+    hideBandGizmos(marks);
     // Draw the handles again from the saved numbers, ready for the next drag.
     if (voice > 1) renderVoiceMarks(voice);
     else updateMarks();

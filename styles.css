@@ -28,7 +28,7 @@ body {
   min-height: 100vh;
 }
 
-.app { max-width: 1440px; margin: 0 auto; padding: 16px 16px 84px; }
+.app { max-width: 1440px; margin: 0 auto; padding: 16px; }
 
 /* The top bar stays on the page while it scrolls: brand, the two pills and one
    tab for each card. */
@@ -43,11 +43,16 @@ body {
 }
 
 .topRow {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; flex-wrap: wrap;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 12px;
 }
 
-.topPills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.topRow .brand { justify-self: start; min-width: 0; }
+
+.topPills {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; flex-wrap: wrap;
+}
 
 .tabs {
   display: flex; gap: 6px;
@@ -247,6 +252,7 @@ body:not(.overlay) .stage.bgTransparent .stageGlow { opacity: .55; }
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr) 38px;
   align-items: center; gap: 10px;
+  padding-top: 18px;
   font-size: 12px; color: var(--muted);
 }
 
@@ -259,14 +265,16 @@ body:not(.overlay) .stage.bgTransparent .stageGlow { opacity: .55; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+.meterBox { position: relative; min-width: 0; }
+
 .meter .marks { position: absolute; inset: 0; pointer-events: none; }
 
-/* The taller volume meter holds a band for each level, with one grab handle at
-   each end. The handles are a visual reference; the numbers stay in the panel. */
+/* The thin volume meter, as before. The grab zones on the band edges have no
+   look of their own; their triangles show while a band edge is dragged. */
 .meter {
   position: relative;
-  height: 30px;
-  border-radius: 10px;
+  height: 10px;
+  border-radius: 999px;
   background: #241c39;
   overflow: hidden;
   border: 1px solid #2f2648;
@@ -504,19 +512,12 @@ input[type="range"]::-moz-range-thumb {
   outline-offset: -2px;
 }
 
-/* The footer stays at the bottom of the window. The small button on it drops
-   it down, and a small tab at the bottom edge brings it back. */
+/* The maker logo, name and version sit at the top right of the top bar. */
 .maker {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 6px 56px;
-  background: rgba(13, 10, 21, .96);
-  border-top: 1px solid var(--line);
-  color: var(--muted); font-size: 12px;
-  transition: transform .2s ease;
+  display: flex; align-items: center; gap: 8px;
+  justify-self: end; text-align: right;
+  color: var(--muted); font-size: 12px; line-height: 1.15;
 }
-
-.maker.down { transform: translateY(110%); }
 
 .maker .version {
   display: block;
@@ -526,33 +527,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .maker img {
-  width: 40px; height: 40px;
+  width: 36px; height: 36px;
   object-fit: contain;
   flex: none;
 }
-
-.makerHide {
-  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-  width: 30px; height: 30px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--panel2);
-  color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer;
-  display: grid; place-items: center;
-}
-
-.makerHide:hover { color: var(--text); border-color: var(--accent); }
-
-.makerTab {
-  display: none; position: fixed; right: 20px; bottom: 0; z-index: 26;
-  width: 46px; height: 20px;
-  border: 1px solid var(--line); border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  background: var(--panel2); color: var(--muted);
-  font-size: 11px; line-height: 1; cursor: pointer;
-  align-items: center; justify-content: center;
-}
-
-.makerTab.show { display: flex; }
-.makerTab:hover { color: var(--text); border-color: var(--accent); }
 
 .checkRow input[type="checkbox"] {
   width: 15px; height: 15px;
@@ -591,44 +569,57 @@ input[type="range"]::-moz-range-thumb {
 
 /* The meter shows one band for each level that is on. */
 .meter .band {
-  position: absolute; top: 0; bottom: 0;
-  background: rgba(142, 232, 195, .22);
+  position: absolute; top: -2px; bottom: -2px;
+  background: rgba(142, 232, 195, .28);
+  border-left: 2px solid rgba(255, 255, 255, .85);
+  border-right: 2px solid rgba(255, 255, 255, .85);
   pointer-events: none;
 }
 
-/* The two grab handles of a band. The start shows [T and the end shows T]. */
+/* The invisible grab zone at each end of a band. */
 .bandHandle {
-  position: absolute; top: 0; bottom: 0; width: 0;
+  position: absolute; top: -2px; bottom: -2px; width: 0;
   pointer-events: auto; cursor: ew-resize; touch-action: none;
   z-index: 2;
 }
 
-.bandHandle::before {
-  content: "";
-  position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
-  background: rgba(255, 255, 255, .9);
-  border-radius: 999px;
-  box-shadow: 0 0 4px rgba(255, 255, 255, .35);
-}
-
-/* A wider invisible box around the line, so the handle is easy to grab. */
 .bandHandle::after {
   content: "";
   position: absolute; top: 0; bottom: 0; left: -7px; width: 14px;
 }
 
-.bandHandle:hover::before { background: var(--accent); }
+/* The triangles that show above the meter while an end is dragged. The active
+   end is yellow with the level letter above it. The other end of the same band
+   is mint, so the pair shows. */
+.gizmos { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 
-.bandTag {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  font-size: 11px; font-weight: 700; line-height: 1;
-  color: #f5f0ff; white-space: nowrap; pointer-events: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
-  letter-spacing: .2px;
+.bandGizmo {
+  position: absolute; bottom: 100%; width: 0; height: 0;
+  opacity: 0; transition: opacity .1s;
 }
 
-.bandHandle.from .bandTag { left: 3px; }
-.bandHandle.to .bandTag { right: 3px; }
+.bandGizmo.show { opacity: 1; }
+
+.gizmoTri {
+  position: absolute; left: -5px; bottom: 0;
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--accent);
+}
+
+.bandGizmo.pair .gizmoTri { border-top-color: var(--accent2); }
+
+.gizmoLetter {
+  position: absolute; left: 0; bottom: 9px;
+  transform: translateX(-50%);
+  font-size: 10px; font-weight: 700; line-height: 1;
+  color: var(--accent); white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  opacity: 0;
+}
+
+.bandGizmo.active .gizmoLetter { opacity: 1; }
 
 .is-hidden { display: none !important; }
 
@@ -826,8 +817,6 @@ body.overlay .app {
 body.overlay .topbar,
 body.overlay .panel,
 body.overlay .stageFoot,
-body.overlay .maker,
-body.overlay .makerTab,
 body.overlay .toast {
   display: none;
 }
@@ -877,7 +866,7 @@ body.overlay .character {
 
 .toast {
   position: fixed;
-  left: 50%; bottom: 74px;
+  left: 50%; bottom: 22px;
   transform: translate(-50%, 20px);
   background: #241b3a;
   border: 1px solid #45356b;

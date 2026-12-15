@@ -79,21 +79,23 @@ need them: mic levels, the test tools, models, pictures, animation,
 Link (Spout2), the other voices, saved people, setup and backup, and
 the keys.
 
-At the top of the studio, the name and logo stay in view while the page
-scrolls. Next to them are two small pills. The mic pill shows the state
-of your mic: red is mic off, green is mic on, and amber is mic closed
-(the mic key closed it). The pill next to it shows the Discord Link
-(part 6). It is grey when the Link is off, green in a call, and red
-when something is wrong.
+At the top of the studio, the name and logo stay on the left while
+the page scrolls. In the middle are two small pills. The mic pill
+shows the state of your mic: red is mic off, green is mic on, and
+amber is mic closed (the mic key closed it). Amber shows only when
+the mic key or the tray menu closed the mic: the mic is still on, but
+the app keeps the mouth closed. If you mute or turn off the headset,
+the app usually still shows green: it hears silence, so the mouth
+rests. The pill next to the mic pill shows the Discord Link (part 6).
+It is grey when the Link is off, green in a call, and red when
+something is wrong.
 
-Under those pills is one tab for each card, in the same order as the
+On the right of the top bar are the maker logo, "Made by Grymmest
+Gaming" and the version.
+
+Under that row is one tab for each card, in the same order as the
 cards. Click a tab to open that card and jump to it. A folded card
 opens first.
-
-At the bottom of the window is a small footer with the logo, "Made by
-Grymmest Gaming" and the version. Click the small arrow on the footer
-to drop it down, so it hides. A small tab at the bottom edge brings
-it back.
 
 Each card has a small arrow at the right of its title. Click the arrow
 to fold the card, and click it again to open it. The app remembers what
@@ -329,14 +331,16 @@ Undo button. Press it to put the model back, with its pictures.
    the mouth closes. This stops a short loud word from jumping up a
    level. The sliders move in steps of half a percent.
 
-The volume meter under the avatar is taller, so it can show a grab
-handle at each end of each band. The start handle shows [T and the end
-handle shows T], with the first letter of the level name. The gap
-between them is the band. Drag a handle with the mouse to move that
-end of the band. The From and To sliders in the card move with it, and
-stay as the place for exact numbers. When a band is narrow, the two
-handles sit close, so use the sliders for small moves. The meters in
-the Voice 2, 3 and 4 cards have the same handles.
+The volume meter under the avatar is thin, as before. Each band has
+a grab area at its start and at its end. Click the end of a band and
+drag it: a small triangle appears above that end, with the first
+letter of the level above it. The triangle at the other end of the
+same band lights up in green too, so you can see the pair. Move left
+or right to change where the band starts or ends, then let go. The
+triangles go away. The From and To sliders in the card move with it,
+and stay as the place for exact numbers. When two bands touch, their
+ends sit close together, so use the sliders for small moves. The
+meters in the Voice 2, 3 and 4 cards work the same way.
 5. A level has a name, and you can change it. Click the name in its
    row and type the word you use, for example Laugh or Angry. The
    name shows on the meter, on the Test button and in the picture
@@ -435,7 +439,7 @@ Open the card Voice 2, Voice 3 or Voice 4 and tick its switch.
    Window Capture source, or send it with Spout2 (part 8).
 
 Each voice card also has a small volume meter, with the same grab
-handles on its bands. The line under it says "Listening to voice 3"
+areas and triangles on its bands. The line under it says "Listening to voice 3"
 when that avatar answers, or "Listening to Alan" when you gave that
 person a name. It turns red when the avatar stops answering, or when
 that input has made no sound at all. So a dead cable shows itself
