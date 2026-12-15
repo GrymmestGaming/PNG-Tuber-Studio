@@ -3,6 +3,24 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.13
+- The volume meters are taller and show a grab handle at each end of each
+  band. The start handle shows [T and the end handle shows T], with the
+  first letter of the level name. Drag a handle to move the band; the From
+  and To sliders move with it and keep the numbers. The Voice 2 to 4 card
+  meters have the same handles.
+- New top bar that stays in view: brand, mic pill, Link pill and one tab
+  for each card. Click a tab to open and jump to its card.
+- New footer that stays at the bottom: logo, "Made by Grymmest Gaming" and
+  version. The small arrow on it drops it down, and a small tab at the
+  bottom edge brings it back.
+- The mic pill is red for mic off, green for mic on, and amber for mic
+  closed.
+- New Link pill next to the mic pill: it shows what the Discord Link does
+  and turns red on a fault (no word from the Link for 15 s, a call with no
+  streamer, or a call the Link cannot see).
+- The Spout2 card and tab are now called "Link (Spout2)".
+
 ## 1.20.12
 - The information button is now a small letter i in a circle, in place of the
   eye. Click it to show or hide the text that explains the control.
