@@ -84,6 +84,23 @@
         <p class="hint">The key works while a game has focus. A closed mic shows the Rest picture. Change the key in the Hotkeys card.</p>
       </section>
 
+      <section class="card" id="card-test">
+        <h2>Test and reset</h2>
+        <div class="row" id="testRow"></div>
+        <p class="hint" id="updateState"></p>
+        <div class="row">
+          <button class="btn tiny ghost is-hidden" id="updateBtn">Get the new version</button>
+        </div>
+        <div class="row">
+          <button class="btn tiny ghost" id="reportBtn">Report a problem</button>
+          <button class="btn tiny ghost" id="saveLog">Save log file</button>
+          <button class="btn tiny ghost" id="openLogs">Open log folder</button>
+          <button class="btn tiny ghost danger" id="resetAll">Reset all</button>
+        </div>
+        <p class="hint">If something goes wrong, press Save log file. The app puts one text file on your Desktop. Drag that file into your report on GitHub. The log says what the app did, and it does not hold your pictures. Open log folder shows the same file on this PC.</p>
+        <p class="hint">Test works without a mic. It shows the mouth and eye animation.</p>
+      </section>
+
       <section class="card" id="card-models">
         <div class="cardHead">
           <h2>Models</h2>
@@ -94,6 +111,11 @@
           stream or in a video you publish. Replace it with your own pictures.
           Mint, Nova, Astrid and Leon are the app's own art, and you may use them.</p>
         <div class="modelGrid" id="modelList"></div>
+        <label class="checkRow">
+          <input type="checkbox" id="avatarOnTop" checked>
+          <span>Keep avatar windows above other windows</span>
+        </label>
+        <p class="hint">Turn this off to let a fullscreen game cover the avatars. OBS still captures them, and Spout2 still sends them. Each avatar window must stay open and must not be minimised.</p>
         <p class="hint">Click a model to show it on your own avatar. Each model has its own pictures. For another person, use their own card: it holds their model, their pictures and their settings in one place. A number on a card is its key slot. <b>R</b> means a reserve: you can keep up to 24 models, and 8 of them hold the keys.</p>
         <p class="hint">The guide has a map of every card and the common jobs: press <b>How to use the app</b> under the avatar.</p>
       </section>
@@ -147,6 +169,27 @@
           <button class="btn tiny ghost" id="clearFrames">Use drawing instead</button>
           <button class="btn tiny ghost danger" id="deleteModel">Delete model</button>
         </div>
+        <div class="cardSub">Background</div>
+        <div class="segmented" id="bgModes">
+          <button type="button" data-bg="transparent">Transparent</button>
+          <button type="button" data-bg="color">Plain colour</button>
+          <button type="button" data-bg="image">Picture</button>
+        </div>
+        <label class="field" id="bgColorField">
+          <span class="fieldLabel">Colour</span>
+          <input type="color" id="bgColor" value="#1a142c">
+        </label>
+        <div class="slot" id="bgImageSlot" hidden>
+          <div class="slotPreview"><span>No picture</span></div>
+          <div>
+            <div class="slotTitle">Background picture</div>
+            <div class="slotSub">PNG, WebP or JPEG</div>
+          </div>
+          <input type="file" accept="image/*" hidden>
+          <button type="button" class="slotRemove" id="bgRemove" title="Remove picture">×</button>
+        </div>
+        <p class="hint">The background belongs to this model, so each character keeps its own. Transparent shows only your character. A plain colour or your own picture fills the frame behind the character.</p>
+        <p class="hint">For OBS, use <b>Window Capture</b> and pick the avatar window. The clear background is kept. Keep that window open: OBS captures it even when your game covers it. Do not minimise it. If a black box shows, use <b>Plain colour</b> with a colour your character does not use, for example green, and add a <b>Chroma Key</b> filter to the source.</p>
       </section>
 
       <section class="card" id="card-animation">
@@ -170,30 +213,6 @@
         </label>
         <p class="hint">Dark at rest sets the light while no level is on. At 0 % the picture keeps its own light. Each level has its own Dark number in the Mic levels card, so Whisper can sit dark and Loud can be bright. The change fades, so it does not jump.</p>
         <p class="hint">Blink speed changes how often the eyes blink. Eyes shut changes how long they stay closed. 125 ms is a normal blink: 400 ms makes a long blink, 60 ms a fast one. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
-      </section>
-
-      <section class="card" id="card-background">
-        <h2>Background</h2>
-        <div class="segmented" id="bgModes">
-          <button type="button" data-bg="transparent">Transparent</button>
-          <button type="button" data-bg="color">Plain colour</button>
-          <button type="button" data-bg="image">Picture</button>
-        </div>
-        <label class="field" id="bgColorField">
-          <span class="fieldLabel">Colour</span>
-          <input type="color" id="bgColor" value="#1a142c">
-        </label>
-        <div class="slot" id="bgImageSlot" hidden>
-          <div class="slotPreview"><span>No picture</span></div>
-          <div>
-            <div class="slotTitle">Background picture</div>
-            <div class="slotSub">PNG, WebP or JPEG</div>
-          </div>
-          <input type="file" accept="image/*" hidden>
-          <button type="button" class="slotRemove" id="bgRemove" title="Remove picture">×</button>
-        </div>
-        <p class="hint">Transparent shows only your character. A plain colour or your own picture fills the frame.</p>
-        <p class="hint">For OBS, use <b>Window Capture</b> and pick the avatar window. The clear background is kept. Keep that window open: OBS captures it even when your game covers it. Do not minimise it. If a black box shows, use <b>Plain colour</b> with a colour your character does not use, for example green, and add a <b>Chroma Key</b> filter to the source.</p>
       </section>
 
       <section class="card" id="card-spout">
@@ -242,11 +261,6 @@
 
       <section class="card" id="card-avatar">
         <h2>Avatar window</h2>
-        <label class="checkRow">
-          <input type="checkbox" id="avatarOnTop" checked>
-          <span>Keep the avatar above other windows</span>
-        </label>
-        <p class="hint">Turn this off to let a fullscreen game cover the avatar. OBS still captures it. The avatar window must stay open and must not be minimised.</p>
         <label class="field">
           <span class="fieldLabel">Window size <b id="avatarSizeVal">260</b> px</span>
           <input type="range" id="avatarSize" min="120" max="1000" step="10" value="260">
@@ -258,34 +272,13 @@
         </div>
       </section>
 
-      <section class="card" id="card-setup">
-        <h2>Setup file</h2>
+      <section class="card" id="card-backup">
+        <h2>Setup and backup</h2>
         <div class="row">
           <button class="btn tiny ghost" id="exportSetup">Export setup</button>
           <button class="btn tiny ghost" id="importSetup">Import setup</button>
         </div>
-        <p class="hint">A setup file holds your levels, pictures and keys. Use it to move your setup to another PC. The Backup card keeps copies on this PC.</p>
-      </section>
-
-      <section class="card" id="card-test">
-        <h2>Test and reset</h2>
-        <div class="row" id="testRow"></div>
-        <p class="hint" id="updateState"></p>
-        <div class="row">
-          <button class="btn tiny ghost is-hidden" id="updateBtn">Get the new version</button>
-        </div>
-        <div class="row">
-          <button class="btn tiny ghost" id="reportBtn">Report a problem</button>
-          <button class="btn tiny ghost" id="saveLog">Save log file</button>
-          <button class="btn tiny ghost" id="openLogs">Open log folder</button>
-          <button class="btn tiny ghost danger" id="resetAll">Reset all</button>
-        </div>
-        <p class="hint">If something goes wrong, press Save log file. The app puts one text file on your Desktop. Drag that file into your report on GitHub. The log says what the app did, and it does not hold your pictures. Open log folder shows the same file on this PC.</p>
-        <p class="hint">Test works without a mic. It shows the mouth and eye animation.</p>
-      </section>
-
-      <section class="card" id="card-backup">
-        <h2>Backup</h2>
+        <p class="hint">A setup file holds your levels, pictures and keys. Use it to move your setup to another PC.</p>
         <p class="hint">A backup holds your whole setup and every picture in one file on this PC. Your models live nowhere else, so a backup is the only way back after a Windows reinstall or a reset.</p>
         <div class="row">
           <button class="btn tiny" id="backupNow">Save a backup now</button>

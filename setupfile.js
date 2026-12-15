@@ -6,7 +6,7 @@ import { renderAll } from './hotkeys.js';
 /* ---------- setup file ---------- */
 
 export function hasArt() {
-  if (state.background && state.background.image) return true;
+  if (state.models.some((m) => m.background && m.background.image)) return true;
   return state.models.some((m) => m.poses.some((p) => Object.keys(p.frames || {}).length > 0));
 }
 

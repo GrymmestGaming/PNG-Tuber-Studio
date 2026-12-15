@@ -1,12 +1,22 @@
-// The card that sets what sits behind the character.
+// What sits behind each character. The background belongs to the model, so one
+// avatar can use a plain colour and another a picture.
 
 import { isMissingPic } from './pictures.js';
-import { $, queueSave, state } from './app.js';
+import { $, activeModel, queueSave } from './app.js';
 
 /* ---------- background ---------- */
 
+const EMPTY_BG = { mode: 'transparent', color: '#1a142c', image: null };
+
+// The background of the model this window draws.
+export function modelBackground() {
+  const model = activeModel();
+  if (!model.background) model.background = { ...EMPTY_BG };
+  return model.background;
+}
+
 export function applyBackground() {
-  const bg = state.background || {};
+  const bg = modelBackground();
   const stage = $('stage');
   stage.classList.remove('bgTransparent', 'bgColor', 'bgImage');
   stage.style.backgroundColor = '';
@@ -23,7 +33,7 @@ export function applyBackground() {
 }
 
 export function renderBackgroundUI() {
-  const bg = state.background;
+  const bg = modelBackground();
   document.querySelectorAll('#bgModes button').forEach((b) => {
     b.classList.toggle('active', b.dataset.bg === bg.mode);
   });
@@ -38,7 +48,8 @@ export function renderBackgroundUI() {
 }
 
 export function setBackground(patch) {
-  state.background = { ...state.background, ...patch };
+  const model = activeModel();
+  model.background = { ...modelBackground(), ...patch };
   applyBackground();
   renderBackgroundUI();
   queueSave();

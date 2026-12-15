@@ -157,6 +157,15 @@ export function assignSlots(models) {
 // memory, so the avatar moves easier on a slow PC, at the cost of some softness.
 export const PIC_SIZES = [1400, 1000, 700];
 
+// What sits behind a character: clear, a plain colour, or a picture.
+export function normaliseBackground(saved) {
+  const bg = saved && typeof saved === 'object' ? saved : {};
+  const mode = bg.mode === 'color' || bg.mode === 'image' ? bg.mode : 'transparent';
+  const color = /^#[0-9a-fA-F]{6}$/.test(String(bg.color || '')) ? bg.color : '#1a142c';
+  const image = typeof bg.image === 'string' && bg.image ? bg.image : null;
+  return { mode: mode === 'image' && !image ? 'transparent' : mode, color, image };
+}
+
 export function normaliseModel(model) {
   const oldFrames = model.frames && typeof model.frames === 'object' ? model.frames : {};
   const poses = Array.isArray(model.poses) ? model.poses : [];
@@ -176,6 +185,8 @@ export function normaliseModel(model) {
   model.pixel = !!model.pixel;
   // Picture size: a setup from before this choice keeps full size.
   model.pictureSize = PIC_SIZES.includes(model.pictureSize) ? model.pictureSize : 1400;
+  // Each model keeps its own background.
+  model.background = normaliseBackground(model.background);
   if (!model.poses.some((p) => p.id === model.activePose)) model.activePose = model.poses[0].id;
   if (!model.poses.some((p) => p.id === model.previousPose)) model.previousPose = null;
 }
@@ -207,12 +218,12 @@ export function defaultState() {
     anim: { blink: 1, blinkHold: 125, smoothing: 1, dim: 0 },
     window: { onTop: true },
     spout: { on: false, fps: 25, names: {} },
-    background: { mode: 'transparent', color: '#1a142c', image: null },
     models: BUILTIN_MODELS.map((m, index) => ({
       id: m.id,
       name: m.name,
       slot: index < MODEL_SLOTS ? index + 1 : null,
       brightness: 1,
+      background: { mode: 'transparent', color: '#1a142c', image: null },
       activePose: 'pose-default',
       poses: [{ id: 'pose-default', name: 'Default', frames: {} }],
     })),
@@ -372,7 +383,6 @@ export function normaliseState(saved) {
       fps: clamp(num(saved.spout && saved.spout.fps, 25), 5, 30) || 25,
       names: { ...((saved.spout && saved.spout.names) || {}) },
     },
-    background: { ...base.background, ...(saved.background || {}) },
     models: Array.isArray(saved.models) && saved.models.length ? saved.models : base.models,
   };
   // A hand-edited or broken file must not hold a blink length that the slider
@@ -380,6 +390,13 @@ export function normaliseState(saved) {
   merged.anim.blinkHold = clamp(num(merged.anim.blinkHold, 125), 60, 400);
   merged.models = merged.models.filter((model) => model && typeof model === 'object');
   if (merged.models.length === 0) merged.models = base.models;
+  // An older setup had one background for every avatar. Each model that has no
+  // background of its own gets that one, so the look stays the same.
+  if (saved.background && typeof saved.background === 'object') {
+    merged.models.forEach((model) => {
+      if (model && typeof model === 'object' && model.background === undefined) model.background = saved.background;
+    });
+  }
   merged.models.forEach(normaliseModel);
   // Mochi is gone from the app in 1.16.9. A setup saved by an older build still
   // holds the spare Mochi card (m4), or the old Mochi drawing in m1. A card
@@ -404,6 +421,7 @@ export function normaliseState(saved) {
         name: spec.name,
         slot: slot || null,
         brightness: 1,
+        background: { mode: 'transparent', color: '#1a142c', image: null },
         activePose: 'pose-default',
         poses: [{ id: 'pose-default', name: 'Default', frames: { ...spec.frames } }],
       });

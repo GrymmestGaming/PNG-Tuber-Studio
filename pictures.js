@@ -85,8 +85,10 @@ export function picIdsIn(lean) {
     if (value.startsWith(PIC_PREFIX)) ids.push(value.slice(PIC_PREFIX.length));
     else if (isMissingPic(value)) ids.push(value.slice(PIC_MISSING.length));
   };
-  (lean.models || []).forEach((model) => (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note)));
-  if (lean.background) note(lean.background.image);
+  (lean.models || []).forEach((model) => {
+    if (model.background) note(model.background.image);
+    (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note));
+  });
   return ids;
 }
 
@@ -104,10 +106,12 @@ export function picturesOut(source) {
     return PIC_PREFIX + id;
   };
   const copy = JSON.parse(JSON.stringify(source));
-  (copy.models || []).forEach((model) => (model.poses || []).forEach((pose) => {
-    Object.keys(pose.frames || {}).forEach((key) => { pose.frames[key] = take(pose.frames[key]); });
-  }));
-  if (copy.background) copy.background.image = take(copy.background.image);
+  (copy.models || []).forEach((model) => {
+    if (model.background) model.background.image = take(model.background.image);
+    (model.poses || []).forEach((pose) => {
+      Object.keys(pose.frames || {}).forEach((key) => { pose.frames[key] = take(pose.frames[key]); });
+    });
+  });
   return { lean: copy, pictures };
 }
 
@@ -117,8 +121,10 @@ export async function picturesBack(lean) {
   const note = (value) => {
     if (typeof value === 'string' && value.startsWith(PIC_PREFIX)) ids.add(value.slice(PIC_PREFIX.length));
   };
-  (lean.models || []).forEach((model) => (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note)));
-  if (lean.background) note(lean.background.image);
+  (lean.models || []).forEach((model) => {
+    if (model.background) note(model.background.image);
+    (model.poses || []).forEach((pose) => Object.values(pose.frames || {}).forEach(note));
+  });
   if (!ids.size) return lean;
   const found = await picGet([...ids]);
   const put = (value) => {
@@ -128,10 +134,12 @@ export async function picturesBack(lean) {
     return found[id] || (PIC_MISSING + id);
   };
   const filled = JSON.parse(JSON.stringify(lean));
-  (filled.models || []).forEach((model) => (model.poses || []).forEach((pose) => {
-    Object.keys(pose.frames || {}).forEach((key) => { pose.frames[key] = put(pose.frames[key]); });
-  }));
-  if (filled.background) filled.background.image = put(filled.background.image);
+  (filled.models || []).forEach((model) => {
+    if (model.background) model.background.image = put(model.background.image);
+    (model.poses || []).forEach((pose) => {
+      Object.keys(pose.frames || {}).forEach((key) => { pose.frames[key] = put(pose.frames[key]); });
+    });
+  });
   return filled;
 }
 

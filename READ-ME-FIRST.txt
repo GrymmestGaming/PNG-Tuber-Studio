@@ -16,7 +16,7 @@ QUICK SETUP
 4. In OBS, add a Spout2 Capture source and pick "PNGTuber avatar 1"
    (install the free Spout2 plugin first, part 8). Without the plugin,
    use Window Capture on "PNGTuber avatar".
-5. Open the Backup card and press "Save a backup now".
+5. Open the Setup and backup card and press "Save a backup now".
 
 That is the whole start. Read on for more pictures and poses, voices 2
 to 4, keys, and the tray icon.
@@ -75,8 +75,8 @@ face has the arms up, so its arms move when your voice is loud.
 2. HOW THE PANEL WORKS
 ----------------------
 The cards on the right hold every setting. The order is the order you
-need them: mic levels, models, pictures, animation, background, Spout2,
-the other voices, the avatar window, the setup file, the test tools, the
+need them: mic levels, the test tools, models, pictures, animation,
+Spout2, the other voices, saved people, the avatar window, setup and
 backup, and the keys.
 
 Each card has a small arrow at the right of its title. Click the arrow
@@ -97,17 +97,20 @@ Mic levels    Your own voice. One switch for each of the five levels,
               a From and To slider for each, Bounce, Shake and Dark for
               each, Mic gain, the noise gate, Calibrate levels, and the
               mic key switch. Parts 4 and 5.
-Models        The list of characters, Add model and Remove model, and
-              one card for each model. Click a model to show it on
+Test and reset Test buttons, the update line, Report a problem, Save
+              log file, Open log folder, and Reset all. Part 11.
+Models        The list of characters, Add model and Remove model, the
+              switch that keeps the avatar windows above other windows,
+              and one card for each model. Click a model to show it on
               your own avatar. A number is its key slot, R is a
-              reserve. Part 3.
+              reserve. Parts 3 and 10.
 Pictures for  The pictures of the model you picked. Model name,
-              Brightness, Pixel art, Key slot, the poses, and one box
-              for each level picture plus its blink picture. Part 3.
+              Brightness, Pixel art, Picture size, Key slot, the poses,
+              one box for each level picture plus its blink picture, and
+              the Background of this model: clear, a plain colour, or
+              your own picture. Parts 3 and 8.
 Animation     Blink speed, Eyes shut, Mic response and Dark at rest.
               Part 5.
-Background    Transparent, a plain colour, or your own picture behind
-              the character. Part 8.
 Spout2 output The switch that sends the avatars to OBS, frames a
               second, and one name for each of the four avatars.
               Part 8.
@@ -120,13 +123,9 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               Save button, a meter and test buttons. Part 6.
 Saved people  One row for each saved person from the Discord Link,
               with the avatar they use and a Forget button. Part 6.
-Avatar window Keep the avatar above other windows, Window size, and
-              Show avatar window. Part 10.
-Setup file    Export setup and Import setup, to move a setup to
-              another PC. Part 9.
-Test and reset Test buttons, the update line, Report a problem, Save
-              log file, Open log folder, and Reset all. Part 11.
-Backup        Save a backup now, Restore the newest, Open backup
+Avatar window Window size, and Show avatar window. Part 10.
+Setup and     Export setup and Import setup, to move a setup to another
+backup        PC. Save a backup now, Restore the newest, Open backup
               folder, and the list of backups. Part 9.
 Hotkeys       One box for each action, in short groups. Part 7.
 
@@ -507,7 +506,8 @@ Window Capture for OBS
 Do not use Game Capture for the avatar. OBS blocks Chromium windows.
 
 If a black box stays around the character:
-1. In the studio, open Background and choose Plain colour.
+1. In the studio, click the model in the Models card. In its Pictures
+   card, find Background and choose Plain colour.
 2. Pick a bright colour your character does not use, for example green.
 3. Right-click the avatar source, choose Filters, click +, choose
    Chroma Key, then click Close.
@@ -530,7 +530,7 @@ Backup
 Your models and pictures live in this PC's app storage and nowhere
 else. A Windows reinstall or a reset removes them.
 
-1. Open the Backup card. Press "Save a backup now".
+1. Open the Setup and backup card. Press "Save a backup now".
 2. The app also saves one backup by itself each day and keeps the last
    eight.
 3. To put one back, press a line in the card, or "Restore the newest".
@@ -555,20 +555,22 @@ too.
   the avatar is hidden and starts again when it shows. The mic and the
   keys still work.
 - Closing the Studio window hides it in the tray. The avatar stays on.
-- The card "Avatar window" has a switch: Keep the avatar above other
-  windows. Turn it off to let a fullscreen game cover the avatar. OBS
-  still captures it, and Spout2 still sends it. "Show avatar window"
-  brings it back.
-- The same card has a Window size slider. Move it left to make the
-  avatar window smaller. A new copy of the app starts at 260 px, so the
-  avatar stays out of the way. A setup from an older copy keeps the
+- The Models card has a switch: Keep avatar windows above other
+  windows. Turn it off to let a fullscreen game cover the avatars. OBS
+  still captures them, and Spout2 still sends them. "Show avatar
+  window" in the Avatar window card brings the avatar back.
+- The Avatar window card has a Window size slider. Move it left to make
+  the avatar window smaller. A new copy of the app starts at 260 px, so
+  the avatar stays out of the way. A setup from an older copy keeps the
   size it already had. The size is the same for every voice and is
   kept for the next start.
-- You can also drag the edge of the avatar window. The slider moves to
+- You can also drag the edge of an avatar window. The slider moves to
   the new width. OBS and Spout2 take the picture at any size.
 
-The card "Background" sets what is behind the character: clear, a plain
-colour, or your own picture. Use clear for OBS.
+The Background part of the Pictures card sets what is behind the
+character: clear, a plain colour, or your own picture. It belongs to
+the model, so each character keeps its own background. Use clear for
+OBS.
 
 
 11. THE TRAY ICON
