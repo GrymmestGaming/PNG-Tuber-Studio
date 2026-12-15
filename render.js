@@ -169,6 +169,17 @@ export function renderFrames() {
 // away the same way everywhere. afterChange runs after every change.
 export function fillFramesGrid(grid, model, pose, afterChange) {
   grid.innerHTML = '';
+  // A drawing that comes with the app (Mint, Nova) moves on its own. It has
+  // no picture boxes to fill, so the card shows the drawing and says why the
+  // boxes are empty. A picture dropped in a box replaces the drawing.
+  const builtin = builtinById(model.id);
+  if (builtin && !Object.keys(pose.frames || {}).length) {
+    const note = document.createElement('div');
+    note.className = 'drawingNote';
+    note.innerHTML = `<div class="drawingThumb">${builtin.svg}</div>`
+      + `<div><b>${esc(model.name)}</b> is a drawing that comes with the app. It moves on its own, so it needs no pictures. To use your own pictures, drop them in a box below.</div>`;
+    grid.appendChild(note);
+  }
   // Read the size when a picture is added, so a fresh choice counts at once.
   const picSide = () => (PIC_SIZES.includes(model.pictureSize) ? model.pictureSize : 1400);
   frameSlots().forEach((slot) => {

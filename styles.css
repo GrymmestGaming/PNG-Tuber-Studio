@@ -562,6 +562,20 @@ input[type="range"]::-moz-range-thumb {
 .row.tight { margin-top: 8px; }
 
 .slotGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.drawingNote {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px; font-size: 12px; color: var(--muted); line-height: 1.45;
+}
+.drawingNote b { color: var(--text); }
+.drawingThumb { width: 84px; height: 84px; }
+.drawingThumb svg { width: 100%; height: 100%; display: block; }
+.drawingThumb .eyes-closed,
+.drawingThumb .mouth-open,
+.drawingThumb .mouth-shout,
+.drawingThumb .shout-fx { opacity: 0; }
 .slotGrid .slot:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .slot {

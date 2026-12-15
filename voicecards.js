@@ -63,7 +63,7 @@ function voiceCardHtml(voice) {
           <label class="field">
             <span class="fieldLabel">Input for voice ${voice}</span>
             <select class="select" id="deviceSelect${voice}" title="Input for voice ${voice}">
-              <option value="">Pick an input</option>
+              <option value="">Discord call (from the Link)</option>
             </select>
           </label>
           <label class="field">

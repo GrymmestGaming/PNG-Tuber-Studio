@@ -29,7 +29,7 @@ export async function startMic(deviceId) {
     // to it. With no input picked, that avatar stays still.
     const pick = voiceNo > 1 ? (deviceId || currentDevice()) : deviceId;
     if (voiceNo > 1 && !pick) {
-      logToFile('Mic for voice ' + voiceNo + ' is not open: pick an input for this person.');
+      logToFile('Voice ' + voiceNo + ' waits for the Discord Link. No mic input is picked.');
       return;
     }
     stopMic();
@@ -224,10 +224,10 @@ async function fillDevices() {
     const devices = await navigator.mediaDevices.enumerateDevices();
     const inputs = devices.filter((d) => d.kind === 'audioinput');
     fillDeviceSelect($('deviceSelect'), inputs);
-    // Each extra voice has its own list and keeps its own pick. There is no
-    // system default for an extra voice: it needs its own input.
+    // Each extra voice has its own list and keeps its own pick. The default
+    // is the Discord Link, which needs no mic. A picked input is a second mic.
     EXTRA_VOICES.forEach((voice) => {
-      fillDeviceSelect($('deviceSelect' + voice), inputs, (state.voices[voice] && state.voices[voice].device) || '', 'Pick an input');
+      fillDeviceSelect($('deviceSelect' + voice), inputs, (state.voices[voice] && state.voices[voice].device) || '', 'Discord call (from the Link)');
     });
   } catch {
     /* device list is optional */

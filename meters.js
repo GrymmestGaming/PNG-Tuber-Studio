@@ -65,9 +65,8 @@ export function paintVoiceWatch(voice) {
     text = label.charAt(0).toUpperCase() + label.slice(1) + ' is off.';
   } else if (!link.personInSlot(voice) && !(state.voices[voice] && state.voices[voice].device)) {
     // An extra voice never uses the system default mic, because that is often
-    // voice 1's own mic. So it stays still until its own input is picked.
-    text = 'Pick an input for ' + label + '. The avatar sits still until then.';
-    warn = true;
+    // voice 1's own mic. With no input picked, it waits for the Discord Link.
+    text = 'Waiting for the Discord Link. Pick an input to use a mic instead.';
   } else if (!live || !live.at) {
     text = 'Waiting for avatar ' + voice + ' to open…';
     warn = Date.now() - (live && live.first ? live.first : Date.now()) > 6000;
