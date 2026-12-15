@@ -1,7 +1,8 @@
 // The card of each other person: their name, their picture, their mic and their
 // levels. The Discord Link says who is in a slot, so the card shows that too.
 
-import { $, bindSlider, link, personName, queueSave, renderVoicePictures, setVoiceAnim, state, toast } from './app.js';
+import { $, link, personName, queueSave, renderVoicePictures, setVoiceAnim, state, toast } from './app.js';
+import { bindSlider } from './controls.js';
 import { EXTRA_VOICES, modelSlotOf } from './settings.js';
 import { activePose, voiceAnim, voiceGate } from './voices.js';
 import { applySavedModels, forgetPersonInSlot, modelNameOf, renderPeopleCard, savePersonInSlot, savedPersonIn } from './people.js';

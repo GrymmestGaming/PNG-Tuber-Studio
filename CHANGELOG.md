@@ -1,0 +1,37 @@
+# Change log
+
+One short section for each version. The newest is at the top.
+This file lives in git, so every version keeps its own copy.
+
+## 1.20.4
+- Moved the controls out of `app.js` into `controls.js` (546 lines).
+- `app.js` is 800 lines now.
+- Fixed the reset code: it asked `replaceState()` to swap the setup, because a
+  file cannot change a name it imports.
+- Test: 2 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
+## 1.20.3
+- Moved the voice cards into `voicecards.js` and the update line into `updates.js`.
+- `app.js` 1,724 to 1,326 lines.
+- Test: 2 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
+## 1.20.2
+- Moved saved people into `people.js` and the folding cards into `cards.js`.
+- `app.js` 1,888 to 1,724 lines.
+- Test: 2 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
+## 1.20.1
+- Fixed "Assignment to constant variable": live values shared by more than one
+  file now sit in `live` in `app.js`, and `replaceState()` swaps the setup.
+- Test: 3 rounds of 62 checks on the installed app, all passed.
+
+## 1.20.0
+- Moved calibration, extra voices, audio, hotkeys, rendering and the loop into
+  six modules. `app.js` 3,033 to 1,888 lines.
+
+## 1.19.0
+- Moved the egg, background, meters, voices, setup file and backups into six
+  modules. `app.js` 3,534 to 3,033 lines.
