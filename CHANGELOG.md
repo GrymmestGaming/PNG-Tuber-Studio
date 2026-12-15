@@ -3,6 +3,17 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.11
+- Many long hints now sit behind a small eye button in a circle next to the
+  name of the control: Mic levels, Mic gain, Gate level, the mic key,
+  Brightness, Pixel art, Picture size, Key slot, Background, Blink speed,
+  Dark at rest, Frames a second, the Spout2 plugin note, and the gate, level
+  and animation notes in the voice cards. Click the eye to show or hide the
+  text below the line.
+- The Models card has the avatar-on-top switch at the top in a yellow box.
+  Window size and Show avatar window moved under the model list. The Avatar
+  window card is gone.
+
 ## 1.20.10
 - Background now belongs to each model. The Background card is gone; its
   controls sit in the Pictures card, under Background. Each character keeps
