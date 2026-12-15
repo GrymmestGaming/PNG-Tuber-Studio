@@ -3,6 +3,12 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.12
+- The information button is now a small letter i in a circle, in place of the
+  eye. Click it to show or hide the text that explains the control.
+- The Mic levels note now sits right under the Mic levels title, above the
+  level boxes, so it is in view in a small window.
+
 ## 1.20.11
 - Many long hints now sit behind a small eye button in a circle next to the
   name of the control: Mic levels, Mic gain, Gate level, the mic key,
