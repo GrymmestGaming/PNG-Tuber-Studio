@@ -3,6 +3,15 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.10
+- Background now belongs to each model. The Background card is gone; its
+  controls sit in the Pictures card, under Background. Each character keeps
+  its own background. An older setup gives its one background to every model.
+- Moved "Keep avatar windows above other windows" from the Avatar window
+  card to the Models card.
+- Moved Test and reset to right after Mic levels.
+- Combined Setup file and Backup into one card: Setup and backup.
+
 ## 1.20.9
 - Voices 2 to 4 now default to the Discord Link. With no mic input picked, the
   avatar waits for the Link and opens no mic. The input box says
