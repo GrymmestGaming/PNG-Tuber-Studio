@@ -3,7 +3,8 @@
 import { bandsFromVoice } from './calibration.js';
 import { clamp, num } from './util.js';
 import { voiceBands } from './voices.js';
-import { $, logToFile, queueSave, renderLevels, state, toast } from './app.js';
+import { $, logToFile, queueSave, state, toast } from './app.js';
+import { renderLevels } from './levels.js';
 import { audio } from './audio.js';
 
 /* ---------- extra voices ---------- */

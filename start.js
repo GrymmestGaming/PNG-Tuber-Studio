@@ -1,6 +1,6 @@
 // The start of the app: wire the page, open the mic, start the loop.
 
-import { $, activeModel, hydrateState, link, live, modelInSlot, overlayMode, playTestId, queueSave, saveNow, setLinkSlot, state, toast, voiceNo } from './app.js';
+import { $, activeModel, hydrateState, link, live, modelInSlot, overlayMode, queueSave, saveNow, setLinkSlot, state, toast, voiceNo } from './app.js';
 import { receiveRemoteLevel, startMic } from './audio.js';
 import { renderBackups, saveBackup } from './backups.js';
 import { setupCardToggles } from './cards.js';
@@ -11,6 +11,7 @@ import { paintVoiceWatch, receiveVoiceLevel } from './meters.js';
 import { selectPose } from './render.js';
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, num } from './util.js';
+import { playTestId } from './levels.js';
 import { renderVoiceCards } from './voicecards.js';
 import { voiceGate } from './voices.js';
 

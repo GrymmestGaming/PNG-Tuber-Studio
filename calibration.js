@@ -3,7 +3,8 @@
 import { currentDevice } from './meters.js';
 import { clampLevels } from './settings.js';
 import { clamp } from './util.js';
-import { $, live, logToFile, queueSave, renderLevels, state, toast } from './app.js';
+import { $, live, logToFile, queueSave, state, toast } from './app.js';
+import { renderLevels } from './levels.js';
 import { startMic } from './audio.js';
 import { rawLevel } from './loop.js';
 

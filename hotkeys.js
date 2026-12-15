@@ -4,7 +4,8 @@ import { applyBackground, renderBackgroundUI } from './background.js';
 import { applySpout, applyVoices, applyWindowPrefs } from './meters.js';
 import { EXTRA_VOICES, KEY_ACTIONS, defaultKeys } from './settings.js';
 import { esc, num } from './util.js';
-import { $, activeModel, queueSave, renderLevels, renderPeopleCard, renderVoicePictures, setCardOpen, state, syncControls, toast } from './app.js';
+import { $, activeModel, queueSave, renderPeopleCard, renderVoicePictures, setCardOpen, state, syncControls, toast } from './app.js';
+import { renderLevels } from './levels.js';
 import { applyPixelArt, renderArt, renderFrames, renderModelList, sendAvatarName } from './render.js';
 
 /* ---------- hotkeys ---------- */

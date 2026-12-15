@@ -2,7 +2,8 @@
 
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, num } from './util.js';
-import { $, live, personName, playTest, state, voiceNo } from './app.js';
+import { $, live, personName, state, voiceNo } from './app.js';
+import { playTest } from './levels.js';
 import { enabledLevels, voiceBands, voiceGate } from './voices.js';
 
 /* ---------- live meters of the extra voices ---------- */

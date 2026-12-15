@@ -1,6 +1,6 @@
 // The controls of the studio: every slider, switch, button and pick on the page.
 
-import { $, STORE_KEY, activeModel, freeSlot, live, loadState, overlayMode, queueSave, refreshModel, removeActiveModel, renderLevelWarn, replaceState, saveNow, setModelSlot, state, toast, voiceNo } from './app.js';
+import { $, STORE_KEY, activeModel, freeSlot, live, loadState, overlayMode, queueSave, refreshModel, removeActiveModel, replaceState, saveNow, setModelSlot, state, toast, voiceNo } from './app.js';
 import { ALL_VOICES, MAX_MODELS, PIC_SIZES, defaultKeys, modelSlotOf } from './settings.js';
 import { ISSUES_LINK, playEasterEgg } from './egg.js';
 import { activePose, enabledLevels, isPictureModel } from './voices.js';
@@ -16,6 +16,7 @@ import { setBackground } from './background.js';
 import { setCardOpen } from './cards.js';
 import { showUpdateStatus } from './updates.js';
 import { startMic, stopMic } from './audio.js';
+import { renderLevelWarn } from './levels.js';
 import { syncVoices } from './voicecards.js';
 
 /* ---------- controls ---------- */
