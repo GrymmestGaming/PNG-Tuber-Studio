@@ -3,6 +3,14 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.6
+- Moved the level bands out of `app.js` into `levels.js` (245 lines): the band
+  sliders, the gate mark, the warnings and the test buttons.
+- `app.js` is 423 lines now.
+- `levels.js` imports `$` from `app.js`. A scan had skipped that one-letter name.
+- Test: 3 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
 ## 1.20.5
 - Moved the start code out of `app.js` into `start.js` (167 lines). It is one
   function, `startApp()`, called at the end of `app.js`.
