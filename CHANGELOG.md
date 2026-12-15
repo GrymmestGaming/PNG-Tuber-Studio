@@ -3,6 +3,17 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.7
+- Moved the model helpers out of `app.js` into `avatars.js` (203 lines): model
+  slots, the active model, pictures, poses, the sample picture upgrade, and
+  removing a model or a pose.
+- `app.js` is 231 lines now. It holds only the shared core: `$`, `state`, `live`,
+  `replaceState`, `saveNow`, `toast`, the Discord Link and the save code.
+- `app.js` still offers the old names to the other files, so they did not change.
+- This was the last split pass.
+- Test: 3 rounds on the built folder and 2 rounds on the installed app. 42 of 42
+  checks each, 5 of 5 reload checks.
+
 ## 1.20.6
 - Moved the level bands out of `app.js` into `levels.js` (245 lines): the band
   sliders, the gate mark, the warnings and the test buttons.
