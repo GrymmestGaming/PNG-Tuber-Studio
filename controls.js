@@ -110,13 +110,13 @@ function renderGateMark() {
 // message and leaves a red mark on the card head. The message shows once for
 // each start, not at every check.
 export function wireControls() {
-  // The eye button next to a name shows or hides the text that explains it.
+  // The small i in a circle next to a name shows or hides the text that explains it.
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.eyeBtn');
+    const btn = e.target.closest('.infoBtn');
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
-    const text = document.getElementById(btn.dataset.eye || '');
+    const text = document.getElementById(btn.dataset.info || '');
     if (!text) return;
     const open = !text.classList.toggle('is-hidden');
     btn.classList.toggle('on', open);

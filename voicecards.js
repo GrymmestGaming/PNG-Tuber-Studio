@@ -15,9 +15,8 @@ import { setDevicePick } from './audio.js';
 
 /* ---------- voice cards ---------- */
 
-// A small eye button next to a name shows or hides the text that explains it.
-const EYE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const eyeBtn = (id, what) => `<button type="button" class="eyeBtn" data-eye="${id}" aria-expanded="false" title="Show the explanation" aria-label="Show what ${what} does">${EYE_SVG}</button>`;
+// A small letter i in a circle next to a name shows or hides the text that explains it.
+const infoBtn = (id, what) => `<button type="button" class="infoBtn" data-info="${id}" aria-expanded="false" title="Show the explanation" aria-label="Show what ${what} does"><span class="infoMark" aria-hidden="true">i</span></button>`;
 
 function voiceCardHtml(voice) {
   const cable = voice - 1;
@@ -79,12 +78,12 @@ function voiceCardHtml(voice) {
             <span>Noise gate for this person</span>
           </label>
           <label class="field">
-            <span class="fieldLabel"><span class="fieldName">Gate level ${voice} ${eyeBtn('voice' + voice + 'GateHint', 'the gate level')}</span><b id="voice${voice}GateVal">15%</b></span>
+            <span class="fieldLabel"><span class="fieldName">Gate level ${voice} ${infoBtn('voice' + voice + 'GateHint', 'the gate level')}</span><b id="voice${voice}GateVal">15%</b></span>
             <input id="voice${voice}Gate" type="range" min="0" max="30" step="1" value="15">
           </label>
           <p class="hint is-hidden" id="voice${voice}GateHint">Below this level the mouth of voice ${voice} stays closed, so a fan or a keyboard does not move it. This gate works for this person only.</p>
 
-          <div class="cardSub">Their levels ${eyeBtn('voice' + voice + 'LevelsHint', 'their levels')}</div>
+          <div class="cardSub">Their levels ${infoBtn('voice' + voice + 'LevelsHint', 'their levels')}</div>
           <div class="levelRow single">
             <span class="levelName" id="voice${voice}MeterName">Rest</span>
             <div class="meter"><div class="fill" id="voice${voice}Fill"></div><div id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div>
@@ -95,7 +94,7 @@ function voiceCardHtml(voice) {
           <p class="hint is-hidden" id="voice${voice}LevelsHint">All five numbers belong to this person. From and To set where a level opens. Bounce lifts the picture and Shake moves it. Dark sets how dark the picture sits while that level is on: low for bright, high for dark.</p>
           <div class="row" id="testRow${voice}"></div>
 
-          <div class="cardSub">Their animation ${eyeBtn('voice' + voice + 'AnimHint', 'their animation')}</div>
+          <div class="cardSub">Their animation ${infoBtn('voice' + voice + 'AnimHint', 'their animation')}</div>
           <label class="field">
             <span class="fieldLabel">Blink speed <b id="voice${voice}BlinkVal">1.0x</b></span>
             <input id="voice${voice}Blink" type="range" min="0.2" max="3" step="0.1" value="1">

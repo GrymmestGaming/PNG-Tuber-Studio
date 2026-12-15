@@ -82,8 +82,8 @@ Each card has a small arrow at the right of its title. Click the arrow
 to fold the card, and click it again to open it. The app remembers what
 you folded. Mic levels and Models start open.
 
-Some names have a small eye in a circle next to them. Click the eye to
-show the text that explains that control. Click the eye again to hide
+Some names have a small letter i in a circle next to them. Click the i
+to show the text that explains that control. Click the i again to hide
 the text.
 
 The app saves every change by itself.
@@ -146,7 +146,7 @@ Change the pictures of the model you see
 3. Click a box and pick a picture.
 
 Make a second character
-1. Models card, Add model. A new card appears.
+1. Models card, Add model. A new model appears in the list.
 2. Click it, then open the Pictures card.
 3. Give it a name and put your pictures in its boxes.
 4. Give it a key slot if you want a key to pick it (part 3).
@@ -174,12 +174,15 @@ The Discord Link is a separate free program for this PC. It talks to
 Discord and tells the app who is talking. Then a person needs no cable
 of their own.
 1. Start the Discord Link. Start PNG Tuber Animator as usual.
-2. Open the card Voice 2. The line under the switch says who is in
-   that slot: "Discord Link: Alex is in this slot."
-3. When that person speaks, the line says "is talking", and their mouth
+2. Open the card Voice 2 and tick the switch. The input for voice 2
+   starts as "Discord call (from the Link)", so leave it there.
+3. The line under the switch says who is in that slot: "Discord Link:
+   Alex is in this slot."
+4. When that person speaks, the line says "is talking", and their mouth
    opens and closes. A loud word does not jump, because Discord gives
-   only a talking flag, not a volume.
-4. Voice 1 always stays on your own microphone.
+   only a talking flag, not a volume. The meter moves in a made-up band
+   while they talk, not with their real volume.
+5. Voice 1 always stays on your own microphone.
 If the Discord Link is not running, the app says "Discord Link: not
 running" and works as before. The app talks to the Link on this PC
 only. Nothing goes on the internet.
@@ -494,8 +497,9 @@ you can change the four names, and set frames a second from 5 to 30.
 25 a second is smooth. 15 is enough for most voices and uses less work.
 
 A sender shows only while its avatar window is open. Keep every avatar
-window open and do not minimise it. The avatar moves only while the mic
-is open in the studio.
+window open and do not minimise it. An avatar moves only while its own
+input is on: the open mic in the studio, the cable in its own card, or
+the Discord Link.
 
 Window Capture for OBS
 1. Open your game first.
@@ -567,9 +571,9 @@ too.
   it left to make the avatar window smaller. A new copy of the app
   starts at 260 px, so the avatar stays out of the way. A setup from an
   older copy keeps the size it already had. The size is the same for
-  every voice and is kept for the next start. The eye next to Window
-  size shows a note on the size, on OBS and Spout2, and on the Alt+H
-  hide key.
+  every voice and is kept for the next start. The i in a circle next to
+  Window size shows a note on the size, on OBS and Spout2, and on the
+  Alt+H hide key.
 - You can also drag the edge of an avatar window. The slider moves to
   the new width. OBS and Spout2 take the picture at any size.
 
