@@ -7,7 +7,7 @@
 
 const LINK_URL = 'ws://127.0.0.1:45914';
 // The Link pings every five seconds. Three misses mean it is gone.
-const LINK_QUIET_MS = 15000;
+export const LINK_QUIET_MS = 15000;
 const LINK_RETRY_MS = 4000;
 
 export function createLink(onChange) {

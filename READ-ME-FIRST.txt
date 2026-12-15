@@ -76,7 +76,24 @@ face has the arms up, so its arms move when your voice is loud.
 ----------------------
 The cards on the right hold every setting. The order is the order you
 need them: mic levels, the test tools, models, pictures, animation,
-Spout2, the other voices, saved people, setup and backup, and the keys.
+Link (Spout2), the other voices, saved people, setup and backup, and
+the keys.
+
+At the top of the studio, the name and logo stay in view while the page
+scrolls. Next to them are two small pills. The mic pill shows the state
+of your mic: red is mic off, green is mic on, and amber is mic closed
+(the mic key closed it). The pill next to it shows the Discord Link
+(part 6). It is grey when the Link is off, green in a call, and red
+when something is wrong.
+
+Under those pills is one tab for each card, in the same order as the
+cards. Click a tab to open that card and jump to it. A folded card
+opens first.
+
+At the bottom of the window is a small footer with the logo, "Made by
+Grymmest Gaming" and the version. Click the small arrow on the footer
+to drop it down, so it hides. A small tab at the bottom edge brings
+it back.
 
 Each card has a small arrow at the right of its title. Click the arrow
 to fold the card, and click it again to open it. The app remembers what
@@ -115,7 +132,7 @@ Pictures for  The pictures of the model you picked. Model name,
               your own picture. Parts 3 and 8.
 Animation     Blink speed, Eyes shut, Mic response and Dark at rest.
               Part 5.
-Spout2 output The switch that sends the avatars to OBS, frames a
+Link (Spout2)  The switch that sends the avatars to OBS, frames a
               second, and one name for each of the four avatars.
               Part 8.
 Voice 2, 3, 4 One card for each other person, and every setting for that
@@ -184,8 +201,11 @@ of their own.
    while they talk, not with their real volume.
 5. Voice 1 always stays on your own microphone.
 If the Discord Link is not running, the app says "Discord Link: not
-running" and works as before. The app talks to the Link on this PC
-only. Nothing goes on the internet.
+running" and works as before. The small pill next to the mic pill says
+what the Link does: grey when the Link is off, green in a call, and
+red on a fault. A fault is: no word from the Link for 15 seconds, a
+call that lists no streamer, or a call that the Link cannot see. The
+app talks to the Link on this PC only. Nothing goes on the internet.
 
 Save a person so they keep the same avatar
 1. Start a call. Wait until a voice card shows the name of that
@@ -308,6 +328,15 @@ Undo button. Press it to put the model back, with its pictures.
    inside its band. Leave a small gap between two bands: in the gap
    the mouth closes. This stops a short loud word from jumping up a
    level. The sliders move in steps of half a percent.
+
+The volume meter under the avatar is taller, so it can show a grab
+handle at each end of each band. The start handle shows [T and the end
+handle shows T], with the first letter of the level name. The gap
+between them is the band. Drag a handle with the mouse to move that
+end of the band. The From and To sliders in the card move with it, and
+stay as the place for exact numbers. When a band is narrow, the two
+handles sit close, so use the sliders for small moves. The meters in
+the Voice 2, 3 and 4 cards have the same handles.
 5. A level has a name, and you can change it. Click the name in its
    row and type the word you use, for example Laugh or Angry. The
    name shows on the meter, on the Test button and in the picture
@@ -405,11 +434,12 @@ Open the card Voice 2, Voice 3 or Voice 4 and tick its switch.
    avatar 3" or "PNGTuber avatar 4". In OBS, add that window as another
    Window Capture source, or send it with Spout2 (part 8).
 
-Each voice card also has a small volume meter. The line under it says
-"Listening to voice 3" when that avatar answers, or "Listening to
-Alan" when you gave that person a name. It turns red when the
-avatar stops answering, or when that input has made no sound at all.
-So a dead cable shows itself while you set up.
+Each voice card also has a small volume meter, with the same grab
+handles on its bands. The line under it says "Listening to voice 3"
+when that avatar answers, or "Listening to Alan" when you gave that
+person a name. It turns red when the avatar stops answering, or when
+that input has made no sound at all. So a dead cable shows itself
+while you set up.
 
 Each person keeps their own input, gain, gate, bands, model, pictures
 and animation, and all of it is in their one card. Only the on/off
@@ -485,14 +515,15 @@ Spout2 for OBS
 1. Install the free Spout2 plugin for OBS. It needs OBS 33 or newer.
    Close OBS, run the plugin setup, then open OBS again.
    Link: https://github.com/Off-World-Live/obs-spout2-plugin/releases
-2. Open the Spout2 output card in PNG Tuber Animator and tick the switch.
+2. Open the Link (Spout2) card in PNG Tuber Animator and tick the
+   switch.
 3. In OBS, add a source: Spout2 Capture. Pick "PNGTuber avatar 1". Set
    the alpha of that source to "Converted Premultiplied Alpha
    (legacy)", so the clear background stays clear.
 4. For each other voice that is on, add one more Spout2 Capture source
    and pick its name.
 
-Each avatar that is on gets its own sender. In the Spout2 output card
+Each avatar that is on gets its own sender. In the Link (Spout2) card
 you can change the four names, and set frames a second from 5 to 30.
 25 a second is smooth. 15 is enough for most voices and uses less work.
 

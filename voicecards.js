@@ -11,6 +11,7 @@ import { calibrateVoice } from './extras.js';
 import { clamp, esc, makeId, num } from './util.js';
 import { modelForVoice, renderModelList } from './render.js';
 import { setCardOpen } from './cards.js';
+import { LINK_QUIET_MS } from './link.js';
 import { setDevicePick } from './audio.js';
 
 /* ---------- voice cards ---------- */
@@ -86,7 +87,7 @@ function voiceCardHtml(voice) {
           <div class="cardSub">Their levels ${infoBtn('voice' + voice + 'LevelsHint', 'their levels')}</div>
           <div class="levelRow single">
             <span class="levelName" id="voice${voice}MeterName">Rest</span>
-            <div class="meter"><div class="fill" id="voice${voice}Fill"></div><div id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div>
+            <div class="meter"><div class="fill" id="voice${voice}Fill"></div><div class="marks" id="voice${voice}Marks"></div><div class="gateMark off" id="voice${voice}GateMark"></div></div>
             <span class="levelValue" id="voice${voice}MeterValue">0%</span>
           </div>
           <p class="hint" id="voice${voice}Watch">Voice ${voice} is off.</p>
@@ -137,6 +138,7 @@ const linkSent = {};
 export function publishLink() {
   // Who is in a slot decides which avatar that slot shows, so this comes first.
   applySavedModels();
+  syncLinkPill();
   EXTRA_VOICES.forEach((voice) => {
     const person = link.personInSlot(voice);
     const owned = !!person;
@@ -151,15 +153,68 @@ export function publishLink() {
   syncLinkLines();
 }
 
+// The small pill next to the mic pill says what the Link does. It is normal for
+// the Link to be off. It turns red for a fault: no word from the Link for 15
+// seconds, a call with no streamer in it, or a call that the Link cannot see.
+let noStreamerSince = 0;
+
+export function syncLinkPill() {
+  const pill = $('linkPill');
+  const textEl = $('linkPillText');
+  if (!pill || !textEl) return;
+  const silent = link.connected && link.lastAt > 0 && Date.now() - link.lastAt > LINK_QUIET_MS;
+  const inCall = link.connected && !silent && link.status === 'in-call';
+  const streamer = link.people.some((p) => p.you);
+  // A state without the streamer can show for a moment while the Link catches
+  // up. It is a fault only when it stays.
+  if (!inCall || streamer) noStreamerSince = 0;
+  else if (!noStreamerSince) noStreamerSince = Date.now();
+  const missingStreamer = inCall && !streamer && Date.now() - noStreamerSince >= 2000;
+  let text = 'Link: not running';
+  let tone = '';
+  let tip = 'The Discord Link is not running. The app works without it.';
+  if (link.connected) {
+    if (silent) {
+      text = 'Link: no word for 15 s';
+      tone = 'bad';
+      tip = 'The Discord Link is connected but sent no message for 15 seconds. Restart the Link.';
+    } else if (link.status === 'in-call' && missingStreamer) {
+      text = 'Link: no streamer in the call';
+      tone = 'bad';
+      tip = 'The Discord Link says a call is on, but its list has no streamer. Restart the Link.';
+    } else if (link.status === 'in-call') {
+      text = 'Link: in a call';
+      tone = 'ok';
+      tip = 'The Discord Link sees a call and sends who is talking.';
+    } else if (link.status === 'no-permission') {
+      text = 'Link: cannot see the call';
+      tone = 'bad';
+      tip = 'The Discord Link cannot read the call. Check the Link window.';
+    } else if (link.status === 'discord-closed') {
+      text = 'Link: Discord is not open';
+      tip = 'Discord is not open, or the call ended.';
+    } else {
+      text = 'Link: waiting for a call';
+      tip = 'The Discord Link is running. It waits for a Discord call.';
+    }
+  }
+  if (textEl.textContent !== text) textEl.textContent = text;
+  pill.classList.toggle('ok', tone === 'ok');
+  pill.classList.toggle('bad', tone === 'bad');
+  pill.title = tip;
+}
+
 // One short line in each person's card says what the Link sees, so the user can
 // check who drives which avatar at a glance.
 export function syncLinkLines() {
+  const silent = link.connected && link.lastAt > 0 && Date.now() - link.lastAt > LINK_QUIET_MS;
   EXTRA_VOICES.forEach((voice) => {
     const el = $('voice' + voice + 'Link');
     if (!el) return;
     const person = link.personInSlot(voice);
     let text;
     if (!link.connected) text = 'Discord Link: not running.';
+    else if (silent) text = 'Discord Link: no word from the Link for 15 s.';
     else if (link.status === 'no-permission') text = 'Discord Link: cannot see the call.';
     else if (link.status === 'discord-closed') text = 'Discord Link: Discord is not open.';
     else if (!person) text = link.status === 'in-call' ? 'Discord Link: no one in this slot.' : 'Discord Link: waiting for a call.';

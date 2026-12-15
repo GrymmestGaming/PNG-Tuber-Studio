@@ -136,7 +136,6 @@ function drawFrame(now) {
   // A linked person talks or is quiet, so the mouth takes the Talk picture. The
   // wobble above still lifts and moves the body, so the avatar looks alive.
   const level = linked >= 0 ? (linkSpeaking ? talkLevel() : null) : live.currentLevel;
-  const top = topLevel();
 
   if (now >= nextBlink) {
     // A short blink that is never the same length twice. Eyes shut sets how long
@@ -210,15 +209,17 @@ function drawFrame(now) {
     window.desktop.reportLevel(voiceNo, clamp(levelEnv, 0, 1), live.paused ? 'hidden' : live.micMuted ? 'muted' : 'live');
   }
 
-  // status
-  let status = 'idle';
-  if (live.micOn && level) status = top && level.id === top.id ? 'shout' : 'talk';
-  else if (live.micOn) status = 'live';
+  // status: the dot shows the mic alone. Red is mic off, green is mic on,
+  // amber is mic closed.
+  let status = 'off';
+  if (live.micOn) status = live.micMuted ? 'closed' : 'live';
   if (status !== live.lastStatus) {
     live.lastStatus = status;
     const el = $('status');
-    el.classList.remove('live', 'talk', 'shout');
-    if (status !== 'idle') el.classList.add(status);
+    el.classList.remove('live', 'closed', 'off');
+    el.classList.add(status);
   }
-  $('statusText').textContent = live.micMuted ? 'Mic closed' : level ? level.name : live.micOn ? 'Listening' : 'Mic off';
+  $('statusText').textContent = !live.micOn ? 'Mic off'
+    : live.micMuted ? 'Mic closed'
+    : level ? level.name : 'Listening';
 }

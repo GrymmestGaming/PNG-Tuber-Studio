@@ -10,6 +10,148 @@ import { commitBands, enabledLevels, voiceBands, voiceLevels } from './voices.js
 
 const pctText = (level) => Math.round(level.from * 100) + '–' + Math.round(level.to * 100) + '%';
 
+// The letter or letters on a band handle. It is the first letter of the level
+// name: W, T, L, Y, S. If two levels that are on start with the same letter, the
+// handles use two letters instead, so the two pairs can be told apart.
+export function levelTags(levels) {
+  const on = levels.filter((level) => level.enabled !== false);
+  const first = {};
+  on.forEach((level) => {
+    const key = String(level.name || '').trim().charAt(0).toUpperCase() || '?';
+    first[key] = (first[key] || 0) + 1;
+  });
+  const used = new Set();
+  const tags = {};
+  on.forEach((level) => {
+    const name = String(level.name || '').trim();
+    const key = name.charAt(0).toUpperCase() || '?';
+    let tag = key;
+    if (first[key] > 1 && name.length > 1) {
+      tag = name.charAt(0).toUpperCase() + name.charAt(1).toLowerCase();
+    }
+    if (used.has(tag)) {
+      let n = 2;
+      while (used.has(tag + n)) n++;
+      tag = tag + n;
+    }
+    used.add(tag);
+    tags[level.id] = tag;
+  });
+  return tags;
+}
+
+// Draw the bands and the grab handles of one meter. Each band has two handles:
+// the start shows [T and the end shows T]. The gap between them is the band.
+// The numbers stay on the From and To sliders in the panel.
+export function paintBands(marksId, levels, voice) {
+  const marks = $(marksId);
+  if (!marks) return;
+  const tags = levelTags(levels);
+  marks.innerHTML = '';
+  const on = levels.filter((level) => level.enabled !== false);
+  on.forEach((level) => {
+    const band = document.createElement('div');
+    band.className = 'band';
+    band.dataset.level = level.id;
+    band.title = level.name;
+    marks.appendChild(band);
+  });
+  on.forEach((level) => {
+    ['from', 'to'].forEach((edge) => {
+      const handle = document.createElement('div');
+      handle.className = 'bandHandle ' + edge;
+      handle.dataset.level = level.id;
+      handle.dataset.edge = edge;
+      handle.title = level.name + (edge === 'from' ? ' start' : ' end') + '. Drag to move.';
+      const tag = document.createElement('span');
+      tag.className = 'bandTag';
+      const text = tags[level.id] || '?';
+      tag.textContent = edge === 'from' ? '[' + text : text + ']';
+      handle.appendChild(tag);
+      handle.addEventListener('pointerdown', (event) => startBandDrag(event, handle, levels, voice));
+      marks.appendChild(handle);
+    });
+  });
+  placeBands(marks, levels);
+}
+
+// Move the bands and their handles to match the numbers they hold.
+function placeBands(marks, levels) {
+  levels.forEach((level) => {
+    if (level.enabled === false) return;
+    const band = marks.querySelector('.band[data-level="' + level.id + '"]');
+    if (band) {
+      band.style.left = (level.from * 100) + '%';
+      band.style.width = Math.max(0.5, (level.to - level.from) * 100) + '%';
+    }
+    const from = marks.querySelector('.bandHandle.from[data-level="' + level.id + '"]');
+    if (from) from.style.left = (level.from * 100).toFixed(2) + '%';
+    const to = marks.querySelector('.bandHandle.to[data-level="' + level.id + '"]');
+    if (to) to.style.left = (level.to * 100).toFixed(2) + '%';
+  });
+}
+
+// The From and To sliders and numbers of one list follow a handle that moved.
+function syncLevelRows(listId, levels) {
+  const list = $(listId);
+  if (!list) return;
+  levels.forEach((level) => {
+    const row = list.querySelector('.levelEditor[data-level="' + level.id + '"]');
+    if (!row) return;
+    const fromEl = row.querySelector('.levelFromRange');
+    const toEl = row.querySelector('.levelToRange');
+    const fromVal = row.querySelector('.fromVal');
+    const toVal = row.querySelector('.toVal');
+    const pct = row.querySelector('.levelPct');
+    if (fromEl) fromEl.value = (level.from * 100).toFixed(1);
+    if (toEl) toEl.value = (level.to * 100).toFixed(1);
+    if (fromVal) fromVal.textContent = Math.round(level.from * 100);
+    if (toVal) toVal.textContent = Math.round(level.to * 100);
+    if (pct) pct.textContent = pctText(level);
+  });
+}
+
+// A handle moves in steps of half a percent, like the sliders. The bands keep
+// their order, so one band cannot pass another.
+function startBandDrag(event, handle, levels, voice) {
+  if (event.button && event.button !== 0) return;
+  event.preventDefault();
+  const marks = handle.parentElement;
+  const meter = marks && marks.parentElement;
+  const level = levels.find((l) => l.id === handle.dataset.level);
+  if (!meter || !level) return;
+  const edge = handle.dataset.edge;
+  const listId = voice > 1 ? 'levelList' + voice : 'levelList';
+  const move = (e) => {
+    const rect = meter.getBoundingClientRect();
+    const x = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    const v = Math.round(x * 200) / 200;
+    if (edge === 'from') level.from = clamp(v, 0.02, 0.98);
+    else level.to = clamp(v, 0.04, 1);
+    clampLevels(levels);
+    commitBands(levels, voice);
+    live.currentLevel = null;
+    placeBands(marks, levels);
+    syncLevelRows(listId, levels);
+    queueSave();
+  };
+  const end = () => {
+    handle.removeEventListener('pointermove', move);
+    handle.removeEventListener('pointerup', end);
+    handle.removeEventListener('pointercancel', end);
+    // Draw the handles again from the saved numbers, ready for the next drag.
+    if (voice > 1) renderVoiceMarks(voice);
+    else updateMarks();
+    queueSave();
+  };
+  try {
+    handle.setPointerCapture(event.pointerId);
+  } catch { /* no pointer capture */ }
+  handle.addEventListener('pointermove', move);
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+}
+
 export function renderLevels() {
   renderLevelsInto('levelList', state.levels, 1);
   EXTRA_VOICES.forEach((voice) => {
@@ -58,6 +200,7 @@ function renderLevelsInto(listId, levels, voice) {
     const on = shared.enabled !== false;
     const row = document.createElement('div');
     row.className = 'levelEditor' + (on ? '' : ' off');
+    row.dataset.level = level.id;
     row.innerHTML = `
       <div class="levelHead">
         <label class="levelToggle" title="Use this level">

@@ -28,11 +28,47 @@ body {
   min-height: 100vh;
 }
 
-.app { max-width: 1440px; margin: 0 auto; padding: 16px; }
+.app { max-width: 1440px; margin: 0 auto; padding: 16px 16px 84px; }
 
+/* The top bar stays on the page while it scrolls: brand, the two pills and one
+   tab for each card. */
 .topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: grid; gap: 8px;
+  padding: 10px 4px 8px;
+  margin-bottom: 4px;
+  background: rgba(13, 10, 21, .95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topRow {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 6px 4px 16px;
+  gap: 12px; flex-wrap: wrap;
+}
+
+.topPills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.tabs {
+  display: flex; gap: 6px;
+  overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.tab {
+  flex: none; white-space: nowrap;
+  padding: 7px 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: transparent;
+  color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--text); border-color: #45356b; }
+
+.tab.active {
+  color: #2a1a06;
+  background: linear-gradient(160deg, var(--accent), #ff9d5c);
+  border-color: transparent;
 }
 
 .brand {
@@ -69,9 +105,31 @@ body {
   background: #5d5575; transition: background .2s;
 }
 
+/* The mic pill: red is mic off, green is mic on, amber is mic closed. */
+.status.off { color: #ffb3b3; border-color: #5a2f3a; }
+.status.off .statusDot { background: var(--shout); box-shadow: 0 0 10px var(--shout); }
+.status.closed { color: #ffd98a; border-color: #5a4a2a; }
+.status.closed .statusDot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.status.live { color: #b9f5dd; border-color: #2a4a40; }
 .status.live .statusDot { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
-.status.talk .statusDot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.status.shout .statusDot { background: var(--shout); box-shadow: 0 0 12px var(--shout); }
+
+/* The Discord Link pill next to it. Red is a fault. */
+.linkPill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-size: 13px; color: var(--muted);
+}
+
+.linkDot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: #5d5575; transition: background .2s;
+}
+
+.linkPill.ok { color: #b9f5dd; border-color: #2a4a40; }
+.linkPill.ok .linkDot { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
+.linkPill.bad { color: #ffb3b3; border-color: #5a2f3a; }
+.linkPill.bad .linkDot { background: var(--shout); box-shadow: 0 0 12px var(--shout); }
 
 .layout {
   display: grid;
@@ -85,7 +143,7 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 16px;
-  position: sticky; top: 16px;
+  position: sticky; top: calc(var(--topbarH, 108px) + 12px);
 }
 
 .stage {
@@ -201,21 +259,18 @@ body:not(.overlay) .stage.bgTransparent .stageGlow { opacity: .55; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-#levelMarks { position: absolute; inset: 0; pointer-events: none; }
+.meter .marks { position: absolute; inset: 0; pointer-events: none; }
 
-#levelMarks .mark {
-  position: absolute; top: -2px; bottom: -2px;
-  width: 2px; background: rgba(255, 255, 255, .8);
-  box-shadow: 0 0 6px rgba(255, 255, 255, .5);
-}
-
+/* The taller volume meter holds a band for each level, with one grab handle at
+   each end. The handles are a visual reference; the numbers stay in the panel. */
 .meter {
   position: relative;
-  height: 10px;
-  border-radius: 999px;
+  height: 30px;
+  border-radius: 10px;
   background: #241c39;
   overflow: hidden;
   border: 1px solid #2f2648;
+  user-select: none;
 }
 
 .meter .fill {
@@ -449,11 +504,19 @@ input[type="range"]::-moz-range-thumb {
   outline-offset: -2px;
 }
 
+/* The footer stays at the bottom of the window. The small button on it drops
+   it down, and a small tab at the bottom edge brings it back. */
 .maker {
-  display: flex; align-items: center; gap: 10px;
-  padding: 4px 4px 10px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 6px 56px;
+  background: rgba(13, 10, 21, .96);
+  border-top: 1px solid var(--line);
   color: var(--muted); font-size: 12px;
+  transition: transform .2s ease;
 }
+
+.maker.down { transform: translateY(110%); }
 
 .maker .version {
   display: block;
@@ -463,10 +526,33 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .maker img {
-  width: 46px; height: 46px;
+  width: 40px; height: 40px;
   object-fit: contain;
   flex: none;
 }
+
+.makerHide {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel2);
+  color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+}
+
+.makerHide:hover { color: var(--text); border-color: var(--accent); }
+
+.makerTab {
+  display: none; position: fixed; right: 20px; bottom: 0; z-index: 26;
+  width: 46px; height: 20px;
+  border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--panel2); color: var(--muted);
+  font-size: 11px; line-height: 1; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+
+.makerTab.show { display: flex; }
+.makerTab:hover { color: var(--text); border-color: var(--accent); }
 
 .checkRow input[type="checkbox"] {
   width: 15px; height: 15px;
@@ -504,13 +590,45 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* The meter shows one band for each level that is on. */
-#levelMarks .band {
-  position: absolute; top: -2px; bottom: -2px;
-  border-radius: 999px;
-  background: rgba(142, 232, 195, .28);
-  border-left: 2px solid rgba(255, 255, 255, .85);
-  border-right: 2px solid rgba(255, 255, 255, .85);
+.meter .band {
+  position: absolute; top: 0; bottom: 0;
+  background: rgba(142, 232, 195, .22);
+  pointer-events: none;
 }
+
+/* The two grab handles of a band. The start shows [T and the end shows T]. */
+.bandHandle {
+  position: absolute; top: 0; bottom: 0; width: 0;
+  pointer-events: auto; cursor: ew-resize; touch-action: none;
+  z-index: 2;
+}
+
+.bandHandle::before {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .35);
+}
+
+/* A wider invisible box around the line, so the handle is easy to grab. */
+.bandHandle::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -7px; width: 14px;
+}
+
+.bandHandle:hover::before { background: var(--accent); }
+
+.bandTag {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 11px; font-weight: 700; line-height: 1;
+  color: #f5f0ff; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  letter-spacing: .2px;
+}
+
+.bandHandle.from .bandTag { left: 3px; }
+.bandHandle.to .bandTag { right: 3px; }
 
 .is-hidden { display: none !important; }
 
@@ -708,6 +826,8 @@ body.overlay .app {
 body.overlay .topbar,
 body.overlay .panel,
 body.overlay .stageFoot,
+body.overlay .maker,
+body.overlay .makerTab,
 body.overlay .toast {
   display: none;
 }
@@ -757,7 +877,7 @@ body.overlay .character {
 
 .toast {
   position: fixed;
-  left: 50%; bottom: 22px;
+  left: 50%; bottom: 74px;
   transform: translate(-50%, 20px);
   background: #241b3a;
   border: 1px solid #45356b;

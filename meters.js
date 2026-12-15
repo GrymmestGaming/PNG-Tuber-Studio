@@ -3,7 +3,7 @@
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, num } from './util.js';
 import { $, link, live, personName, state, voiceNo } from './app.js';
-import { playTest } from './levels.js';
+import { paintBands, playTest } from './levels.js';
 import { enabledLevels, voiceBands, voiceGate } from './voices.js';
 
 /* ---------- live meters of the extra voices ---------- */
@@ -31,19 +31,10 @@ export function paintVoiceMeter(voice) {
   if (name) name.textContent = bandNameAt(voice, level);
 }
 
-// Bands and the gate line under the meter of one card.
+// Bands, grab handles and the gate line under the meter of one card.
 export function renderVoiceMarks(voice) {
-  const marks = $('voice' + voice + 'Marks');
-  if (!marks) return;
-  marks.innerHTML = '';
-  voiceBands(voice).filter((level) => level.enabled !== false).forEach((level) => {
-    const band = document.createElement('div');
-    band.className = 'band';
-    band.style.left = (level.from * 100) + '%';
-    band.style.width = Math.max(1.5, (level.to - level.from) * 100) + '%';
-    band.title = level.name + ': ' + Math.round(level.from * 100) + '% to ' + Math.round(level.to * 100) + '%';
-    marks.appendChild(band);
-  });
+  if (!$('voice' + voice + 'Marks')) return;
+  paintBands('voice' + voice + 'Marks', voiceBands(voice), voice);
   const gate = $('voice' + voice + 'GateMark');
   if (gate) {
     const g = voiceGate(voice);

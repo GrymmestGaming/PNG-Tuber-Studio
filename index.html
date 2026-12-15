@@ -8,18 +8,27 @@
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <img class="brandMark" src="icon.png" alt="">
-      <div class="brandText">
-        <span class="brandName">PNG Tuber Animator</span>
-        <span class="brandSub">Personified Narrator Generator</span>
+  <header class="topbar" id="topbar">
+    <div class="topRow">
+      <div class="brand">
+        <img class="brandMark" src="icon.png" alt="">
+        <div class="brandText">
+          <span class="brandName">PNG Tuber Animator</span>
+          <span class="brandSub">Personified Narrator Generator</span>
+        </div>
+      </div>
+      <div class="topPills">
+        <div class="status off" id="status" title="Microphone state: red is off, green is on, amber is closed">
+          <span class="statusDot"></span>
+          <span id="statusText">Mic off</span>
+        </div>
+        <div class="linkPill" id="linkPill" title="Discord Link state">
+          <span class="linkDot"></span>
+          <span id="linkPillText">Link: not running</span>
+        </div>
       </div>
     </div>
-    <div class="status" id="status">
-      <span class="statusDot"></span>
-      <span id="statusText">Mic off</span>
-    </div>
+    <nav class="tabs" id="tabBar" aria-label="Cards"></nav>
   </header>
 
   <main class="layout">
@@ -35,7 +44,7 @@
         <div class="levels">
           <div class="levelRow single">
             <span class="levelName" id="levelReadout">Rest</span>
-            <div class="meter" id="meter"><div class="fill" id="levelFill"></div><div id="levelMarks"></div><div class="gateMark off" id="gateMark"></div></div>
+            <div class="meter" id="meter"><div class="fill" id="levelFill"></div><div class="marks" id="levelMarks"></div><div class="gateMark off" id="gateMark"></div></div>
             <span class="levelValue" id="levelValue">0%</span>
           </div>
         </div>
@@ -227,7 +236,7 @@
       </section>
 
       <section class="card" id="card-spout">
-        <h2>Spout2 output <button type="button" class="infoBtn" data-info="spoutPluginHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the Spout2 plugin needs"><span class="infoMark" aria-hidden="true">i</span></button></h2>
+        <h2>Link (Spout2) <button type="button" class="infoBtn" data-info="spoutPluginHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the Spout2 plugin needs"><span class="infoMark" aria-hidden="true">i</span></button></h2>
         <label class="checkRow">
           <input type="checkbox" id="spoutOn">
           <span>Send the avatars to OBS with Spout2</span>
@@ -299,12 +308,15 @@
       </section>
 
 
-      <div class="maker">
-        <img id="makerLogo" src="maker-logo.png" alt="Grymmest Gaming" title="Grymmest Gaming">
-        <span>Made by Grymmest Gaming<span class="version" id="version"></span></span>
-      </div>
     </aside>
   </main>
+
+  <footer class="maker" id="makerBar">
+    <img id="makerLogo" src="maker-logo.png" alt="Grymmest Gaming" title="Grymmest Gaming">
+    <span>Made by Grymmest Gaming<span class="version" id="version"></span></span>
+    <button type="button" class="makerHide" id="makerHide" title="Hide the footer" aria-label="Hide the footer">▾</button>
+  </footer>
+  <button type="button" class="makerTab" id="makerTab" title="Show the footer" aria-label="Show the footer">▴</button>
 </div>
 
 <button type="button" class="ovMic" id="overlayMic">Click to start mic</button>

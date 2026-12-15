@@ -3,7 +3,7 @@
 import { $, STORE_KEY, activeModel, freeSlot, live, loadState, overlayMode, queueSave, refreshModel, removeActiveModel, replaceState, saveNow, setModelSlot, state, toast, voiceNo } from './app.js';
 import { ALL_VOICES, MAX_MODELS, PIC_SIZES, defaultKeys, modelSlotOf } from './settings.js';
 import { ISSUES_LINK, playEasterEgg } from './egg.js';
-import { activePose, enabledLevels, isPictureModel } from './voices.js';
+import { activePose, isPictureModel } from './voices.js';
 import { applyHotkeys, keyLabel, renderAll, renderHotkeys } from './hotkeys.js';
 import { applyPixelArt, renderModelList, renderModelSlot, renderPoses, selectPose, sendAvatarName } from './render.js';
 import { applySpout, applyWindowPrefs, currentDevice } from './meters.js';
@@ -16,7 +16,7 @@ import { setBackground } from './background.js';
 import { setCardOpen } from './cards.js';
 import { showUpdateStatus } from './updates.js';
 import { startMic, stopMic } from './audio.js';
-import { renderLevelWarn } from './levels.js';
+import { paintBands, renderLevelWarn } from './levels.js';
 import { syncVoices } from './voicecards.js';
 
 /* ---------- controls ---------- */
@@ -78,18 +78,10 @@ export function refreshLabels() {
   $('smoothingVal').textContent = state.anim.smoothing.toFixed(1) + 'x';
 }
 
-// The meter shows a band for each level that is on.
+// The meter shows a band for each level that is on, with a grab handle at each
+// end of the band.
 export function updateMarks() {
-  const marks = $('levelMarks');
-  marks.innerHTML = '';
-  enabledLevels().forEach((level) => {
-    const band = document.createElement('div');
-    band.className = 'band';
-    band.style.left = (level.from * 100) + '%';
-    band.style.width = Math.max(1.5, (level.to - level.from) * 100) + '%';
-    band.title = level.name + ': ' + Math.round(level.from * 100) + '% to ' + Math.round(level.to * 100) + '%';
-    marks.appendChild(band);
-  });
+  paintBands('levelMarks', state.levels, 1);
   renderGateMark();
 }
 
@@ -370,6 +362,27 @@ export function wireControls() {
 
   const makerLogo = $('makerLogo');
   if (makerLogo) makerLogo.addEventListener('click', playEasterEgg);
+
+  // The footer stays at the bottom of the window. The small button on it drops
+  // it down, so it covers nothing on a small window. A small tab at the bottom
+  // edge brings it back.
+  const makerBar = $('makerBar');
+  const makerTab = $('makerTab');
+  const makerHide = $('makerHide');
+  const FOOTER_KEY = 'pngtuber-footer-down';
+  const setFooterDown = (down) => {
+    if (!makerBar || !makerTab) return;
+    makerBar.classList.toggle('down', !!down);
+    makerTab.classList.toggle('show', !!down);
+    try { localStorage.setItem(FOOTER_KEY, down ? '1' : '0'); } catch { /* no storage */ }
+  };
+  if (makerBar && makerTab && makerHide) {
+    let savedDown = false;
+    try { savedDown = localStorage.getItem(FOOTER_KEY) === '1'; } catch { /* no storage */ }
+    setFooterDown(savedDown);
+    makerHide.addEventListener('click', () => setFooterDown(true));
+    makerTab.addEventListener('click', () => setFooterDown(false));
+  }
 
   $('spoutOn').addEventListener('change', (e) => {
     state.spout = { ...(state.spout || {}), on: e.target.checked };

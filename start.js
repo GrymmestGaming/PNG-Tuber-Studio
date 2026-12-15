@@ -3,7 +3,7 @@
 import { $, activeModel, hydrateState, link, live, modelInSlot, overlayMode, queueSave, saveNow, setLinkSlot, state, toast, voiceNo } from './app.js';
 import { receiveRemoteLevel, startMic } from './audio.js';
 import { renderBackups, saveBackup } from './backups.js';
-import { setupCardToggles } from './cards.js';
+import { setupCardToggles, setupTabs } from './cards.js';
 import { wireControls } from './controls.js';
 import { renderAll, showHotkeyStatus } from './hotkeys.js';
 import { rawLevel, startLoop, stopLoop } from './loop.js';
@@ -12,13 +12,14 @@ import { selectPose } from './render.js';
 import { EXTRA_VOICES } from './settings.js';
 import { clamp, num } from './util.js';
 import { playTestId } from './levels.js';
-import { renderVoiceCards } from './voicecards.js';
+import { renderVoiceCards, syncLinkPill } from './voicecards.js';
 import { voiceGate } from './voices.js';
 
 export async function startApp() {
   renderVoiceCards();
   wireControls();
   setupCardToggles();
+  if (!overlayMode) setupTabs();
   if (overlayMode) document.body.classList.add('overlay');
   // Avatar 1 follows the studio mic, so the "start mic" button of its page would
   // only confuse. It stays hidden there.
@@ -152,7 +153,13 @@ export async function startApp() {
   // the smoothing of the avatar still work: the avatar applies both.
   // Only the studio reads the Link. It passes each slot to the shell, which hands
   // it to that avatar window.
-  if (!overlayMode) link.start();
+  if (!overlayMode) {
+    link.start();
+    // The Link pill turns red when the Link goes quiet, so it is checked every
+    // second as well as when a Link message arrives.
+    syncLinkPill();
+    setInterval(syncLinkPill, 1000);
+  }
 
   if (!overlayMode && window.desktop && typeof window.desktop.reportLevel === 'function') {
     setInterval(() => {
