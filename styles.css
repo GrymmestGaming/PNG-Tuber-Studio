@@ -924,3 +924,41 @@ body.overlay .character {
 
 /* A folded card shows no buttons in its head: nothing changes by accident. */
 .card.collapsed > .cardHead .btn { display: none !important; }
+
+/* An eye button next to a name shows or hides the text that explains it. */
+.eyeBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid #5d4d8d;
+  border-radius: 50%;
+  background: var(--panel2);
+  color: var(--accent);
+  cursor: pointer;
+  vertical-align: -4px;
+  flex: none;
+}
+.eyeBtn svg { width: 13px; height: 13px; display: block; }
+.eyeBtn:hover { border-color: var(--accent); background: #2c2247; }
+.eyeBtn.on { background: var(--accent); border-color: var(--accent); color: #2a1a06; }
+.cardSub .eyeBtn { width: 18px; height: 18px; vertical-align: -3px; }
+.cardSub .eyeBtn svg { width: 11px; height: 11px; }
+
+/* The top of the Models card stands out, so a fullscreen game does not hide the avatars by surprise. */
+.topNotice {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 2px solid #e8b923;
+  border-radius: 12px;
+  background: rgba(232, 185, 35, .16);
+}
+.topNotice .checkRow { margin: 0; font-weight: 700; }
+.topNotice .checkRow span { color: #ffe08a; }
+.topNotice .hint { margin: 6px 0 0; color: #f3e2ad; }
+
+/* The name and its eye button sit together; the value stays at the right. */
+.fieldName { display: inline-flex; align-items: center; gap: 2px; }
+.fieldName .eyeBtn { margin-left: 2px; }

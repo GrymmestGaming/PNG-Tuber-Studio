@@ -55,23 +55,23 @@
 
     <aside class="panel">
       <section class="card" id="card-mic">
-        <h2>Mic levels</h2>
+        <h2>Mic levels <button type="button" class="eyeBtn" data-eye="micLevelsHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the levels do"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></h2>
         <div class="levelList" id="levelList"></div>
+        <p class="hint is-hidden" id="micLevelsHint">Each level is a band, not one point. <b>From</b> and <b>To</b> set the start and the end of the band in percent. A level opens only while the volume is inside its band. Leave a small gap between two bands: in the gap the mouth closes, so a short loud word does not jump up a level.</p>
         <label class="field">
-          <span class="fieldLabel">Mic gain <b id="micGainVal">1.00x</b></span>
+          <span class="fieldLabel"><span class="fieldName">Mic gain <button type="button" class="eyeBtn" data-eye="micGainHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Mic gain does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="micGainVal">1.00x</b></span>
           <input id="micGain" type="range" min="0.3" max="4" step="0.05" value="1">
         </label>
-        <p class="hint">Each level is a band, not one point. <b>From</b> and <b>To</b> set the start and the end of the band in percent. A level opens only while the volume is inside its band. Leave a small gap between two bands: in the gap the mouth closes, so a short loud word does not jump up a level.</p>
-        <p class="hint">Mic gain lifts the whole mic signal. Raise it if the meter stays low when you talk, and lower it if the meter stays near the top.</p>
+        <p class="hint is-hidden" id="micGainHint">Mic gain lifts the whole mic signal. Raise it if the meter stays low when you talk, and lower it if the meter stays near the top.</p>
         <label class="checkRow">
           <input type="checkbox" id="gateOn">
           <span>Noise gate: keep the mouth closed on quiet sound</span>
         </label>
         <label class="field">
-                      <span class="fieldLabel">Gate level <b id="gateLevelVal">15%</b></span>
-            <input id="gateLevel" type="range" min="0" max="30" step="1" value="15">
+          <span class="fieldLabel"><span class="fieldName">Gate level <button type="button" class="eyeBtn" data-eye="gateLevelHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Gate level does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="gateLevelVal">15%</b></span>
+          <input id="gateLevel" type="range" min="0" max="30" step="1" value="15">
         </label>
-        <p class="hint">A fan, a keyboard or a hum keeps the mouth at Rest below the gate level. Raise the level until that noise stops moving the mouth. A voice still opens it. Each voice has its own gate: set the ones for voices 2, 3 and 4 in their own cards. The thin line on the volume meter shows where the gate sits: set the slider until the line stays just above the quiet noise.</p>
+        <p class="hint is-hidden" id="gateLevelHint">A fan, a keyboard or a hum keeps the mouth at Rest below the gate level. Raise the level until that noise stops moving the mouth. A voice still opens it. Each voice has its own gate: set the ones for voices 2, 3 and 4 in their own cards. The thin line on the volume meter shows where the gate sits: set the slider until the line stays just above the quiet noise.</p>
         <p class="hint is-hidden" id="levelWarn"></p>
         <div class="row">
           <button class="btn tiny" id="calibrate">Calibrate levels</button>
@@ -79,9 +79,9 @@
         <p class="hint">Click Calibrate, speak normally, then shout. The app sets a band for each level. Move the sliders after that if you want a tighter fit.</p>
         <label class="checkRow">
           <input type="checkbox" id="micKey" checked>
-          <span>Mic key opens or closes the mic</span>
+          <span>Mic key opens or closes the mic <button type="button" class="eyeBtn" data-eye="micKeyHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the mic key does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
         </label>
-        <p class="hint">The key works while a game has focus. A closed mic shows the Rest picture. Change the key in the Hotkeys card.</p>
+        <p class="hint is-hidden" id="micKeyHint">The key works while a game has focus. A closed mic shows the Rest picture. Change the key in the Hotkeys card.</p>
       </section>
 
       <section class="card" id="card-test">
@@ -107,16 +107,27 @@
           <button class="btn tiny" id="addModel">Add model</button>
           <button class="btn tiny ghost danger" id="removeModel">Remove model</button>
         </div>
+        <div class="topNotice">
+          <label class="checkRow">
+            <input type="checkbox" id="avatarOnTop" checked>
+            <span>Keep avatar windows above other windows</span>
+          </label>
+          <p class="hint">Turn this off to let a fullscreen game cover the avatars. OBS still captures them, and Spout2 still sends them. Each avatar window must stay open and must not be minimised.</p>
+        </div>
         <p class="hint"><b>Dire Sheep is a demo model only.</b> Do not use it on a
           stream or in a video you publish. Replace it with your own pictures.
           Mint, Nova, Astrid and Leon are the app's own art, and you may use them.</p>
         <div class="modelGrid" id="modelList"></div>
-        <label class="checkRow">
-          <input type="checkbox" id="avatarOnTop" checked>
-          <span>Keep avatar windows above other windows</span>
-        </label>
-        <p class="hint">Turn this off to let a fullscreen game cover the avatars. OBS still captures them, and Spout2 still sends them. Each avatar window must stay open and must not be minimised.</p>
         <p class="hint">Click a model to show it on your own avatar. Each model has its own pictures. For another person, use their own card: it holds their model, their pictures and their settings in one place. A number on a card is its key slot. <b>R</b> means a reserve: you can keep up to 24 models, and 8 of them hold the keys.</p>
+        <div class="cardSub">Avatar window</div>
+        <label class="field">
+          <span class="fieldLabel"><span class="fieldName">Window size <button type="button" class="eyeBtn" data-eye="avatarSizeHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Window size does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="avatarSizeVal">260</b> px</span>
+          <input type="range" id="avatarSize" min="120" max="1000" step="10" value="260">
+        </label>
+        <p class="hint is-hidden" id="avatarSizeHint">A smaller number makes the avatar window smaller, for every voice and for the next start. Drag the edge of the window to shape it by hand; the slider follows. OBS and Spout2 take the picture at any size. Press <b>Alt+H</b> to hide or show the avatar window. The animation stops while the avatar is hidden, and starts again when it shows.</p>
+        <div class="row">
+          <button class="btn tiny ghost" id="showAvatar">Show avatar window</button>
+        </div>
         <p class="hint">The guide has a map of every card and the common jobs: press <b>How to use the app</b> under the avatar.</p>
       </section>
 
@@ -129,29 +140,29 @@
           <input class="textInput" id="modelName" type="text" maxlength="20" spellcheck="false">
         </label>
         <label class="field">
-          <span class="fieldLabel">Brightness <b id="modelBrightVal">100%</b></span>
+          <span class="fieldLabel"><span class="fieldName">Brightness <button type="button" class="eyeBtn" data-eye="modelBrightHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Brightness does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="modelBrightVal">100%</b></span>
           <input id="modelBright" type="range" min="50" max="150" step="1" value="100">
         </label>
-        <p class="hint">Brightness belongs to this model. 100 % keeps the pictures as they are. Lower it when this model looks too bright, raise it when it looks dull.</p>
+        <p class="hint is-hidden" id="modelBrightHint">Brightness belongs to this model. 100 % keeps the pictures as they are. Lower it when this model looks too bright, raise it when it looks dull.</p>
         <label class="checkRow">
           <input type="checkbox" id="modelPixel">
-          <span>Pixel art: keep the edges sharp</span>
+          <span>Pixel art: keep the edges sharp <button type="button" class="eyeBtn" data-eye="modelPixelHint" aria-expanded="false" title="Show the explanation" aria-label="Show what pixel art does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
         </label>
-        <p class="hint">Turn this on for pixel art pictures. Every pixel stays sharp when the avatar window is bigger or smaller than the picture. Leave it off for smooth drawings and painted pictures.</p>
+        <p class="hint is-hidden" id="modelPixelHint">Turn this on for pixel art pictures. Every pixel stays sharp when the avatar window is bigger or smaller than the picture. Leave it off for smooth drawings and painted pictures.</p>
         <label class="field">
-          <span class="fieldLabel">Picture size</span>
+          <span class="fieldLabel"><span class="fieldName">Picture size <button type="button" class="eyeBtn" data-eye="modelPicSizeHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Picture size does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></span>
           <select class="select" id="modelPicSize">
             <option value="1400">Sharp: up to 1400 pixels</option>
             <option value="1000">Lighter: up to 1000 pixels</option>
             <option value="700">Small: up to 700 pixels</option>
           </select>
         </label>
-        <p class="hint">This sets the long side of the pictures you add to this model. A smaller size uses less memory, so the avatar moves easier on a slow PC, but it looks a little softer. Pictures that are already in the model stay as they are.</p>
+        <p class="hint is-hidden" id="modelPicSizeHint">This sets the long side of the pictures you add to this model. A smaller size uses less memory, so the avatar moves easier on a slow PC, but it looks a little softer. Pictures that are already in the model stay as they are.</p>
         <label class="field">
-          <span class="fieldLabel">Key slot <b id="modelSlotInfo">key 1</b></span>
+          <span class="fieldLabel"><span class="fieldName">Key slot <button type="button" class="eyeBtn" data-eye="modelSlotHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Key slot does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="modelSlotInfo">key 1</b></span>
           <select class="select" id="modelSlot"></select>
         </label>
-        <p class="hint">8 models can hold a key slot, one each. Every other model is a reserve: it stays in the list, but no key picks it. Choose a slot that another model holds and the two swap places.</p>
+        <p class="hint is-hidden" id="modelSlotHint">8 models can hold a key slot, one each. Every other model is a reserve: it stays in the list, but no key picks it. Choose a slot that another model holds and the two swap places.</p>
         <div class="fieldLabel">Poses <b id="poseCount">1</b></div>
         <div class="poseRow" id="poseList"></div>
         <p class="hint">Click the x on a pose to remove it. The app asks first.</p>
@@ -169,7 +180,7 @@
           <button class="btn tiny ghost" id="clearFrames">Use drawing instead</button>
           <button class="btn tiny ghost danger" id="deleteModel">Delete model</button>
         </div>
-        <div class="cardSub">Background</div>
+        <div class="cardSub">Background <button type="button" class="eyeBtn" data-eye="bgObsHint" aria-expanded="false" title="Show the explanation" aria-label="Show how the background works with OBS"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="segmented" id="bgModes">
           <button type="button" data-bg="transparent">Transparent</button>
           <button type="button" data-bg="color">Plain colour</button>
@@ -189,16 +200,17 @@
           <button type="button" class="slotRemove" id="bgRemove" title="Remove picture">×</button>
         </div>
         <p class="hint">The background belongs to this model, so each character keeps its own. Transparent shows only your character. A plain colour or your own picture fills the frame behind the character.</p>
-        <p class="hint">For OBS, use <b>Window Capture</b> and pick the avatar window. The clear background is kept. Keep that window open: OBS captures it even when your game covers it. Do not minimise it. If a black box shows, use <b>Plain colour</b> with a colour your character does not use, for example green, and add a <b>Chroma Key</b> filter to the source.</p>
+        <p class="hint is-hidden" id="bgObsHint">For OBS, use <b>Window Capture</b> and pick the avatar window. The clear background is kept. Keep that window open: OBS captures it even when your game covers it. Do not minimise it. If a black box shows, use <b>Plain colour</b> with a colour your character does not use, for example green, and add a <b>Chroma Key</b> filter to the source.</p>
       </section>
 
       <section class="card" id="card-animation">
         <h2>Animation</h2>
         <p class="hint">Bounce, shake and dark belong to each level. Set them in the Mic levels card, so Shout can shake more than Talk, and Whisper can sit dark while Loud is bright.</p>
         <label class="field">
-          <span class="fieldLabel">Blink speed <b id="blinkVal">1.0x</b></span>
+          <span class="fieldLabel"><span class="fieldName">Blink speed <button type="button" class="eyeBtn" data-eye="blinkHint" aria-expanded="false" title="Show the explanation" aria-label="Show what blink speed does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="blinkVal">1.0x</b></span>
           <input id="blink" type="range" min="0.2" max="3" step="0.1" value="1">
         </label>
+        <p class="hint is-hidden" id="blinkHint">Blink speed changes how often the eyes blink. Eyes shut changes how long they stay closed. 125 ms is a normal blink: 400 ms makes a long blink, 60 ms a fast one. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
         <label class="field">
           <span class="fieldLabel">Eyes shut <b id="blinkHoldVal">125 ms</b></span>
           <input id="blinkHold" type="range" min="60" max="400" step="5" value="125">
@@ -208,24 +220,23 @@
           <input id="smoothing" type="range" min="0.4" max="3" step="0.1" value="1">
         </label>
         <label class="field">
-          <span class="fieldLabel">Dark at rest <b id="dimVal">0%</b></span>
+          <span class="fieldLabel"><span class="fieldName">Dark at rest <button type="button" class="eyeBtn" data-eye="dimHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Dark at rest does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="dimVal">0%</b></span>
           <input id="dim" type="range" min="0" max="100" step="1" value="0">
         </label>
-        <p class="hint">Dark at rest sets the light while no level is on. At 0 % the picture keeps its own light. Each level has its own Dark number in the Mic levels card, so Whisper can sit dark and Loud can be bright. The change fades, so it does not jump.</p>
-        <p class="hint">Blink speed changes how often the eyes blink. Eyes shut changes how long they stay closed. 125 ms is a normal blink: 400 ms makes a long blink, 60 ms a fast one. To blink while a level is on, add its blink picture in the Pictures card, for example Talk blink. Without it the eyes stay open in that level.</p>
+        <p class="hint is-hidden" id="dimHint">Dark at rest sets the light while no level is on. At 0 % the picture keeps its own light. Each level has its own Dark number in the Mic levels card, so Whisper can sit dark and Loud can be bright. The change fades, so it does not jump.</p>
       </section>
 
       <section class="card" id="card-spout">
-        <h2>Spout2 output</h2>
+        <h2>Spout2 output <button type="button" class="eyeBtn" data-eye="spoutPluginHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the Spout2 plugin needs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></h2>
         <label class="checkRow">
           <input type="checkbox" id="spoutOn">
           <span>Send the avatars to OBS with Spout2</span>
         </label>
         <label class="field">
-          <span class="fieldLabel">Frames a second <b id="spoutFpsVal">25 a second</b></span>
+          <span class="fieldLabel"><span class="fieldName">Frames a second <button type="button" class="eyeBtn" data-eye="spoutFpsHint" aria-expanded="false" title="Show the explanation" aria-label="Show what Frames a second does"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><b id="spoutFpsVal">25 a second</b></span>
           <input id="spoutFps" type="range" min="5" max="30" step="1" value="25">
         </label>
-        <p class="hint">Each avatar that is on gets its own sender. A lower frame rate uses less work; 25 is smooth and 15 is enough for most voices.</p>
+        <p class="hint is-hidden" id="spoutFpsHint">Each avatar that is on gets its own sender. A lower frame rate uses less work; 25 is smooth and 15 is enough for most voices.</p>
         <label class="field">
           <span class="fieldLabel">Name for avatar 1</span>
           <input class="textInput" id="spoutName1" maxlength="60" placeholder="PNGTuber avatar 1">
@@ -243,7 +254,7 @@
           <input class="textInput" id="spoutName4" maxlength="60" placeholder="PNGTuber avatar 4">
         </label>
         <p class="hint">An empty box keeps the plain name. Use the same name in the Spout2 source in OBS.</p>
-        <p class="hint">OBS needs the free Spout2 plugin for this. Add a <b>Spout2 Capture</b> source for each avatar and pick its name. The clear background stays clean, and the avatar windows can sit behind your game. The plugin needs OBS 33 or newer and its normal Direct3D 11 renderer. In the Spout2 source, set the alpha to <b>Converted Premultiplied Alpha (legacy)</b> and the background stays clear.</p>
+        <p class="hint is-hidden" id="spoutPluginHint">OBS needs the free Spout2 plugin for this. Add a <b>Spout2 Capture</b> source for each avatar and pick its name. The clear background stays clean, and the avatar windows can sit behind your game. The plugin needs OBS 33 or newer and its normal Direct3D 11 renderer. In the Spout2 source, set the alpha to <b>Converted Premultiplied Alpha (legacy)</b> and the background stays clear.</p>
         <p class="hint">An avatar moves only while the mic is open in this studio. One mic, one owner.</p>
         <p class="hint">No plugin yet? <a href="#" id="spoutPluginLink">Get the free Spout2 plugin for OBS</a>. It needs OBS 33 or newer.</p>
         <p class="hint" id="spoutState">Spout2 output is off.</p>
@@ -257,19 +268,6 @@
         <div id="peopleList"></div>
         <p class="hint" id="peopleState">No saved people yet.</p>
         <p class="hint">To save a person: start a call, open their voice card, then click Save this person's avatar. Eight is the limit. The picture stays in your avatar list, so you can pick another one here at any time.</p>
-      </section>
-
-      <section class="card" id="card-avatar">
-        <h2>Avatar window</h2>
-        <label class="field">
-          <span class="fieldLabel">Window size <b id="avatarSizeVal">260</b> px</span>
-          <input type="range" id="avatarSize" min="120" max="1000" step="10" value="260">
-        </label>
-        <p class="hint">A smaller number makes the avatar window smaller, for every voice and for the next start. Drag the edge of the window to shape it by hand; the slider follows. OBS and Spout2 take the picture at any size.</p>
-        <p class="hint">Press <b>Alt+H</b> to hide or show the avatar window. The animation stops while the avatar is hidden, and starts again when it shows.</p>
-        <div class="row">
-          <button class="btn tiny ghost" id="showAvatar">Show avatar window</button>
-        </div>
       </section>
 
       <section class="card" id="card-backup">

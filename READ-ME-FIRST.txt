@@ -76,12 +76,15 @@ face has the arms up, so its arms move when your voice is loud.
 ----------------------
 The cards on the right hold every setting. The order is the order you
 need them: mic levels, the test tools, models, pictures, animation,
-Spout2, the other voices, saved people, the avatar window, setup and
-backup, and the keys.
+Spout2, the other voices, saved people, setup and backup, and the keys.
 
 Each card has a small arrow at the right of its title. Click the arrow
 to fold the card, and click it again to open it. The app remembers what
 you folded. Mic levels and Models start open.
+
+Some names have a small eye in a circle next to them. Click the eye to
+show the text that explains that control. Click the eye again to hide
+the text.
 
 The app saves every change by itself.
 
@@ -99,11 +102,12 @@ Mic levels    Your own voice. One switch for each of the five levels,
               mic key switch. Parts 4 and 5.
 Test and reset Test buttons, the update line, Report a problem, Save
               log file, Open log folder, and Reset all. Part 11.
-Models        The list of characters, Add model and Remove model, the
-              switch that keeps the avatar windows above other windows,
-              and one card for each model. Click a model to show it on
-              your own avatar. A number is its key slot, R is a
-              reserve. Parts 3 and 10.
+Models        At the top, a yellow box with the switch that keeps the
+              avatar windows above other windows. Then the list of
+              characters, Add model and Remove model, and one card for
+              each model. Click a model to show it on your own avatar.
+              A number is its key slot, R is a reserve. Under the list
+              are Window size and Show avatar window. Parts 3 and 10.
 Pictures for  The pictures of the model you picked. Model name,
               Brightness, Pixel art, Picture size, Key slot, the poses,
               one box for each level picture plus its blink picture, and
@@ -123,7 +127,6 @@ Voice 2, 3, 4 One card for each other person, and every setting for that
               Save button, a meter and test buttons. Part 6.
 Saved people  One row for each saved person from the Discord Link,
               with the avatar they use and a Forget button. Part 6.
-Avatar window Window size, and Show avatar window. Part 10.
 Setup and     Export setup and Import setup, to move a setup to another
 backup        PC. Save a backup now, Restore the newest, Open backup
               folder, and the list of backups. Part 9.
@@ -201,7 +204,7 @@ Give a model to another avatar
 Voice 1 uses the model you click in the Models card.
 
 Make the avatar window smaller or bigger
-1. Open the Avatar window card.
+1. Open the Models card. Window size is under the list of models.
 2. Move Window size to the left for smaller. It sets every avatar
    window at once and is kept for the next start.
 3. You can also drag the edge of an avatar window. The slider follows.
@@ -555,15 +558,18 @@ too.
   the avatar is hidden and starts again when it shows. The mic and the
   keys still work.
 - Closing the Studio window hides it in the tray. The avatar stays on.
-- The Models card has a switch: Keep avatar windows above other
-  windows. Turn it off to let a fullscreen game cover the avatars. OBS
-  still captures them, and Spout2 still sends them. "Show avatar
-  window" in the Avatar window card brings the avatar back.
-- The Avatar window card has a Window size slider. Move it left to make
-  the avatar window smaller. A new copy of the app starts at 260 px, so
-  the avatar stays out of the way. A setup from an older copy keeps the
-  size it already had. The size is the same for every voice and is
-  kept for the next start.
+- At the top of the Models card, a yellow box holds the switch: Keep
+  avatar windows above other windows. Turn it off to let a fullscreen
+  game cover the avatars. OBS still captures them, and Spout2 still
+  sends them. "Show avatar window", in the same card, brings the avatar
+  back.
+- Under the model list in the Models card is a Window size slider. Move
+  it left to make the avatar window smaller. A new copy of the app
+  starts at 260 px, so the avatar stays out of the way. A setup from an
+  older copy keeps the size it already had. The size is the same for
+  every voice and is kept for the next start. The eye next to Window
+  size shows a note on the size, on OBS and Spout2, and on the Alt+H
+  hide key.
 - You can also drag the edge of an avatar window. The slider moves to
   the new width. OBS and Spout2 take the picture at any size.
 

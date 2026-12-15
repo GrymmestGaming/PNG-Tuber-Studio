@@ -110,6 +110,20 @@ function renderGateMark() {
 // message and leaves a red mark on the card head. The message shows once for
 // each start, not at every check.
 export function wireControls() {
+  // The eye button next to a name shows or hides the text that explains it.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.eyeBtn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const text = document.getElementById(btn.dataset.eye || '');
+    if (!text) return;
+    const open = !text.classList.toggle('is-hidden');
+    btn.classList.toggle('on', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.title = open ? 'Hide the explanation' : 'Show the explanation';
+  });
+
   bindSlider('micGain', () => state.mic.gain, (v) => { state.mic.gain = v; }, (v) => v.toFixed(2) + 'x');
   bindSlider('gateLevel', () => num(state.mic.gate && state.mic.gate.level, 0.15) * 100, (v) => {
     state.mic.gate = { ...(state.mic.gate || { on: false }), level: v / 100 };
@@ -419,7 +433,7 @@ export function wireControls() {
       if (window.desktop && typeof window.desktop.setAvatarSize === 'function') {
         window.desktop.setAvatarSize(px);
       }
-      const card = document.getElementById('card-avatar');
+      const card = document.getElementById('card-models');
       if (card && card.classList.contains('collapsed')) setCardOpen(card, true);
     });
   }
