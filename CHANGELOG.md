@@ -3,6 +3,17 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.14
+- The maker logo, "Made by Grymmest Gaming" and the version now sit at the
+  top right of the top bar. The bottom footer and its hide tab are gone.
+- The mic pill and the Link pill now sit in the middle of the top bar.
+- The handles were changed after his look at 1.20.13: the meter is thin
+  again, with no square brackets. The ends of a band have invisible grab
+  areas. Click an end and drag: a small triangle appears above it, with the
+  first letter of the level above. The triangle at the other end of the same
+  band lights up in green. The triangles go away when you let go. The From
+  and To sliders stay.
+
 ## 1.20.13
 - The volume meters are taller and show a grab handle at each end of each
   band. The start handle shows [T and the end handle shows T], with the
