@@ -46,6 +46,12 @@ The mark lives in the picture, not in a layer over it. When you put your own
 pictures into a model, they show as they are, with nothing on top. Mint,
 Nova, Astrid and Leon are the app's own art and carry no mark.
 
+## Discord calls
+
+A free companion app, PNG Tuber Animator Link, is in a private test. It
+moves the guest avatars (Voices 2, 3 and 4) when people talk in your
+Discord call. To try it, open an issue here and ask.
+
 ## Feedback
 
 In the studio, open **Test and reset** and press **Report a problem**. Your
