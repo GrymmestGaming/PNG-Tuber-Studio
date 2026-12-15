@@ -3,6 +3,14 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.9
+- Voices 2 to 4 now default to the Discord Link. With no mic input picked, the
+  avatar waits for the Link and opens no mic. The input box says
+  "Discord call (from the Link)". A picked input still works as a second mic.
+- Mint and Nova are drawings that come with the app. Their picture boxes in
+  the card were empty, which looked broken. The card now shows the drawing and
+  says it needs no pictures. A dropped picture still replaces the drawing.
+
 ## 1.20.8
 - Fixed: an extra voice (2, 3 or 4) with no input picked was listening to the
   system default mic. That is often the streamer's own mic (voice 1), so the
