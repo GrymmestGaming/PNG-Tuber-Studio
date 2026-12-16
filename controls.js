@@ -327,7 +327,7 @@ export function wireControls() {
     pluginLink.addEventListener('click', (e) => {
       e.preventDefault();
       if (window.desktop && typeof window.desktop.openLink === 'function') {
-        window.desktop.openLink('https://github.com/Off-World-Live/obs-spout2-plugin/releases/tag/1.15.0');
+        window.desktop.openLink('https://github.com/Off-World-Live/obs-spout2-plugin/releases/download/1.15.0/OBS_Spout2_Plugin_Install_v1.15.0.exe');
       }
     });
   }

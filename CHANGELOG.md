@@ -3,6 +3,27 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.19
+- The card and the tab "Link (Spout2)" are now called "Spout2 (OBS)". The
+  word "Link" now only means the Discord Link. The guide, hints and README
+  use the new name.
+- Picture boxes now take JPEG files. The file picker shows .jpg and .jpeg
+  files, and the box note says "PNG, WebP, JPEG or GIF". A JPEG has no
+  clear background. A picture above 1400 pixels on the long side, or above
+  400 KB, is made smaller and saved as WebP, as before. The background
+  picture box already took JPEG.
+
+## 1.20.18
+- The Spout2 steps are short and clear now. Part 8 of the guide says
+  that Spout2 is a free add-on for OBS and does not come with OBS. The
+  Link (Spout2) card has a one-click link that downloads the small
+  plugin setup file (406 KB). The steps: close OBS, run the file, click
+  Next to the end, open OBS again, add a Spout2 Capture source and pick
+  the avatar name. Set Composite mode to Default (not Opaque);
+  Converted Premultiplied Alpha (legacy) also works. The card's i button
+  has the same short note. Part 12 has two new fault lines: no Spout2
+  Capture in OBS, and an empty sender list.
+
 ## 1.20.17
 - The limits are higher. You can now keep 100 models (was 24), 20 poses in
   each model (was 12), and 20 saved people from Discord calls (was 8). The

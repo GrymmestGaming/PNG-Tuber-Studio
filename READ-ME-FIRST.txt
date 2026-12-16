@@ -13,9 +13,10 @@ QUICK SETUP
 2. In the studio, open "Pictures for ...". Click the Rest box and pick
    a picture. Rest is required. Do the same for Talk.
 3. Click Enable microphone and speak. The mouth moves with your voice.
-4. In OBS, add a Spout2 Capture source and pick "PNGTuber avatar 1"
-   (install the free Spout2 plugin first, part 8). Without the plugin,
-   use Window Capture on "PNGTuber avatar".
+4. In OBS, add a Spout2 Capture source and pick "PNGTuber avatar 1".
+   OBS has no Spout2 Capture source by itself: install the free Spout2
+   plugin first. Part 8 has the short steps and the download link.
+   Without the plugin, use Window Capture on "PNGTuber avatar".
 5. Open the Setup and backup card and press "Save a backup now".
 
 That is the whole start. Read on for more pictures and poses, voices 2
@@ -76,7 +77,7 @@ face has the arms up, so its arms move when your voice is loud.
 ----------------------
 The cards on the right hold every setting. The order is the order you
 need them: mic levels, the test tools, models, pictures, animation,
-Link (Spout2), the other voices, saved people, setup and backup, and
+Spout2 (OBS), the other voices, saved people, setup and backup, and
 the keys.
 
 At the top of the studio, the name and logo stay on the left while
@@ -138,7 +139,7 @@ Pictures for  The pictures of the model you picked. Model name,
               your own picture. Parts 3 and 8.
 Animation     Blink speed, Eyes shut, Mic response and Dark at rest.
               Part 5.
-Link (Spout2)  The switch that sends the avatars to OBS, frames a
+Spout2 (OBS)   The switch that sends the avatars to OBS, frames a
               second, and one name for each of the four avatars.
               Part 8.
 Voice 2, 3, 4 One card for each other person, and every setting for that
@@ -263,10 +264,11 @@ Find a setting fast
 You can also drag a picture from a folder and drop it on a box. Drop
 several pictures on the empty space to fill the empty boxes in order.
 
-Pictures: PNG, WebP or GIF with a clear background. Animated GIF and
-animated WebP keep their movement. A still picture may be up to 20 MB,
-an animation up to 8 MB. The app keeps still pictures up to 1400
-pixels on the long side.
+Pictures: PNG, WebP, JPEG or GIF. PNG, WebP and GIF can have a clear
+background. JPEG has no clear background. Animated GIF and animated
+WebP keep their movement. A still picture may be up to 20 MB, an
+animation up to 8 MB. The app keeps still pictures up to 1400 pixels
+on the long side.
 
 Pixel art
 ---------
@@ -524,23 +526,40 @@ pick a model, while the studio has the focus.
 
 8. OBS
 ------
-Spout2 is the better way: OBS takes the picture from the graphics card,
-so it does not capture a window and the avatar can sit behind a game.
-Use Window Capture only if you do not want the plugin.
+OBS takes the avatar in two ways. Spout2 is the better way: OBS takes
+the picture from the graphics card, so it does not capture a window
+and the avatar can sit behind a game. Window Capture needs no plugin.
+Use it if you do not want to install Spout2.
 
-Spout2 for OBS
-1. Install the free Spout2 plugin for OBS. It needs OBS 33 or newer.
-   Close OBS, run the plugin setup, then open OBS again.
-   Link: https://github.com/Off-World-Live/obs-spout2-plugin/releases
-2. Open the Link (Spout2) card in PNG Tuber Animator and tick the
+Spout2 is a free add-on for OBS. OBS does not have it at first. You
+install it one time, and then Spout2 Capture sits in the OBS source
+list for good.
+
+Get Spout2 for OBS (one time)
+1. Close OBS.
+2. Get the small setup file (406 KB). No account is needed.
+   Easy way: open the Spout2 (OBS) card in PNG Tuber Animator and
+   click "Download the free Spout2 plugin setup file". The browser
+   downloads the file. Or type this address:
+   https://github.com/Off-World-Live/obs-spout2-plugin/releases/download/1.15.0/OBS_Spout2_Plugin_Install_v1.15.0.exe
+3. Run the file and click Next to the end.
+4. Open OBS. Click + under Sources. Spout2 Capture is in the list now.
+It needs OBS 33 or newer. If your OBS is older, click Help, then Check
+for Updates first. For a portable OBS, use the portable zip from the
+plugin page.
+
+Use Spout2 in PNG Tuber Animator and OBS
+1. Open the Spout2 (OBS) card in PNG Tuber Animator and tick the
    switch.
-3. In OBS, add a source: Spout2 Capture. Pick "PNGTuber avatar 1". Set
-   the alpha of that source to "Converted Premultiplied Alpha
-   (legacy)", so the clear background stays clear.
-4. For each other voice that is on, add one more Spout2 Capture source
-   and pick its name.
+2. In OBS, click + under Sources and choose Spout2 Capture.
+3. Pick "PNGTuber avatar 1" in the sender list. Click OK.
+4. Set Composite mode to "Default", so the clear background stays
+   clear. Do not pick "Opaque": it fills the clear background with
+   black. "Converted Premultiplied Alpha (legacy)" also works.
+5. For each other voice that is on, add one more Spout2 Capture source
+   and pick its name ("PNGTuber avatar 2", and so on).
 
-Each avatar that is on gets its own sender. In the Link (Spout2) card
+Each avatar that is on gets its own sender. In the Spout2 (OBS) card
 you can change the four names, and set frames a second from 5 to 30.
 25 a second is smooth. 15 is enough for most voices and uses less work.
 
@@ -668,9 +687,17 @@ The avatar vanished from OBS.
   The avatar window was closed or minimised. Start the app again.
 
 OBS shows a black box around the character.
-  With Spout2, set the alpha to "Converted Premultiplied Alpha
-  (legacy)". With Window Capture, use the Plain colour and Chroma Key
-  steps in part 8.
+  With Spout2, set Composite mode to "Default" (not "Opaque").
+  "Converted Premultiplied Alpha (legacy)" also works. With Window
+  Capture, use the Plain colour and Chroma Key steps in part 8.
+
+The source list in OBS has no "Spout2 Capture".
+  The free Spout2 plugin is not installed. Close OBS, install it again
+  (part 8), and check that OBS is 33 or newer.
+
+The Spout2 sender list is empty, or it has no "PNGTuber avatar 1".
+  Tick the switch in the Spout2 (OBS) card and keep the avatar window
+  open.
 
 The pictures look soft.
   Use bigger pictures. Still pictures are kept up to 1400 pixels.

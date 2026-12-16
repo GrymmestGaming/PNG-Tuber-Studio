@@ -17,9 +17,11 @@ Open **[Releases](../../releases)** and download the newest
 1. Open the app. The sample model **Dire Sheep** shows on the stage.
 2. Open **Pictures for ...** and click the Rest box. Pick your own picture.
 3. Click **Enable microphone** and speak. The mouth follows your voice.
-4. In OBS, install the free Spout2 plugin, then add a **Spout2 Capture**
-   source and pick `PNGTuber avatar 1`. Set its alpha to
-   *Converted Premultiplied Alpha (legacy)*.
+4. In OBS, install the free Spout2 plugin first (OBS does not have it
+   by itself; the **Spout2 (OBS)** card has a one-click download for
+   the small setup file), then add a **Spout2 Capture** source and pick
+   `PNGTuber avatar 1`. Set its Composite mode to *Default* (not
+   *Opaque*).
 5. Open **Backup** and press **Save a backup now**.
 
 The full guide is `READ-ME-FIRST.txt`, inside the app and in this

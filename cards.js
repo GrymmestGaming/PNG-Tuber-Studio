@@ -38,7 +38,7 @@ const TAB_LABELS = {
   'card-models': 'Models',
   'card-pictures': 'Pictures',
   'card-animation': 'Animation',
-  'card-spout': 'Link (Spout2)',
+  'card-spout': 'Spout2 (OBS)',
   'card-voice-2': 'Voice 2',
   'card-voice-3': 'Voice 3',
   'card-voice-4': 'Voice 4',

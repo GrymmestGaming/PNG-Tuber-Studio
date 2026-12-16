@@ -190,14 +190,14 @@ export function fillFramesGrid(grid, model, pose, afterChange) {
     const preview = missing
       ? '<span class="slotMissing">Picture missing</span>'
       : src ? `<img src="${src}" alt="">` : '<span>Empty</span>';
-    const sub = missing ? 'Pick a new picture' : src ? slot.sub : slot.optional ? 'Optional' : 'PNG, WebP or GIF';
+    const sub = missing ? 'Pick a new picture' : src ? slot.sub : slot.optional ? 'Optional' : 'PNG, WebP, JPEG or GIF';
     card.innerHTML = `
       <div class="slotPreview">${preview}</div>
       <div>
         <div class="slotTitle">${slot.title}</div>
         <div class="slotSub">${sub}</div>
       </div>
-      <input type="file" accept="image/png,image/webp,image/gif" hidden>`;
+      <input type="file" accept="image/png,image/webp,image/gif,image/jpeg" hidden>`;
     const input = card.querySelector('input');
     const addPicture = async (file) => {
       if (!file) return;

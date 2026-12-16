@@ -191,7 +191,7 @@
           <input class="textInput" id="poseName" type="text" maxlength="20" spellcheck="false">
         </label>
         <div class="slotGrid" id="framesGrid"></div>
-        <p class="hint">PNG, WebP or GIF with a clear background. The Rest picture is required. Click a box, or drop a picture on it. Drop several pictures on the empty space to fill the boxes in order. Hold <b>+</b> on the number pad, then press <b>1</b> to <b>8</b> to change pose. Hold <b>−</b> on the number pad, then press <b>1</b> to <b>8</b> to change model.</p>
+        <p class="hint">PNG, WebP, JPEG or GIF. PNG, WebP and GIF can have a clear background. JPEG has no clear background. The Rest picture is required. Click a box, or drop a picture on it. Drop several pictures on the empty space to fill the boxes in order. Hold <b>+</b> on the number pad, then press <b>1</b> to <b>8</b> to change pose. Hold <b>−</b> on the number pad, then press <b>1</b> to <b>8</b> to change model.</p>
         <div class="row">
           <button class="btn tiny ghost" id="clearFrames">Use drawing instead</button>
           <button class="btn tiny ghost danger" id="deleteModel">Delete model</button>
@@ -243,7 +243,7 @@
       </section>
 
       <section class="card" id="card-spout">
-        <h2>Link (Spout2) <button type="button" class="infoBtn" data-info="spoutPluginHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the Spout2 plugin needs"><span class="infoMark" aria-hidden="true">i</span></button></h2>
+        <h2>Spout2 (OBS) <button type="button" class="infoBtn" data-info="spoutPluginHint" aria-expanded="false" title="Show the explanation" aria-label="Show what the Spout2 plugin needs"><span class="infoMark" aria-hidden="true">i</span></button></h2>
         <label class="checkRow">
           <input type="checkbox" id="spoutOn">
           <span>Send the avatars to OBS with Spout2</span>
@@ -270,9 +270,9 @@
           <input class="textInput" id="spoutName4" maxlength="60" placeholder="PNGTuber avatar 4">
         </label>
         <p class="hint">An empty box keeps the plain name. Use the same name in the Spout2 source in OBS.</p>
-        <p class="hint is-hidden" id="spoutPluginHint">OBS needs the free Spout2 plugin for this. Add a <b>Spout2 Capture</b> source for each avatar and pick its name. The clear background stays clean, and the avatar windows can sit behind your game. The plugin needs OBS 33 or newer and its normal Direct3D 11 renderer. In the Spout2 source, set the alpha to <b>Converted Premultiplied Alpha (legacy)</b> and the background stays clear.</p>
+        <p class="hint is-hidden" id="spoutPluginHint">Spout2 does not come with OBS. OBS has no <b>Spout2 Capture</b> source until you install the free Spout2 plugin from Off World Live. Close OBS. Click the link under this switch to download the small setup file (406 KB). Run the file and click Next to the end. Open OBS again: <b>Spout2 Capture</b> is now in the source list. Add one for each avatar and pick its name. Set <b>Composite mode</b> to <b>Default</b> (not <b>Opaque</b>), so the clear background stays clean. <b>Converted Premultiplied Alpha (legacy)</b> also works. It needs OBS 33 or newer. Part 8 of the guide has the steps.</p>
         <p class="hint">An avatar moves only while its input is on: your open mic in the studio, or the cable or Discord Link in its own card. One mic, one owner.</p>
-        <p class="hint">No plugin yet? <a href="#" id="spoutPluginLink">Get the free Spout2 plugin for OBS</a>. It needs OBS 33 or newer.</p>
+        <p class="hint">No Spout2 Capture in OBS? <a href="#" id="spoutPluginLink">Download the free Spout2 plugin setup file</a> (406 KB). Close OBS first, then run the file. It needs OBS 33 or newer.</p>
         <p class="hint" id="spoutState">Spout2 output is off.</p>
       </section>
 

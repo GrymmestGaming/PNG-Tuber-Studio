@@ -643,9 +643,9 @@ ipcMain.handle('backup-read', (_event, name) => {
   }
 });
 
-// The app offers one link: the free Spout2 plugin. A page cannot send any
-// address it likes to this process.
-const PLUGIN_LINK = 'https://github.com/Off-World-Live/obs-spout2-plugin/releases/tag/1.15.0';
+// The app offers one link: the free Spout2 plugin setup file. A page cannot
+// send any address it likes to this process.
+const PLUGIN_LINK = 'https://github.com/Off-World-Live/obs-spout2-plugin/releases/download/1.15.0/OBS_Spout2_Plugin_Install_v1.15.0.exe';
 const ISSUES_LINK = 'https://github.com/GrymmestGaming/PNG-Tuber-Studio/issues/new/choose';
 const ALLOWED_LINKS = [PLUGIN_LINK, ISSUES_LINK];
 
