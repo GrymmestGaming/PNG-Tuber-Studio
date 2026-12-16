@@ -56,7 +56,7 @@ export function savePersonInSlot(voice) {
   const list = savedPeople();
   if (list.some((p) => p.id === person.id)) return;
   if (list.length >= MAX_PEOPLE) {
-    toast('Eight people are saved. Forget one first.', true);
+    toast(MAX_PEOPLE + ' people are saved. Forget one first.', true);
     return;
   }
   const slot = state.voices[voice] || {};

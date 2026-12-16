@@ -3,7 +3,7 @@
 
 import { $, link, personName, queueSave, renderVoicePictures, setVoiceAnim, state, toast } from './app.js';
 import { bindSlider } from './controls.js';
-import { EXTRA_VOICES, modelSlotOf } from './settings.js';
+import { EXTRA_VOICES, MAX_POSES, modelSlotOf } from './settings.js';
 import { activePose, voiceAnim, voiceGate } from './voices.js';
 import { applySavedModels, forgetPersonInSlot, modelNameOf, renderPeopleCard, savePersonInSlot, savedPersonIn } from './people.js';
 import { applyVoices, paintVoiceMeter, paintVoiceWatch, renderVoiceMarks, voiceLive } from './meters.js';
@@ -394,8 +394,8 @@ function wireVoiceCard(voice) {
   if ($('voice' + voice + 'AddPose')) {
     $('voice' + voice + 'AddPose').addEventListener('click', () => {
       const model = modelForVoice(voice);
-      if (model.poses.length >= 12) {
-        toast('12 poses is the limit for one model.');
+      if (model.poses.length >= MAX_POSES) {
+        toast(MAX_POSES + ' poses is the limit for one model.');
         return;
       }
       let n = model.poses.length + 1;

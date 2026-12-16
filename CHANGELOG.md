@@ -3,6 +3,12 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.17
+- The limits are higher. You can now keep 100 models (was 24), 20 poses in
+  each model (was 12), and 20 saved people from Discord calls (was 8). The
+  saved people card scrolls when the list is long. 8 models still hold the
+  key slots, and up to 4 avatars still show at once.
+
 ## 1.20.16
 - Each level row now folds with a small arrow on the right. A folded row
   shows only the tick, the name, the percentage or "Off", and the arrow.

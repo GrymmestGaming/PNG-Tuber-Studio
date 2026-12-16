@@ -28,11 +28,13 @@ ALL_VOICES.forEach((voice) => {
   [1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => KEY_ACTIONS.push({ id: poseKeyId(voice, n), group, label: 'Pose ' + n }));
 });
 [1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => KEY_ACTIONS.push({ id: 'model' + n, group: 'Models', label: 'Model ' + n }));
-// 8 models hold a key slot. The rest are reserves, and up to 24 models are kept.
+// 8 models hold a key slot. The rest are reserves, and up to 100 models are kept.
 export const MODEL_SLOTS = 8;
-export const MAX_MODELS = 24;
-// Saved people from the Discord Link. Eight is the most the app keeps.
-export const MAX_PEOPLE = 8;
+export const MAX_MODELS = 100;
+// The most poses one model keeps.
+export const MAX_POSES = 24;
+// Saved people from the Discord Link. Twenty is the most the app keeps.
+export const MAX_PEOPLE = 20;
 export const DEFAULT_KEYS = { mic: 'Alt+M', mic2: 'Alt+N', avatar: 'Alt+H', avatar2: 'Alt+J' };
 
 export function defaultKeys() {

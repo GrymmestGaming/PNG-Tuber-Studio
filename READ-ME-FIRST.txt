@@ -224,7 +224,7 @@ Save a person so they keep the same avatar
 4. To change the avatar of a saved person, pick another one in the
    Saved people card. You can also pick it in their voice card while
    they are in the call.
-Eight people can be saved. The Saved people card lists them, and a
+20 people can be saved. The Saved people card lists them, and a
 Forget button removes one. The picture stays in your avatar list.
 
 Give a model to another avatar
@@ -303,11 +303,11 @@ or a different outfit.
 4. To remove a pose, click the x on its chip. The app asks first. One
    pose always stays.
 
-You can have up to 12 poses in each model.
+You can have up to 24 poses in each model.
 
 Models and key slots
 --------------------
-You can have up to 24 models.
+You can have up to 100 models.
 
 8 models hold a key slot, 1 to 8. The number on the model card is the
 slot. Every other model is a reserve: it stays in the list and keeps its

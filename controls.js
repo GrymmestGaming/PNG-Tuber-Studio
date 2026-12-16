@@ -1,7 +1,7 @@
 // The controls of the studio: every slider, switch, button and pick on the page.
 
 import { $, STORE_KEY, activeModel, freeSlot, live, loadState, overlayMode, queueSave, refreshModel, removeActiveModel, replaceState, saveNow, setModelSlot, state, toast, voiceNo } from './app.js';
-import { ALL_VOICES, MAX_MODELS, PIC_SIZES, defaultKeys, modelSlotOf } from './settings.js';
+import { ALL_VOICES, MAX_MODELS, MAX_POSES, PIC_SIZES, defaultKeys, modelSlotOf } from './settings.js';
 import { ISSUES_LINK, playEasterEgg } from './egg.js';
 import { activePose, isPictureModel } from './voices.js';
 import { applyHotkeys, keyLabel, renderAll, renderHotkeys } from './hotkeys.js';
@@ -215,8 +215,8 @@ export function wireControls() {
 
   $('addPose').addEventListener('click', () => {
     const model = activeModel();
-    if (model.poses.length >= 12) {
-      toast('12 poses is the limit for one model.');
+    if (model.poses.length >= MAX_POSES) {
+      toast(MAX_POSES + ' poses is the limit for one model.');
       return;
     }
     let n = model.poses.length + 1;
