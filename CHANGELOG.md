@@ -3,6 +3,14 @@
 One short section for each version. The newest is at the top.
 This file lives in git, so every version keeps its own copy.
 
+## 1.20.20
+- A blink picture that is an animated GIF or WebP now plays its whole
+  animation once for each blink. Before, the app cut it at the Eyes shut
+  time (125 ms by default, 400 ms at most), often before the eyes close
+  inside the animation, so the avatar looked like it never blinked. A
+  still blink picture works as before and stays for the Eyes shut time.
+  The Animation hint, the person card hint and the guide say this.
+
 ## 1.20.19
 - The card and the tab "Link (Spout2)" are now called "Spout2 (OBS)". The
   word "Link" now only means the Discord Link. The guide, hints and README

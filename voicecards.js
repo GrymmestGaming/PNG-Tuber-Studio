@@ -112,7 +112,7 @@ function voiceCardHtml(voice) {
             <span class="fieldLabel">Dark at rest <b id="voice${voice}DimVal">0%</b></span>
             <input id="voice${voice}Dim" type="range" min="0" max="100" step="1" value="0">
           </label>
-          <p class="hint is-hidden" id="voice${voice}AnimHint">These three work like the same sliders in your own Animation card, but for this person only. Blink speed sets how often the eyes close. Mic response makes the mouth follow the voice more slowly or more quickly. Dark at rest makes the picture sit darker while this person is silent. Each level of this person has its own Dark number above.</p>
+          <p class="hint is-hidden" id="voice${voice}AnimHint">These three work like the same sliders in your own Animation card, but for this person only. Blink speed sets how often the eyes close. A still blink picture stays for the Eyes shut time; an animated blink picture plays its whole animation once. Mic response makes the mouth follow the voice more slowly or more quickly. Dark at rest makes the picture sit darker while this person is silent. Each level of this person has its own Dark number above.</p>
           <p class="hint" id="voice${voice}State">Mic ${voice} is open.</p>
           <div class="row">
             <button class="btn tiny" id="calibrate${voice}">Calibrate voice ${voice}</button>

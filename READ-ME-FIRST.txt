@@ -259,6 +259,10 @@ Find a setting fast
    Scream. Each level has a picture and an optional blink picture.
    Add the blink picture of a level so the eyes also close while that
    level is on. Without it the eyes stay open in that level.
+   A blink picture can be a still picture of closed eyes, or an
+   animation that blinks inside it. A still picture stays for the Eyes
+   shut time. An animated GIF or WebP plays its whole animation once
+   for each blink, because its own blink sits inside the loop.
 6. Untick a level to switch it off. An off level needs no pictures.
 
 You can also drag a picture from a folder and drop it on a box. Drop
@@ -425,8 +429,10 @@ it on.
 
 The Animation card also holds blink speed, Eyes shut and mic response.
 Blink speed sets how often the eyes close. Eyes shut sets how long they
-stay closed: 125 ms is a normal blink, 400 ms a long one. Mic response
-makes the mouth follow the voice more slowly or more quickly.
+stay closed: 125 ms is a normal blink, 400 ms a long one. Eyes shut is
+not used for an animated blink picture: the whole animation plays once
+for each blink. Mic response makes the mouth follow the voice more
+slowly or more quickly.
 
 
 6. VOICES 2, 3 AND 4

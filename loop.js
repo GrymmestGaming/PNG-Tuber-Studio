@@ -92,6 +92,60 @@ function pickFrame(frames, level, blink) {
   return frames[level.id] || frames.idle;
 }
 
+// An animated blink picture (GIF or WebP) carries its own blink inside its
+// loop, often after a second or two of open eyes. The short Eyes shut time
+// would cut the loop off before the eyes close, so the whole loop plays once.
+const blinkClips = new Map();
+
+function blinkClipMs(src) {
+  if (typeof src !== 'string' || !src.startsWith('data:image/')) return 0;
+  if (blinkClips.has(src)) return blinkClips.get(src);
+  let ms = 0;
+  try {
+    const at = src.indexOf(';base64,');
+    if (at >= 0) {
+      const bin = atob(src.slice(at + 8));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      ms = clipLength(bytes);
+    }
+  } catch (err) {
+    ms = 0;
+  }
+  // A tiny or silly number is ignored, so the picture falls back to Eyes shut.
+  if (ms < 80 || ms > 60000) ms = 0;
+  blinkClips.set(src, ms);
+  return ms;
+}
+
+function clipLength(b) {
+  const tag = (p) => String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]);
+  // Animated WebP: each ANMF chunk is one frame. Its length sits 12 bytes in,
+  // in milliseconds on three bytes.
+  if (b.length > 16 && tag(0) === 'RIFF' && tag(8) === 'WEBP') {
+    let total = 0;
+    let pos = 12;
+    while (pos + 8 <= b.length) {
+      const kind = tag(pos);
+      const size = b[pos + 4] | (b[pos + 5] << 8) | (b[pos + 6] << 16) | (b[pos + 7] << 24);
+      if (size < 0) break;
+      if (kind === 'ANMF' && pos + 24 <= b.length) total += b[pos + 20] | (b[pos + 21] << 8) | (b[pos + 22] << 16);
+      pos += 8 + size + (size & 1);
+    }
+    return total;
+  }
+  // Animated GIF: every frame has a control block 21 F9 04, and the delay in
+  // hundredths of a second sits in the two bytes after it.
+  if (b.length > 13 && tag(0).slice(0, 3) === 'GIF') {
+    let total = 0;
+    for (let i = 0; i + 8 < b.length; i++) {
+      if (b[i] === 0x21 && b[i + 1] === 0xf9 && b[i + 2] === 0x04) total += (b[i + 4] | (b[i + 5] << 8)) * 10;
+    }
+    return total;
+  }
+  return 0;
+}
+
 // One bad frame must not stop the drawing. The next frame is always asked for,
 // even when the body of the frame throws.
 let lastFrameErrorAt = 0;
@@ -138,11 +192,16 @@ function drawFrame(now) {
   const level = linked >= 0 ? (linkSpeaking ? talkLevel() : null) : live.currentLevel;
 
   if (now >= nextBlink) {
-    // A short blink that is never the same length twice. Eyes shut sets how long
-    // the eyes stay closed. Blink speed sets how often they close.
-    const hold = clamp(num(anim.blinkHold, 125), 60, 400);
-    blinkUntil = now + hold * (0.8 + Math.random() * 0.4);
-    nextBlink = now + (2400 + Math.random() * 3200) / clamp(num(anim.blink, 1), 0.2, 3);
+    // Blink speed sets how often a blink starts. A still blink picture uses
+    // Eyes shut: a short blink that is never the same length twice. An
+    // animated blink picture plays its whole loop once, because its own blink
+    // sits inside the loop.
+    const blinkModel = activeModel();
+    const frames = isPictureModel(blinkModel) ? activePose(blinkModel).frames : {};
+    const clipMs = blinkClipMs(frames[level ? level.id + 'Blink' : 'blink']);
+    const hold = clipMs || clamp(num(anim.blinkHold, 125), 60, 400) * (0.8 + Math.random() * 0.4);
+    blinkUntil = now + hold;
+    nextBlink = blinkUntil + (2400 + Math.random() * 3200) / clamp(num(anim.blink, 1), 0.2, 3);
   }
   const blink = now < blinkUntil;
 
