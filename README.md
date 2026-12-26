@@ -50,9 +50,17 @@ Nova, Astrid and Leon are the app's own art and carry no mark.
 
 ## Discord calls
 
-A free companion app, PNG Tuber Animator Link, is in a private test. It
-moves the guest avatars (Voices 2, 3 and 4) when people talk in your
-Discord call. To try it, open an issue here and ask.
+A free helper app, PNG Tuber Animator Link, moves the guest avatars
+(Voices 2, 3 and 4) when people talk in your Discord call. It is in a
+private test, so you cannot download it here yet.
+
+To ask for it:
+
+1. Sign in to GitHub. A free account is enough.
+2. Click **[Ask for the Link app](../../issues/new?template=link_app_request.yml)**.
+3. Type your Discord name and press **Submit new issue**.
+4. When you get access, download the Link Setup file from its Releases
+   page and run it.
 
 ## Feedback
 
@@ -61,6 +69,7 @@ browser opens this page. Or use **Issues** at the top of this page:
 
 - **Bug report** - something does not work.
 - **Feature request** - something you would like to have.
+- **Link app request** - ask for the free app for Discord calls.
 
 The app writes a log file. In the studio, open **Test and reset** and press
 **Save log file**. The app puts a text file on your Desktop. Drag it into

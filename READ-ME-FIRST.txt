@@ -197,6 +197,17 @@ Use the Discord Link instead of a cable
 The Discord Link is a separate free program for this PC. It talks to
 Discord and tells the app who is talking. Then a person needs no cable
 of their own.
+
+Get the Link app
+The Link app is in a private test. It is not on the public GitHub page.
+To ask for it:
+1. Sign in to GitHub.
+2. Open https://github.com/GrymmestGaming/PNG-Tuber-Studio
+3. Click Issues, then New issue.
+4. Pick "Link app request", type your Discord name and submit the form.
+The owner replies in that issue with the next step.
+
+Use the Link app
 1. Start the Discord Link. Start PNG Tuber Animator as usual.
 2. Open the card Voice 2 and tick the switch. The input for voice 2
    starts as "Discord call (from the Link)", so leave it there.

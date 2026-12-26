@@ -1,0 +1,26 @@
+name: Link app request
+description: Ask for PNG Tuber Animator Link, the free helper app for Discord calls.
+title: "[Link] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PNG Tuber Animator Link is a free helper app in a private test. It
+        moves the guest avatars (Voices 2, 3 and 4) when people talk in your
+        Discord call.
+
+        Fill in this short form and press **Submit new issue**. The owner
+        replies in this issue with the next step.
+  - type: input
+    id: discord
+    attributes:
+      label: Your Discord name
+      description: The name that shows when you talk in a Discord call.
+      placeholder: "alex"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything else?
+      description: For example, how many guests you want in the call.
